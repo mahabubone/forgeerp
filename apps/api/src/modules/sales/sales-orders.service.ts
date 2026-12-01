@@ -21,6 +21,7 @@ import { addQuantities, canReserve, subtractQuantities } from '../inventory/inve
 import { nextDocumentNumber } from '../procurement/numbering';
 import { insertNotificationTx } from '../reporting/notifications.service';
 import { deliveredRemaining, salesLineTotal } from './sales-math';
+import { resolveBaseAmount } from '../finance/currency';
 import { CancelSalesOrderDto, CreateSalesOrderDto, RejectDto } from './dto';
 
 export interface SalesOrderFilters {
@@ -82,6 +83,9 @@ export class SalesOrdersService {
     }
 
     const number = await nextDocumentNumber(tx, organizationId, 'sales_order', 'SO');
+    const lineTotals = dto.lines.map((line) => salesLineTotal(line.quantity, line.unitPrice));
+    const total = lineTotals.reduce((acc, value) => addQuantities(acc, value), '0');
+    const { currency, baseAmount } = await resolveBaseAmount(tx, organizationId, total, dto.currency);
     const [order] = await tx
       .insert(salesOrders)
       .values({
@@ -94,6 +98,8 @@ export class SalesOrdersService {
         orderDate: new Date(dto.orderDate),
         requestedDate: dto.requestedDate ? new Date(dto.requestedDate) : null,
         deliveryAddress: dto.deliveryAddress ?? {},
+        currency,
+        baseTotal: baseAmount,
         notes: dto.notes?.trim() ?? null,
       })
       .returning();

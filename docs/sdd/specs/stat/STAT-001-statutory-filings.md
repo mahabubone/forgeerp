@@ -82,6 +82,7 @@ A Bangladesh-scoped compliance capability that produces **draft** filing summari
 | Date | Decision | Approved by |
 | ---- | -------- | ----------- |
 | 2026-12-01 | Scoped to Bangladesh; remains Blocked pending legal/tax review. | User (scope) / Agent |
+| 2026-12-01 | Scope confirmed: VAT + TDS summaries, monthly, BDT, from posted journals. Reviewer to be provided; implementation consented conditional on reviewer recorded. | User |
 
 ## 9. Completion record
 

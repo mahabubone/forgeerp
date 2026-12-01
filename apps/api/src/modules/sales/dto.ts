@@ -105,6 +105,10 @@ export class CreateSalesOrderDto {
   @IsString()
   notes?: string;
 
+  @IsOptional()
+  @IsString()
+  currency?: string;
+
   @IsArray()
   @ArrayNotEmpty()
   @ValidateNested({ each: true })

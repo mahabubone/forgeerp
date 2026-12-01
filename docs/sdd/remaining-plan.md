@@ -42,7 +42,7 @@ Plan the remaining post-P0 areas the user selected. Work is SDD-first and test-d
 
 | Slice | Plan confirmed | Specs approved | Consent | Date |
 | ----- | -------------- | -------------- | ------- | ---- |
-| R1–R6c | Confirmed | Approved (feasible) | Granted (R1–R4, R6a, R6b) | 2026-12-01 | R1–R4, R6a, R6b (TRE-002) done; R5 blocked; R6c (TRE-001) deferred |
+| R1–R6c | Confirmed | Approved (feasible) | Granted (R1–R4, R6a, R6b; R5 conditional) | 2026-12-01 | R1–R4, R6a, R6b done; R5 scope confirmed (VAT+TDS monthly) but Blocked pending reviewer; R6c deferred |
 
 No implementation starts until this plan and the specs are approved. Consent is slice-scoped.
 

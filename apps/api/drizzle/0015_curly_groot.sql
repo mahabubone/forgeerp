@@ -1,0 +1,1 @@
+ALTER TABLE "sales_orders" ADD COLUMN "base_total" numeric(18, 6) DEFAULT '0' NOT NULL;

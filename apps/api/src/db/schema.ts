@@ -998,6 +998,7 @@ export const salesOrders = pgTable(
     requestedDate: timestamp('requested_date', { withTimezone: true }),
     deliveryAddress: jsonb('delivery_address').$type<AddressValue>().default(sql`'{}'::jsonb`),
     currency: text('currency').notNull().default('BDT'),
+    baseTotal: numeric('base_total', { precision: 18, scale: 6 }).notNull().default('0'),
     notes: text('notes'),
     status: text('status').notNull().default('DRAFT'),
     confirmedAt: timestamp('confirmed_at', { withTimezone: true }),

@@ -16,6 +16,12 @@ import {
   customers,
   suppliers,
   units,
+  cashBankAccounts,
+  exchangeRates,
+  customerContacts,
+  customerActivities,
+  employees,
+  fixedAssets,
 } from './schema';
 import { hashPassword } from '../common/crypto';
 import { STARTER_ROLES } from '../modules/access/starter-roles';
@@ -435,6 +441,49 @@ async function main() {
       ],
     }, actor);
     await journals.post(organization.id, journal.id, actor);
+
+    // New-module demo data (branches, cash/bank, FX, CRM, HRM, assets).
+    await db
+      .insert(cashBankAccounts)
+      .values({ organizationId: organization.id, code: 'BANK-1', name: 'Operating Bank', accountType: 'Bank', openingBalance: '0' });
+    await db.insert(exchangeRates).values({
+      organizationId: organization.id,
+      fromCurrency: 'USD',
+      toCurrency: 'BDT',
+      rate: '110',
+      effectiveDate: new Date('2026-11-01'),
+    });
+    await db.insert(customerContacts).values({
+      organizationId: organization.id,
+      customerId: customer.id,
+      name: 'Ayesha Rahman',
+      role: 'Procurement Lead',
+      email: 'ayesha@northstar.example',
+    });
+    await db.insert(customerActivities).values({
+      organizationId: organization.id,
+      customerId: customer.id,
+      type: 'meeting',
+      activityDate: new Date('2026-11-20'),
+      summary: 'Reviewed the Q4 furniture order and delivery schedule.',
+    });
+    await db.insert(employees).values({
+      organizationId: organization.id,
+      code: 'EMP-1',
+      name: 'Karim Hossain',
+      department: 'Warehouse',
+      title: 'Warehouse Supervisor',
+      hireDate: new Date('2025-03-01'),
+    });
+    await db.insert(fixedAssets).values({
+      organizationId: organization.id,
+      code: 'FA-1',
+      name: 'CNC Router',
+      category: 'Machinery',
+      cost: '120000',
+      acquisitionDate: new Date('2025-01-01'),
+      usefulLifeMonths: 120,
+    });
   }
 
   console.log(`Seed complete. Organization: ${organization.name}`);

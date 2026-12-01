@@ -119,4 +119,20 @@ describe('multi-currency (integration)', () => {
       }, ctx.actor),
     ).rejects.toBeInstanceOf(BadRequestException);
   });
+
+  it('stores a base-currency equivalent for a foreign-currency sales order', async () => {
+    const ctx = await seed();
+    await rates.create(ctx.org.id, {
+      fromCurrency: 'usd', toCurrency: 'bdt', rate: '2', effectiveDate: '2026-11-01',
+    }, ctx.actor);
+    const order = await orders.create(ctx.org.id, {
+      customerId: ctx.customer.id,
+      warehouseId: ctx.warehouse.id,
+      orderDate: '2026-11-30',
+      currency: 'USD',
+      lines: [{ productId: ctx.product.id, quantity: '4', unitId: ctx.unit.id, unitPrice: '150' }],
+    }, ctx.actor);
+    expect(order.currency).toBe('USD');
+    expect(order.baseTotal).toBe('1200.000000');
+  });
 });
