@@ -6,6 +6,7 @@ export interface RequestUser {
   sessionId: string;
   activeOrganizationId: string | null;
   membershipId: string | null;
+  branchId: string | null;
   permissions: string[];
 }
 

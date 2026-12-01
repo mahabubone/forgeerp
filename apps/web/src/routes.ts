@@ -8,6 +8,7 @@ export type AppRoutePath =
   | '/settings/roles'
   | '/settings/units'
   | '/settings/warehouses'
+  | '/settings/branches'
   | '/catalog/products'
   | '/catalog/products/$productId'
   | '/catalog/categories'

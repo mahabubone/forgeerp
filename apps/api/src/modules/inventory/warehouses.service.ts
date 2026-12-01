@@ -21,15 +21,11 @@ export class WarehousesService {
     @Inject(AuditService) private readonly audit: AuditService,
   ) {}
 
-  list(organizationId: string, status?: string) {
-    return this.db
-      .select()
-      .from(warehouses)
-      .where(
-        status
-          ? and(eq(warehouses.organizationId, organizationId), eq(warehouses.status, status))
-          : eq(warehouses.organizationId, organizationId),
-      );
+  list(organizationId: string, status?: string, scopeBranchId: string | null = null) {
+    const conditions = [eq(warehouses.organizationId, organizationId)];
+    if (status) conditions.push(eq(warehouses.status, status));
+    if (scopeBranchId) conditions.push(eq(warehouses.branchId, scopeBranchId));
+    return this.db.select().from(warehouses).where(and(...conditions));
   }
 
   async create(organizationId: string, dto: CreateWarehouseDto, actor: RequestUser) {
@@ -38,6 +34,7 @@ export class WarehousesService {
         .insert(warehouses)
         .values({
           organizationId,
+          branchId: actor.branchId,
           code: dto.code.trim().toUpperCase(),
           name: dto.name.trim(),
           address: dto.address ?? {},

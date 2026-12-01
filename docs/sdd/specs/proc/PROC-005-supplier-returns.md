@@ -1,7 +1,7 @@
 # PROC-005 — Supplier returns
 
 > **Module:** Procurement / Inventory  
-> **Status:** Draft — awaiting user confirmation  
+> **Status:** Approved  
 > **Priority:** Post-P0  
 > **Owner:** Product / Engineering (user approval required)  
 > **Created:** 2026-12-01  
@@ -170,7 +170,7 @@ Scenario: Return beyond received quantity rejected
 
 | Date | Decision / clarification | Reason | Approved by |
 | ---- | ------------------------ | ------ | ----------- |
-| — | None yet. | — | — |
+| 2026-12-01 | Accepted stated open-question defaults as non-blocking. | User accepted defaults at the approval gate. | User |
 
 ## 16. Completion record
 

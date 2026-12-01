@@ -283,6 +283,12 @@ const NAV_GROUPS: NavGroup[] = [
         icon: Warehouse,
         permission: PERMISSION.inventoryView,
       },
+      {
+        label: 'Branches',
+        to: '/settings/branches',
+        icon: Building2,
+        permission: ['org.view', 'org.manage'],
+      },
     ],
   },
 ];

@@ -53,6 +53,7 @@ export class AuthGuard implements CanActivate {
     }
 
     let membershipId: string | null = null;
+    let branchId: string | null = null;
     let permissions: string[] = [];
     if (session.activeOrganizationId) {
       const [membership] = await this.db
@@ -68,6 +69,7 @@ export class AuthGuard implements CanActivate {
         .limit(1);
       if (membership) {
         membershipId = membership.id;
+        branchId = membership.branchId;
         permissions = await resolvePermissions(this.db, membership.id);
       }
     }
@@ -78,6 +80,7 @@ export class AuthGuard implements CanActivate {
       sessionId: session.id,
       activeOrganizationId: session.activeOrganizationId,
       membershipId,
+      branchId,
       permissions,
     };
     return true;

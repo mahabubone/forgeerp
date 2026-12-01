@@ -19,6 +19,7 @@ import { ReservationsPage } from './features/inventory/ReservationsPage';
 import { StockMovementsPage } from './features/inventory/StockMovementsPage';
 import { StockOverviewPage } from './features/inventory/StockOverviewPage';
 import { WarehousesPage } from './features/inventory/WarehousesPage';
+import { BranchesPage } from './features/organizations/BranchesPage';
 import { CustomersPage } from './features/partners/CustomersPage';
 import { SuppliersPage } from './features/partners/SuppliersPage';
 import { RolesPage } from './features/roles/RolesPage';
@@ -111,6 +112,12 @@ const warehousesRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/settings/warehouses',
   component: WarehousesPage,
+});
+
+const branchesRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/settings/branches',
+  component: BranchesPage,
 });
 
 const stockRoute = createRoute({
@@ -280,6 +287,7 @@ const routeTree = rootRoute.addChildren([
     suppliersRoute,
     unitsRoute,
     warehousesRoute,
+    branchesRoute,
     stockRoute,
     productStockRoute,
     movementsRoute,

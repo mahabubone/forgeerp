@@ -10,6 +10,7 @@ import { ProcurementModule } from './modules/procurement/procurement.module';
 import { ManufacturingModule } from './modules/manufacturing/manufacturing.module';
 import { SalesModule } from './modules/sales/sales.module';
 import { ConfigModule } from './modules/org/config.module';
+import { BranchesModule } from './modules/org/branches.module';
 import { FinanceModule } from './modules/finance/finance.module';
 import { ReportingModule } from './modules/reporting/reporting.module';
 
@@ -28,6 +29,7 @@ import { ReportingModule } from './modules/reporting/reporting.module';
     FinanceModule,
     ReportingModule,
     ConfigModule,
+    BranchesModule,
   ],
 })
 export class AppModule {}

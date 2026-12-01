@@ -19,7 +19,7 @@ export class WarehousesController {
   @UseGuards(PermissionGuard)
   @RequirePermission('inventory.view')
   list(@Query('status') status: string | undefined, @CurrentUser() user: RequestUser) {
-    return this.warehousesService.list(requireOrganizationId(user), status);
+    return this.warehousesService.list(requireOrganizationId(user), status, user.branchId);
   }
 
   @Post()

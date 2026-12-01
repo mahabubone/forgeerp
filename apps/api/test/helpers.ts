@@ -7,6 +7,7 @@ export function actorFor(
   organizationId: string | null,
   permissions: string[] = [],
   sessionId = '00000000-0000-4000-8000-000000000000',
+  branchId: string | null = null,
 ): RequestUser {
   return {
     userId,
@@ -14,6 +15,7 @@ export function actorFor(
     sessionId,
     activeOrganizationId: organizationId,
     membershipId: null,
+    branchId,
     permissions,
   };
 }

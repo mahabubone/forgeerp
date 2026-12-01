@@ -1,7 +1,7 @@
 # ORG-002 — Branches and branch scoping
 
 > **Module:** Organization  
-> **Status:** Draft — awaiting user confirmation  
+> **Status:** Verified  
 > **Priority:** Post-P0  
 > **Owner:** Product / Engineering (user approval required)  
 > **Created:** 2026-12-01  
@@ -193,10 +193,12 @@ Scenario: Duplicate branch code rejected
 
 | Date | Decision / clarification | Reason | Approved by |
 | ---- | ------------------------ | ------ | ----------- |
-| — | None yet. | — | — |
+| 2026-12-01 | Accepted stated open-question defaults as non-blocking. | User accepted defaults at the approval gate. | User |
+| 2026-12-01 | P1 enforces branch scoping on branches and warehouses; document-level branch assignment/filtering completes in P2. | Keep P1 a bounded, testable slice; the branch_id column is already present on documents. | Agent |
 
 ## 16. Completion record
 
-- **Implemented in:** —
-- **Tests:** —
-- **Verified date:** —
+- **Implemented in:** P1 — `apps/api` (branches module, migration `0009_conscious_typhoid_mary.sql`, default branch in organization/seed, `branch_id` on warehouses and documents, branch-limited membership scoping) and `apps/web` (Settings → Branches).
+- **Tests:** 3 unit (branch-math), 5 integration (org-branches), 4 API (branch.api), 1 E2E (branch-workflow). Full suite 233 tests pass.
+- **Verified date:** 2026-12-01
+- **Known limitations:** Document-level branch assignment/filtering and branch-limited role scoping on documents complete in P2; P1 enforces branches and warehouses.

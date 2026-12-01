@@ -1,6 +1,6 @@
 # ForgeERP — Post-P0 Plan
 
-> **Status:** Draft — awaiting user approval  
+> **Status:** In progress — P1 verified; P2/P3 awaiting consent  
 > **Version:** 1.0  
 > **Created:** 2026-12-01  
 > **Related:** [`gap-analysis.md`](./gap-analysis.md), [`gap-closure-plan.md`](./gap-closure-plan.md), [`sprint-plan.md`](./sprint-plan.md), [`testing-strategy.md`](./testing-strategy.md)
@@ -37,6 +37,6 @@ Each slice is implemented only after its specs are approved and consent is recor
 
 | Slice | Plan confirmed | Specs approved | Consent | Date |
 | ----- | -------------- | -------------- | ------- | ---- |
-| P1–P3 | Awaiting | Awaiting | Awaiting | — |
+| P1–P3 | Confirmed | Approved | Granted (P1) | 2026-12-01 | P1 (ORG-002) implemented and Verified; P2/P3 consent still required |
 
 No implementation starts until this plan and the specs are approved.

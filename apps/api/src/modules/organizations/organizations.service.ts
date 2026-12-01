@@ -8,7 +8,7 @@ import {
 import { and, eq, inArray } from 'drizzle-orm';
 import { DRIZZLE } from '../../db/database.module';
 import type { Database } from '../../db/client';
-import { auditLogs, memberships, membershipRoles, organizations, roles, sessions } from '../../db/schema';
+import { auditLogs, branches, memberships, membershipRoles, organizations, roles, sessions } from '../../db/schema';
 import type { RequestUser } from '../../common/context';
 import { isUniqueViolation } from '../../common/db-errors';
 import { AuditService } from '../access/audit.service';
@@ -59,6 +59,14 @@ export class OrganizationsService {
           .insert(memberships)
           .values({ organizationId: organization.id, userId: user.userId, status: 'active' })
           .returning();
+
+        await tx.insert(branches).values({
+          organizationId: organization.id,
+          code: 'MAIN',
+          name: 'Main',
+          isDefault: true,
+          status: 'active',
+        });
 
         const ownerRole = insertedRoles.find((role) => role.name === 'Organization Owner');
         if (!ownerRole) throw new Error('Owner role was not created');

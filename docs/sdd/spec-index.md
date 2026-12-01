@@ -1,6 +1,6 @@
 # ForgeERP Feature Specification Index
 
-> Central index of detailed feature specifications. Sprints 1–8 and the P0 gap-closure specs (INV-006, CONFIG-001, FIN-007, REP-002) are **Verified**. Post-P0 specs (ORG-002, SALES-006, PROC-005, FIN-008) are drafted and awaiting confirmation.
+> Central index of detailed feature specifications. Sprints 1–8 and the P0 gap-closure specs (INV-006, CONFIG-001, FIN-007, REP-002) are **Verified**. Post-P0 specs: ORG-002 is **Verified** (P1); SALES-006, PROC-005, FIN-008 are **Approved** and awaiting their slices.
 
 ## How to use this index
 
@@ -30,7 +30,7 @@
 | ID       | Feature                                 | Status  | Specification |
 | -------- | --------------------------------------- | ------- | ------------- |
 | ORG-001  | Create and configure organization       | Verified    | [`ORG-001-organization-context.md`](./specs/org/ORG-001-organization-context.md) |
-| ORG-002  | Branches and branch scoping             | Draft       | [`ORG-002-branches.md`](./specs/org/ORG-002-branches.md) |
+| ORG-002  | Branches and branch scoping             | Verified       | [`ORG-002-branches.md`](./specs/org/ORG-002-branches.md) |
 | AUTH-001 | User login and session management       | Verified    | [`AUTH-001-login-and-session.md`](./specs/auth/AUTH-001-login-and-session.md) |
 | AUTH-002 | Organization membership and invitations | Verified    | [`AUTH-002-organization-membership.md`](./specs/auth/AUTH-002-organization-membership.md) |
 | AUTH-003 | Roles and permissions                   | Verified    | [`AUTH-003-roles-and-permissions.md`](./specs/auth/AUTH-003-roles-and-permissions.md) |
@@ -64,7 +64,7 @@
 | PROC-002 | Purchase order lifecycle             | Verified  | [`PROC-002-purchase-orders.md`](./specs/proc/PROC-002-purchase-orders.md) |
 | PROC-003 | Receive goods against purchase order | Verified  | [`PROC-003-receive-against-po.md`](./specs/proc/PROC-003-receive-against-po.md) |
 | PROC-004 | Supplier invoice and matching        | Verified  | [`PROC-004-supplier-bills.md`](./specs/proc/PROC-004-supplier-bills.md) |
-| PROC-005 | Supplier returns                     | Draft     | [`PROC-005-supplier-returns.md`](./specs/proc/PROC-005-supplier-returns.md) |
+| PROC-005 | Supplier returns                     | Approved     | [`PROC-005-supplier-returns.md`](./specs/proc/PROC-005-supplier-returns.md) |
 
 ## Manufacturing
 
@@ -84,7 +84,7 @@
 | SALES-003 | Stock reservation for sales orders | Verified  | [`SALES-003-sales-reservations.md`](./specs/sales/SALES-003-sales-reservations.md) |
 | SALES-004 | Delivery and fulfillment           | Verified  | [`SALES-004-deliveries.md`](./specs/sales/SALES-004-deliveries.md) |
 | SALES-005 | Sales invoice and customer receipt | Verified  | [`SALES-005-invoices-receipts.md`](./specs/sales/SALES-005-invoices-receipts.md) |
-| SALES-006 | Customer returns and credit notes  | Draft     | [`SALES-006-customer-returns-credit-notes.md`](./specs/sales/SALES-006-customer-returns-credit-notes.md) |
+| SALES-006 | Customer returns and credit notes  | Approved     | [`SALES-006-customer-returns-credit-notes.md`](./specs/sales/SALES-006-customer-returns-credit-notes.md) |
 
 ## Finance and reporting
 
@@ -97,7 +97,7 @@
 | FIN-005 | General Ledger and Trial Balance         | Verified  | [`FIN-005-ledger-trial-balance.md`](./specs/fin/FIN-005-ledger-trial-balance.md) |
 | FIN-006 | Profit and Loss and Balance Sheet        | Verified  | [`FIN-006-financial-statements.md`](./specs/fin/FIN-006-financial-statements.md) |
 | FIN-007 | Cash and bank accounts                   | Verified | [`FIN-007-cash-bank-accounts.md`](./specs/fin/FIN-007-cash-bank-accounts.md) |
-| FIN-008 | Cash flow and bank reconciliation        | Draft    | [`FIN-008-cash-flow-reconciliation.md`](./specs/fin/FIN-008-cash-flow-reconciliation.md) |
+| FIN-008 | Cash flow and bank reconciliation        | Approved    | [`FIN-008-cash-flow-reconciliation.md`](./specs/fin/FIN-008-cash-flow-reconciliation.md) |
 | REP-001 | Operational dashboards and reports       | Verified  | [`REP-001-dashboards-reports.md`](./specs/rep/REP-001-dashboards-reports.md) |
 | REP-002 | Incoming, notifications, activity, print | Verified | [`REP-002-incoming-notifications-activity-print.md`](./specs/rep/REP-002-incoming-notifications-activity-print.md) |
 

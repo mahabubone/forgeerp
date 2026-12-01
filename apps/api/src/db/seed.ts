@@ -9,6 +9,7 @@ import {
   roles,
   users,
   warehouses,
+  branches,
   accounts,
   accountingPeriods,
   financeSettings,
@@ -77,6 +78,14 @@ async function main() {
         permissions,
       })),
     );
+
+    await db.insert(branches).values({
+      organizationId: organization.id,
+      code: 'MAIN',
+      name: 'Main',
+      isDefault: true,
+      status: 'active',
+    });
   } else {
     for (const [name, permissions] of Object.entries(STARTER_ROLES)) {
       await db
@@ -261,6 +270,7 @@ async function main() {
       sessionId: '00000000-0000-4000-8000-000000000000',
       activeOrganizationId: organization.id,
       membershipId: null,
+      branchId: null,
       permissions: [...STARTER_ROLES['Organization Owner']],
     };
 

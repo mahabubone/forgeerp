@@ -1,7 +1,7 @@
 # FIN-008 — Cash flow and bank reconciliation
 
 > **Module:** Finance  
-> **Status:** Draft — awaiting user confirmation  
+> **Status:** Approved  
 > **Priority:** Post-P0  
 > **Owner:** Product / Engineering (user approval required)  
 > **Created:** 2026-12-01  
@@ -182,7 +182,7 @@ Scenario: Reconciliation does not change posted records
 
 | Date | Decision / clarification | Reason | Approved by |
 | ---- | ------------------------ | ------ | ----------- |
-| — | None yet. | — | — |
+| 2026-12-01 | Accepted stated open-question defaults as non-blocking. | User accepted defaults at the approval gate. | User |
 
 ## 16. Completion record
 

@@ -59,6 +59,28 @@ export const organizations = pgTable(
   ],
 );
 
+export const branches = pgTable(
+  'branches',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    code: text('code').notNull(),
+    name: text('name').notNull(),
+    legalEntityReference: text('legal_entity_reference'),
+    isDefault: boolean('is_default').notNull().default(false),
+    status: text('status').notNull().default('active'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('branches_org_code_unique').on(table.organizationId, table.code),
+    uniqueIndex('branches_org_default_unique').on(table.organizationId).where(sql`${table.isDefault} = true`),
+    check('branches_status_check', sql`${table.status} in ('active', 'inactive')`),
+  ],
+);
+
 export const memberships = pgTable(
   'memberships',
   {
@@ -69,6 +91,7 @@ export const memberships = pgTable(
     userId: uuid('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
+    branchId: uuid('branch_id').references(() => branches.id, { onDelete: 'set null' }),
     status: text('status').notNull().default('active'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
@@ -335,6 +358,7 @@ export const warehouses = pgTable(
     organizationId: uuid('organization_id')
       .notNull()
       .references(() => organizations.id, { onDelete: 'cascade' }),
+    branchId: uuid('branch_id').references(() => branches.id, { onDelete: 'set null' }),
     code: text('code').notNull(),
     name: text('name').notNull(),
     address: jsonb('address').$type<AddressValue>().default(sql`'{}'::jsonb`),
@@ -550,6 +574,7 @@ export const purchaseOrders = pgTable(
     organizationId: uuid('organization_id')
       .notNull()
       .references(() => organizations.id, { onDelete: 'cascade' }),
+    branchId: uuid('branch_id').references(() => branches.id, { onDelete: 'set null' }),
     number: text('number').notNull(),
     supplierId: uuid('supplier_id')
       .notNull()
@@ -610,6 +635,7 @@ export const goodsReceipts = pgTable(
     organizationId: uuid('organization_id')
       .notNull()
       .references(() => organizations.id, { onDelete: 'cascade' }),
+    branchId: uuid('branch_id').references(() => branches.id, { onDelete: 'set null' }),
     number: text('number').notNull(),
     warehouseId: uuid('warehouse_id')
       .notNull()
@@ -696,6 +722,7 @@ export const supplierBills = pgTable(
     organizationId: uuid('organization_id')
       .notNull()
       .references(() => organizations.id, { onDelete: 'cascade' }),
+    branchId: uuid('branch_id').references(() => branches.id, { onDelete: 'set null' }),
     number: text('number').notNull(),
     supplierId: uuid('supplier_id')
       .notNull()
@@ -956,6 +983,7 @@ export const salesOrders = pgTable(
     organizationId: uuid('organization_id')
       .notNull()
       .references(() => organizations.id, { onDelete: 'cascade' }),
+    branchId: uuid('branch_id').references(() => branches.id, { onDelete: 'set null' }),
     number: text('number').notNull(),
     customerId: uuid('customer_id')
       .notNull()
@@ -1009,6 +1037,7 @@ export const deliveries = pgTable(
     organizationId: uuid('organization_id')
       .notNull()
       .references(() => organizations.id, { onDelete: 'cascade' }),
+    branchId: uuid('branch_id').references(() => branches.id, { onDelete: 'set null' }),
     number: text('number').notNull(),
     salesOrderId: uuid('sales_order_id')
       .notNull()
@@ -1098,6 +1127,7 @@ export const journals = pgTable(
     organizationId: uuid('organization_id')
       .notNull()
       .references(() => organizations.id, { onDelete: 'cascade' }),
+    branchId: uuid('branch_id').references(() => branches.id, { onDelete: 'set null' }),
     number: text('number').notNull(),
     postingDate: timestamp('posting_date', { withTimezone: true }).notNull(),
     description: text('description'),
@@ -1141,6 +1171,7 @@ export const salesInvoices = pgTable(
     organizationId: uuid('organization_id')
       .notNull()
       .references(() => organizations.id, { onDelete: 'cascade' }),
+    branchId: uuid('branch_id').references(() => branches.id, { onDelete: 'set null' }),
     number: text('number').notNull(),
     customerId: uuid('customer_id')
       .notNull()
