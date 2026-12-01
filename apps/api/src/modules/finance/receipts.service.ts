@@ -14,6 +14,7 @@ import type { RequestUser } from '../../common/context';
 import { addQuantities, subtractQuantities } from '../inventory/inventory-math';
 import { nextDocumentNumber } from '../procurement/numbering';
 import { financeAccountMap, type FinanceTransaction } from './account-map';
+import { resolveBaseAmount } from './currency';
 import { allocatePayment } from './finance-math';
 import { AuditService } from '../access/audit.service';
 import { JournalsService } from './journals.service';
@@ -132,6 +133,11 @@ export class ReceiptsService {
         throw new BadRequestException('Allocations exceed the receipt amount');
       }
 
+      const { currency, baseAmount, baseCurrency } = await resolveBaseAmount(tx, organizationId, dto.amount, dto.currency);
+      if (currency !== baseCurrency && allocations.length > 0) {
+        throw new BadRequestException('Foreign-currency receipts must be unallocated');
+      }
+
       const number = await nextDocumentNumber(tx, organizationId, 'customer_receipt', 'RCP');
       const [receipt] = await tx
         .insert(customerReceipts)
@@ -141,6 +147,8 @@ export class ReceiptsService {
           customerId: dto.customerId,
           receiptDate: new Date(dto.receiptDate),
           amount: dto.amount,
+          currency,
+          baseAmount,
           cashAccountId: dto.cashAccountId,
           unallocatedAmount: subtractQuantities(dto.amount, allocatedTotal),
         })
@@ -178,8 +186,8 @@ export class ReceiptsService {
           sourceType: 'customer_receipt',
           sourceId: receipt.id,
           lines: [
-            { accountId: accountMap.cash, debit: receipt.amount, credit: '0' },
-            { accountId: accountMap.ar, debit: '0', credit: receipt.amount },
+            { accountId: accountMap.cash, debit: receipt.baseAmount, credit: '0' },
+            { accountId: accountMap.ar, debit: '0', credit: receipt.baseAmount },
           ],
         },
         actor,

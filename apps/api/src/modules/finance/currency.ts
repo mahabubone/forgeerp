@@ -9,7 +9,7 @@ export async function resolveBaseAmount(
   organizationId: string,
   amount: string,
   currency?: string,
-): Promise<{ currency: string; baseAmount: string }> {
+): Promise<{ currency: string; baseAmount: string; baseCurrency: string }> {
   const [org] = await tx
     .select({ baseCurrency: organizations.baseCurrency })
     .from(organizations)
@@ -17,7 +17,9 @@ export async function resolveBaseAmount(
     .limit(1);
   const baseCurrency = org?.baseCurrency ?? 'BDT';
   const resolved = currency?.trim().toUpperCase() || baseCurrency;
-  if (resolved === baseCurrency) return { currency: resolved, baseAmount: amount };
+  if (resolved === baseCurrency) {
+    return { currency: resolved, baseAmount: amount, baseCurrency };
+  }
 
   const [rate] = await tx
     .select()
@@ -32,5 +34,5 @@ export async function resolveBaseAmount(
     )
     .limit(1);
   if (!rate) throw new BadRequestException('Exchange rate not configured');
-  return { currency: resolved, baseAmount: convertToBase(amount, rate.rate) };
+  return { currency: resolved, baseAmount: convertToBase(amount, rate.rate), baseCurrency };
 }

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BadRequestException } from '@nestjs/common';
 import { db } from '../../src/db/client';
-import { customers, products, units, users } from '../../src/db/schema';
+import { customers, products, suppliers, units, users } from '../../src/db/schema';
 import { AuditService } from '../../src/modules/access/audit.service';
 import { OrganizationsService } from '../../src/modules/organizations/organizations.service';
 import { WarehousesService } from '../../src/modules/inventory/warehouses.service';
@@ -11,6 +11,8 @@ import { DeliveriesService } from '../../src/modules/sales/deliveries.service';
 import { AccountsService } from '../../src/modules/finance/accounts.service';
 import { JournalsService } from '../../src/modules/finance/journals.service';
 import { InvoicesService } from '../../src/modules/finance/invoices.service';
+import { ReceiptsService } from '../../src/modules/finance/receipts.service';
+import { SupplierPaymentsService } from '../../src/modules/finance/supplier-payments.service';
 import { ExchangeRatesService } from '../../src/modules/finance/exchange-rates.service';
 import { actorFor, resetDatabase } from '../helpers';
 
@@ -23,6 +25,8 @@ const journals = new JournalsService(db, audit);
 const orders = new SalesOrdersService(db, audit, stockService);
 const deliveries = new DeliveriesService(db, audit, stockService, orders);
 const invoices = new InvoicesService(db, audit, journals);
+const receipts = new ReceiptsService(db, audit, journals);
+const supplierPayments = new SupplierPaymentsService(db, audit, journals);
 const rates = new ExchangeRatesService(db, audit);
 
 async function seed() {
@@ -53,7 +57,8 @@ async function seed() {
     organizationId: org.id, sku: 'FX-DESK', name: 'Desk', productType: 'Finished Product', baseUnitId: unit.id,
   }).returning();
   const [customer] = await db.insert(customers).values({ organizationId: org.id, code: 'CUST', name: 'Customer' }).returning();
-  return { org, actor, accountMap, warehouse, unit, product, customer };
+  const [supplier] = await db.insert(suppliers).values({ organizationId: org.id, code: 'SUP', name: 'Supplier' }).returning();
+  return { org, actor, accountMap, warehouse, unit, product, customer, supplier };
 }
 
 async function postedDelivery(ctx: Awaited<ReturnType<typeof seed>>) {
@@ -134,5 +139,64 @@ describe('multi-currency (integration)', () => {
     }, ctx.actor);
     expect(order.currency).toBe('USD');
     expect(order.baseTotal).toBe('1200.000000');
+  });
+
+  it('posts a foreign-currency unallocated receipt at its base amount', async () => {
+    const ctx = await seed();
+    await rates.create(ctx.org.id, {
+      fromCurrency: 'usd', toCurrency: 'bdt', rate: '2', effectiveDate: '2026-11-01',
+    }, ctx.actor);
+    const created = await receipts.create(ctx.org.id, {
+      customerId: ctx.customer.id,
+      receiptDate: '2026-11-30',
+      amount: '100',
+      currency: 'USD',
+      cashAccountId: ctx.accountMap.CASH,
+    }, ctx.actor);
+    expect(created.currency).toBe('USD');
+    expect(created.baseAmount).toBe('200.000000');
+
+    const posted = await receipts.post(ctx.org.id, created.id, ctx.actor);
+    expect(posted.status).toBe('POSTED');
+    const { journals: journalRows, journalLines } = await import('../../src/db/schema');
+    const rows = await db.select().from(journalRows);
+    const receiptJournal = rows.find((j) => j.sourceType === 'customer_receipt' && j.sourceId === created.id);
+    const lines = await db.select().from(journalLines);
+    const cashLine = lines.find((l) => l.journalId === receiptJournal!.id && l.accountId === ctx.accountMap.CASH);
+    expect(cashLine!.debit).toBe('200.000000');
+  });
+
+  it('rejects a foreign-currency receipt with allocations', async () => {
+    const ctx = await seed();
+    await rates.create(ctx.org.id, {
+      fromCurrency: 'usd', toCurrency: 'bdt', rate: '2', effectiveDate: '2026-11-01',
+    }, ctx.actor);
+    await expect(
+      receipts.create(ctx.org.id, {
+        customerId: ctx.customer.id,
+        receiptDate: '2026-11-30',
+        amount: '100',
+        currency: 'USD',
+        cashAccountId: ctx.accountMap.CASH,
+        allocations: [{ invoiceId: '00000000-0000-4000-8000-000000000000', amount: '100' }],
+      }, ctx.actor),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('posts a foreign-currency unallocated supplier payment at its base amount', async () => {
+    const ctx = await seed();
+    await rates.create(ctx.org.id, {
+      fromCurrency: 'usd', toCurrency: 'bdt', rate: '2', effectiveDate: '2026-11-01',
+    }, ctx.actor);
+    const created = await supplierPayments.create(ctx.org.id, {
+      supplierId: ctx.supplier.id,
+      paymentDate: '2026-11-30',
+      amount: '50',
+      currency: 'USD',
+      cashAccountId: ctx.accountMap.CASH,
+    }, ctx.actor);
+    expect(created.baseAmount).toBe('100.000000');
+    const posted = await supplierPayments.post(ctx.org.id, created.id, ctx.actor);
+    expect(posted.status).toBe('POSTED');
   });
 });

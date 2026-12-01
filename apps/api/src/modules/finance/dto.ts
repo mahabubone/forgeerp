@@ -157,6 +157,10 @@ export class CreateReceiptDto {
   cashAccountId!: string;
 
   @IsOptional()
+  @IsString()
+  currency?: string;
+
+  @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => InvoiceAllocationDto)
@@ -185,6 +189,10 @@ export class CreateSupplierPaymentDto {
 
   @IsUUID('4')
   cashAccountId!: string;
+
+  @IsOptional()
+  @IsString()
+  currency?: string;
 
   @IsOptional()
   @IsArray()

@@ -13,6 +13,7 @@ import {
 import type { RequestUser } from '../../common/context';
 import { addQuantities, subtractQuantities } from '../inventory/inventory-math';
 import { financeAccountMap, type FinanceTransaction } from './account-map';
+import { resolveBaseAmount } from './currency';
 import { allocatePayment } from './finance-math';
 import { nextDocumentNumber } from '../procurement/numbering';
 import { AuditService } from '../access/audit.service';
@@ -141,6 +142,11 @@ export class SupplierPaymentsService {
         throw new BadRequestException('Allocations exceed the payment amount');
       }
 
+      const { currency, baseAmount, baseCurrency } = await resolveBaseAmount(tx, organizationId, dto.amount, dto.currency);
+      if (currency !== baseCurrency && allocations.length > 0) {
+        throw new BadRequestException('Foreign-currency payments must be unallocated');
+      }
+
       const number = await nextDocumentNumber(tx, organizationId, 'supplier_payment', 'PAY');
       const [payment] = await tx
         .insert(supplierPayments)
@@ -150,6 +156,8 @@ export class SupplierPaymentsService {
           supplierId: dto.supplierId,
           paymentDate: new Date(dto.paymentDate),
           amount: dto.amount,
+          currency,
+          baseAmount,
           cashAccountId: dto.cashAccountId,
           unallocatedAmount: subtractQuantities(dto.amount, allocatedTotal),
         })
@@ -187,8 +195,8 @@ export class SupplierPaymentsService {
           sourceType: 'supplier_payment',
           sourceId: payment.id,
           lines: [
-            { accountId: accountMap.ap, debit: payment.amount, credit: '0' },
-            { accountId: accountMap.cash, debit: '0', credit: payment.amount },
+            { accountId: accountMap.ap, debit: payment.baseAmount, credit: '0' },
+            { accountId: accountMap.cash, debit: '0', credit: payment.baseAmount },
           ],
         },
         actor,

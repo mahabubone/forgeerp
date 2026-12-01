@@ -1224,6 +1224,8 @@ export const customerReceipts = pgTable(
       .references(() => customers.id),
     receiptDate: timestamp('receipt_date', { withTimezone: true }).notNull(),
     amount: numeric('amount', { precision: 18, scale: 6 }).notNull(),
+    currency: text('currency').notNull().default('BDT'),
+    baseAmount: numeric('base_amount', { precision: 18, scale: 6 }).notNull().default('0'),
     cashAccountId: uuid('cash_account_id')
       .notNull()
       .references(() => accounts.id),
@@ -1263,6 +1265,8 @@ export const supplierPayments = pgTable(
       .references(() => suppliers.id),
     paymentDate: timestamp('payment_date', { withTimezone: true }).notNull(),
     amount: numeric('amount', { precision: 18, scale: 6 }).notNull(),
+    currency: text('currency').notNull().default('BDT'),
+    baseAmount: numeric('base_amount', { precision: 18, scale: 6 }).notNull().default('0'),
     cashAccountId: uuid('cash_account_id')
       .notNull()
       .references(() => accounts.id),
