@@ -49,6 +49,7 @@ import { ExchangeRatesPage } from './features/finance/ExchangeRatesPage';
 import { Customer360Page } from './features/crm/Customer360Page';
 import { EmployeesPage } from './features/hrm/EmployeesPage';
 import { FixedAssetsPage } from './features/assets/FixedAssetsPage';
+import { ConsolidationPage } from './features/treasury/ConsolidationPage';
 import { NotificationsPage } from './features/reporting/NotificationsPage';
 import { AuditPage } from './features/reporting/AuditPage';
 
@@ -315,6 +316,12 @@ const assetsFixedAssetsRoute = createRoute({
   component: FixedAssetsPage,
 });
 
+const treasuryConsolidationRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/treasury/consolidation',
+  component: ConsolidationPage,
+});
+
 function PrintDocumentRoute() {
   const params = new URLSearchParams(window.location.search);
   return <PrintDocumentPage docType={params.get('docType') ?? ''} id={params.get('id') ?? ''} />;
@@ -388,6 +395,7 @@ const routeTree = rootRoute.addChildren([
     crmCustomersRoute,
     hrmEmployeesRoute,
     assetsFixedAssetsRoute,
+    treasuryConsolidationRoute,
     printDocumentRoute,
     notificationsRoute,
     auditRoute,

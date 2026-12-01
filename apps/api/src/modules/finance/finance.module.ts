@@ -61,6 +61,7 @@ import { ExchangeRatesService } from './exchange-rates.service';
     ReconciliationService,
     ExchangeRatesService,
     ReceivablesService,
+    FinanceReportsService,
   ],
 })
 export class FinanceModule {}

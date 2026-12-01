@@ -23,7 +23,8 @@ None planned for the current release, except the bounded manual statement import
 ### Scope
 
 - **Split out (now FIN-010):** manual bank statement import (CSV/paste) feeding FIN-008 reconciliation.
-- **Deferred:** external bank feeds/APIs, cash pooling, multi-entity consolidation, hedging/derivatives, advanced forecasting.
+- **Split out (now TRE-002):** multi-entity consolidation (lite).
+- **Deferred:** external bank feeds/APIs, cash pooling, hedging/derivatives, advanced forecasting.
 
 ### Out of scope
 

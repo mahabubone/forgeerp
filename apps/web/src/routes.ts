@@ -43,5 +43,6 @@ export type AppRoutePath =
   | '/crm/customers'
   | '/hrm/employees'
   | '/assets/fixed-assets'
+  | '/treasury/consolidation'
   | '/notifications'
   | '/audit';

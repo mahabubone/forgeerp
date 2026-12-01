@@ -1737,6 +1737,38 @@ export const fixedAssets = pgTable(
   ],
 );
 
+export const consolidationGroups = pgTable(
+  'consolidation_groups',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    groupCurrency: text('group_currency').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('consolidation_groups_org_idx').on(table.organizationId)],
+);
+
+export const consolidationGroupMembers = pgTable(
+  'consolidation_group_members',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    groupId: uuid('group_id')
+      .notNull()
+      .references(() => consolidationGroups.id, { onDelete: 'cascade' }),
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('consolidation_group_members_unique').on(table.groupId, table.organizationId),
+  ],
+);
+
 export type UserRecord = typeof users.$inferSelect;
 export type OrganizationRecord = typeof organizations.$inferSelect;
 export type MembershipRecord = typeof memberships.$inferSelect;

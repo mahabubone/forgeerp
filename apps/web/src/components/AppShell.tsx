@@ -293,6 +293,17 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    label: 'Treasury',
+    items: [
+      {
+        label: 'Consolidation',
+        to: '/treasury/consolidation',
+        icon: Boxes,
+        permission: ['consol.view', 'consol.manage'],
+      },
+    ],
+  },
+  {
     label: 'System',
     items: [
       {
