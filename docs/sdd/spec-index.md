@@ -1,0 +1,115 @@
+# ForgeERP Feature Specification Index
+
+> Central index of detailed feature specifications. Sprints 1–8 and the P0 gap-closure specs (INV-006, CONFIG-001, FIN-007, REP-002) are **Verified**. Post-P0 specs (ORG-002, SALES-006, PROC-005, FIN-008) are drafted and awaiting confirmation.
+
+## How to use this index
+
+- Create a feature specification when a meaningful feature is ready to be clarified for implementation.
+- Store it under the relevant business module directory.
+- Use the stable feature ID in the filename and in implementation tasks.
+- Update this index when a spec is created, approved, deferred, superseded, or verified.
+- A spec becomes `Approved` only after the user explicitly confirms it. Implementation consent is recorded per sprint in [`sprint-plan.md`](./sprint-plan.md); consent for one sprint does not authorize the next.
+- Do not list every small implementation task here; this index tracks feature-level specifications.
+
+## Status definitions
+
+| Status      | Meaning                                                |
+| ----------- | ------------------------------------------------------ |
+| Planned     | Identified as a likely specification, but not drafted. |
+| Draft       | Specification is being written.                        |
+| In Review   | Ready for review.                                      |
+| Approved    | Ready for implementation.                              |
+| In Progress | Implementation is underway.                            |
+| Implemented | Code is complete; verification remains.                |
+| Verified    | Acceptance criteria and required tests passed.         |
+| Deferred    | Intentionally postponed.                               |
+| Superseded  | Replaced by a newer specification.                     |
+
+## Platform and access
+
+| ID       | Feature                                 | Status  | Specification |
+| -------- | --------------------------------------- | ------- | ------------- |
+| ORG-001  | Create and configure organization       | Verified    | [`ORG-001-organization-context.md`](./specs/org/ORG-001-organization-context.md) |
+| ORG-002  | Branches and branch scoping             | Draft       | [`ORG-002-branches.md`](./specs/org/ORG-002-branches.md) |
+| AUTH-001 | User login and session management       | Verified    | [`AUTH-001-login-and-session.md`](./specs/auth/AUTH-001-login-and-session.md) |
+| AUTH-002 | Organization membership and invitations | Verified    | [`AUTH-002-organization-membership.md`](./specs/auth/AUTH-002-organization-membership.md) |
+| AUTH-003 | Roles and permissions                   | Verified    | [`AUTH-003-roles-and-permissions.md`](./specs/auth/AUTH-003-roles-and-permissions.md) |
+
+## Catalog and business partners
+
+| ID      | Feature                                   | Status  | Specification |
+| ------- | ----------------------------------------- | ------- | ------------- |
+| CAT-001 | Product categories and product management | Verified    | [`CAT-001-products.md`](./specs/cat/CAT-001-products.md) |
+| CAT-002 | Units of measure and conversions          | Verified    | [`CAT-002-units-of-measure.md`](./specs/cat/CAT-002-units-of-measure.md) |
+| CAT-003 | Product tracking and replenishment settings | Verified    | [`CAT-003-product-tracking.md`](./specs/cat/CAT-003-product-tracking.md) |
+| BP-001  | Customer management                       | Verified    | [`BP-001-customers.md`](./specs/bp/BP-001-customers.md) |
+| BP-002  | Supplier management                       | Verified    | [`BP-002-suppliers.md`](./specs/bp/BP-002-suppliers.md) |
+
+## Inventory and warehouse
+
+| ID      | Feature                              | Status  | Specification |
+| ------- | ------------------------------------ | ------- | ------------- |
+| INV-001 | Warehouse and storage-location setup | Verified  | [`INV-001-warehouses-and-locations.md`](./specs/inv/INV-001-warehouses-and-locations.md) |
+| INV-002 | Stock balance and movement history   | Verified  | [`INV-002-stock-balances-and-movements.md`](./specs/inv/INV-002-stock-balances-and-movements.md) |
+| INV-003 | Goods receipt                        | Verified  | [`INV-003-goods-receipt.md`](./specs/inv/INV-003-goods-receipt.md) |
+| INV-004 | Goods issue                          | Verified  | [`INV-004-goods-issue.md`](./specs/inv/INV-004-goods-issue.md) |
+| INV-005 | Stock reservation and release        | Verified  | [`INV-005-reservations.md`](./specs/inv/INV-005-reservations.md) |
+| INV-006 | Transfers, adjustments, stock counts | Verified | [`INV-006-transfers-adjustments-counts.md`](./specs/inv/INV-006-transfers-adjustments-counts.md) |
+
+## Procurement
+
+| ID       | Feature                              | Status  | Specification |
+| -------- | ------------------------------------ | ------- | ------------- |
+| PROC-001 | Purchase requisition                 | Verified  | [`PROC-001-purchase-requisition.md`](./specs/proc/PROC-001-purchase-requisition.md) |
+| PROC-002 | Purchase order lifecycle             | Verified  | [`PROC-002-purchase-orders.md`](./specs/proc/PROC-002-purchase-orders.md) |
+| PROC-003 | Receive goods against purchase order | Verified  | [`PROC-003-receive-against-po.md`](./specs/proc/PROC-003-receive-against-po.md) |
+| PROC-004 | Supplier invoice and matching        | Verified  | [`PROC-004-supplier-bills.md`](./specs/proc/PROC-004-supplier-bills.md) |
+| PROC-005 | Supplier returns                     | Draft     | [`PROC-005-supplier-returns.md`](./specs/proc/PROC-005-supplier-returns.md) |
+
+## Manufacturing
+
+| ID      | Feature                          | Status  | Specification |
+| ------- | -------------------------------- | ------- | ------------- |
+| MFG-001 | Bill of Materials management     | Verified  | [`MFG-001-bill-of-materials.md`](./specs/mfg/MFG-001-bill-of-materials.md) |
+| MFG-002 | Work order creation and release  | Verified  | [`MFG-002-work-orders.md`](./specs/mfg/MFG-002-work-orders.md) |
+| MFG-003 | Material issue and consumption   | Verified  | [`MFG-003-material-issue-consumption.md`](./specs/mfg/MFG-003-material-issue-consumption.md) |
+| MFG-004 | Production output and completion | Verified  | [`MFG-004-production-output.md`](./specs/mfg/MFG-004-production-output.md) |
+
+## Sales
+
+| ID        | Feature                            | Status  | Specification |
+| --------- | ---------------------------------- | ------- | ------------- |
+| SALES-001 | Quotation management               | Verified  | [`SALES-001-quotations.md`](./specs/sales/SALES-001-quotations.md) |
+| SALES-002 | Sales order lifecycle              | Verified  | [`SALES-002-sales-orders.md`](./specs/sales/SALES-002-sales-orders.md) |
+| SALES-003 | Stock reservation for sales orders | Verified  | [`SALES-003-sales-reservations.md`](./specs/sales/SALES-003-sales-reservations.md) |
+| SALES-004 | Delivery and fulfillment           | Verified  | [`SALES-004-deliveries.md`](./specs/sales/SALES-004-deliveries.md) |
+| SALES-005 | Sales invoice and customer receipt | Verified  | [`SALES-005-invoices-receipts.md`](./specs/sales/SALES-005-invoices-receipts.md) |
+| SALES-006 | Customer returns and credit notes  | Draft     | [`SALES-006-customer-returns-credit-notes.md`](./specs/sales/SALES-006-customer-returns-credit-notes.md) |
+
+## Finance and reporting
+
+| ID      | Feature                                  | Status  | Specification |
+| ------- | ---------------------------------------- | ------- | ------------- |
+| FIN-001 | Chart of Accounts                        | Verified  | [`FIN-001-chart-of-accounts.md`](./specs/fin/FIN-001-chart-of-accounts.md) |
+| FIN-002 | Journal entry and posting                | Verified  | [`FIN-002-journal-posting.md`](./specs/fin/FIN-002-journal-posting.md) |
+| FIN-003 | Accounts receivable and customer payment | Verified  | [`FIN-003-receivables.md`](./specs/fin/FIN-003-receivables.md) |
+| FIN-004 | Accounts payable and supplier payment    | Verified  | [`FIN-004-payables.md`](./specs/fin/FIN-004-payables.md) |
+| FIN-005 | General Ledger and Trial Balance         | Verified  | [`FIN-005-ledger-trial-balance.md`](./specs/fin/FIN-005-ledger-trial-balance.md) |
+| FIN-006 | Profit and Loss and Balance Sheet        | Verified  | [`FIN-006-financial-statements.md`](./specs/fin/FIN-006-financial-statements.md) |
+| FIN-007 | Cash and bank accounts                   | Verified | [`FIN-007-cash-bank-accounts.md`](./specs/fin/FIN-007-cash-bank-accounts.md) |
+| FIN-008 | Cash flow and bank reconciliation        | Draft    | [`FIN-008-cash-flow-reconciliation.md`](./specs/fin/FIN-008-cash-flow-reconciliation.md) |
+| REP-001 | Operational dashboards and reports       | Verified  | [`REP-001-dashboards-reports.md`](./specs/rep/REP-001-dashboards-reports.md) |
+| REP-002 | Incoming, notifications, activity, print | Verified | [`REP-002-incoming-notifications-activity-print.md`](./specs/rep/REP-002-incoming-notifications-activity-print.md) |
+
+## Platform capabilities
+
+| ID        | Feature                                      | Status  | Specification |
+| --------- | -------------------------------------------- | ------- | ------------- |
+| AUDIT-001 | Audit history for important business actions | Verified  | [`AUDIT-001-activity-history.md`](./specs/audit/AUDIT-001-activity-history.md) |
+| NOTIF-001 | In-app notifications                         | Verified  | [`NOTIF-001-in-app-notifications.md`](./specs/notif/NOTIF-001-in-app-notifications.md) |
+
+## Notes
+
+1. This is an initial planning index, not a commitment that every item will be implemented in the first release.
+2. Confirm exact scope and release priority against `docs/product-specs.md` before approving a feature.
+3. Combine or split entries if discovery shows a more useful implementation slice. Preserve IDs once they have been referenced by code, tests, or other documentation; mark retired IDs as superseded rather than reusing them.

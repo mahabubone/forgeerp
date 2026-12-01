@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: forgerp
+          POSTGRES_PASSWORD: forgerp
+          POSTGRES_DB: forgerp
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U forgerp -d forgerp"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgres://forgerp:forgerp@localhost:5432/forgerp
+      TEST_DATABASE_URL: postgres://forgerp:forgerp@localhost:5432/forgerp_test
+      TEST_ADMIN_DATABASE_URL: postgres://forgerp:forgerp@localhost:5432/postgres
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.23.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm lint
+
+      - run: pnpm typecheck
+
+      - run: pnpm test:unit
+
+      - run: pnpm build
+
+      - run: pnpm test:integration
+
+      - run: pnpm test:api
+
+      - run: pnpm test:e2e
+
+  browser:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: forgerp
+          POSTGRES_PASSWORD: forgerp
+          POSTGRES_DB: forgerp
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U forgerp -d forgerp"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgres://forgerp:forgerp@localhost:5432/forgerp
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.23.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm --filter @forgerp/api build
+      - run: pnpm --filter @forgerp/api db:migrate
+      - run: pnpm --filter @forgerp/api db:seed
+      - name: Start API
+        run: |
+          node apps/api/dist/main.js &
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:3000/api/v1/auth/me >/dev/null && break
+            sleep 1
+          done
+
+      - run: pnpm --filter @forgerp/web test:e2e

@@ -1,0 +1,165 @@
+import { Badge, Card, CardContent, CardHeader, CardTitle } from '@forgerp/ui';
+import { useQuery } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
+import { api, getErrorMessage } from '../../api/client';
+import type { DashboardOverview } from '../../api/types';
+import { formatKpiValue } from '../../lib/reporting-ui';
+import {
+  ArrowUpRight,
+  Building2,
+  PlusCircle,
+  ShieldCheck,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
+import { useAuth } from '../../auth/AuthProvider';
+import { EmptyState, PageHeader } from '../../components/StateViews';
+import type { AppRoutePath } from '../../routes';
+
+interface AreaCard {
+  title: string;
+  description: string;
+  to: AppRoutePath;
+  icon: LucideIcon;
+  permission: string | readonly string[];
+}
+
+const AREAS: AreaCard[] = [
+  {
+    title: 'Organization profile',
+    description: 'Review business identity, currency, timezone and status.',
+    to: '/settings/organization',
+    icon: Building2,
+    permission: ['org.view', 'org.manage'],
+  },
+  {
+    title: 'Users and memberships',
+    description: 'Invite existing users, assign roles and control access.',
+    to: '/settings/users',
+    icon: Users,
+    permission: ['user.view', 'user.manage'],
+  },
+  {
+    title: 'Roles and permissions',
+    description: 'Define permission sets and configure starter roles.',
+    to: '/settings/roles',
+    icon: ShieldCheck,
+    permission: ['role.view', 'role.manage'],
+  },
+  {
+    title: 'Create an organization',
+    description: 'Add another organization with its own business context.',
+    to: '/settings/organizations/new',
+    icon: PlusCircle,
+    permission: 'org.manage',
+  },
+];
+
+export function OverviewPage() {
+  const { me, hasPermission } = useAuth();
+  const overview = useQuery({
+    queryKey: ['reporting', 'overview'],
+    queryFn: () => api.get<DashboardOverview>('/dashboard/overview'),
+    enabled: Boolean(me?.activeOrganizationId),
+  });
+  const areas = AREAS.filter((area) => hasPermission(area.permission));
+  const activeOrganization = me?.organizations.find(
+    (organization) => organization.id === me.activeOrganizationId,
+  );
+
+  return (
+    <div>
+      <PageHeader
+        title="Overview"
+        description={`Welcome back${me?.user.fullName ? `, ${me.user.fullName}` : ''}. This is your starting point ForgeERP can configure today.`}
+      />
+
+      {!activeOrganization ? (
+        <div className="mb-5">
+          <EmptyState
+            title="No active organization"
+            description="You need an active organization before you can work with business records."
+            action={
+              hasPermission('org.manage') ? (
+                <Link
+                  to="/settings/organizations/new"
+                  className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+                >
+                  Create an organization
+                </Link>
+              ) : (
+                <span className="text-sm text-muted-foreground">
+                  Contact an administrator for membership.
+                </span>
+              )
+            }
+          />
+        </div>
+      ) : null}
+
+      {overview.data && (
+        <div className="mb-5">
+          <div className="mb-3 flex items-center gap-2">
+            <h2 className="text-sm font-semibold">Business overview</h2>
+            <Badge variant="secondary">{overview.data.period}</Badge>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+            {overview.data.kpis.map((kpi) => (
+              <Link key={kpi.key} to="/finance/reports" className="group block">
+                <Card className="h-full transition-colors group-hover:border-primary/50 group-hover:bg-accent/30">
+                  <CardContent className="space-y-1">
+                    <div className="text-xs text-muted-foreground">{kpi.label}</div>
+                    <div className="text-lg font-semibold">
+                      {kpi.empty ? '—' : formatKpiValue({ key: kpi.key, value: kpi.value })}
+                    </div>
+                    <div className="text-xs text-muted-foreground">{kpi.scope}</div>
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
+          </div>
+          {overview.error && (
+            <p className="mt-2 text-sm text-destructive">{getErrorMessage(overview.error)}</p>
+          )}
+        </div>
+      )}
+
+      <div className="mb-3 flex items-center gap-2">
+        <h2 className="text-sm font-semibold">Available work areas</h2>
+        <Badge variant="secondary">Based on your permissions</Badge>
+      </div>
+
+      {areas.length === 0 ? (
+        <EmptyState
+          title="No work areas available"
+          description="Your current roles do not grant access to any configured area. Contact an administrator."
+        />
+      ) : (
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {areas.map((area) => {
+            const Icon = area.icon;
+            return (
+              <Link key={area.to} to={area.to} className="group block">
+                <Card className="h-full transition-colors group-hover:border-primary/50 group-hover:bg-accent/30">
+                  <CardHeader className="flex-row items-start justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Icon aria-hidden="true" className="h-4 w-4 text-primary" />
+                      <CardTitle>{area.title}</CardTitle>
+                    </div>
+                    <ArrowUpRight
+                      aria-hidden="true"
+                      className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    />
+                  </CardHeader>
+                  <CardContent className="pt-0 text-sm text-muted-foreground">
+                    {area.description}
+                  </CardContent>
+                </Card>
+              </Link>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

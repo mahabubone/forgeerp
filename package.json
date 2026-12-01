@@ -1,0 +1,30 @@
+{
+  "name": "forgerp",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:unit": "pnpm --filter @forgerp/api test:unit && pnpm --filter @forgerp/web test",
+    "test:integration": "pnpm --filter @forgerp/api test:integration",
+    "test:api": "pnpm --filter @forgerp/api test:api",
+    "test:e2e": "pnpm --filter @forgerp/api test:e2e",
+    "test:all": "pnpm test:unit && pnpm test:integration && pnpm test:api && pnpm test:e2e",
+    "lint": "eslint .",
+    "db:generate": "pnpm --filter @forgerp/api db:generate",
+    "db:migrate": "pnpm --filter @forgerp/api db:migrate",
+    "db:seed": "pnpm --filter @forgerp/api db:seed"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5",
+    "globals": "17.14.0",
+    "turbo": "2.11.13",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0"
+  }
+}

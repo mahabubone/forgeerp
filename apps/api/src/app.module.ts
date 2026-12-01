@@ -1,0 +1,33 @@
+import { Module } from '@nestjs/common';
+import { DatabaseModule } from './db/database.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { AccessModule } from './modules/access/access.module';
+import { OrganizationsModule } from './modules/organizations/organizations.module';
+import { CatalogModule } from './modules/catalog/catalog.module';
+import { PartnersModule } from './modules/partners/partners.module';
+import { InventoryModule } from './modules/inventory/inventory.module';
+import { ProcurementModule } from './modules/procurement/procurement.module';
+import { ManufacturingModule } from './modules/manufacturing/manufacturing.module';
+import { SalesModule } from './modules/sales/sales.module';
+import { ConfigModule } from './modules/org/config.module';
+import { FinanceModule } from './modules/finance/finance.module';
+import { ReportingModule } from './modules/reporting/reporting.module';
+
+@Module({
+  imports: [
+    DatabaseModule,
+    AuthModule,
+    AccessModule,
+    OrganizationsModule,
+    CatalogModule,
+    PartnersModule,
+    InventoryModule,
+    ProcurementModule,
+    ManufacturingModule,
+    SalesModule,
+    FinanceModule,
+    ReportingModule,
+    ConfigModule,
+  ],
+})
+export class AppModule {}

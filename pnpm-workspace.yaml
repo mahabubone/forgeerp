@@ -1,0 +1,13 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+allowBuilds:
+  '@scarf/scarf': true
+  esbuild: true
+permissions:
+  '@swc/core':
+    build: true
+  '@tanstack/react-router':
+    skills: false
+  '@tanstack/react-table':
+    skills: false

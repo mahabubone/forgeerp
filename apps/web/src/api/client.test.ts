@@ -1,0 +1,97 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { api, ApiError, getErrorMessage } from './client';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+function mockResponse(status: number, payload: unknown, stringify = true) {
+  const body =
+    status === 204 ? null : stringify ? JSON.stringify(payload) : String(payload ?? '');
+  const fetchMock = vi.fn().mockResolvedValue(new Response(body, { status }));
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}
+
+describe('api client', () => {
+  it('prefixes paths, includes credentials and parses JSON', async () => {
+    const fetchMock = mockResponse(200, { ok: true });
+    const result = await api.get<{ ok: boolean }>('/auth/me');
+
+    expect(result).toEqual({ ok: true });
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('/api/v1/auth/me');
+    expect(init.method).toBe('GET');
+    expect(init.credentials).toBe('include');
+    expect((init.headers as Headers).get('Accept')).toBe('application/json');
+  });
+
+  it('serializes JSON bodies for post and patch helpers', async () => {
+    const fetchMock = mockResponse(201, { id: 'role-1' });
+    await api.post('/roles', { name: 'Viewer', permissions: ['role.view'] });
+
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(init.body).toBe(JSON.stringify({ name: 'Viewer', permissions: ['role.view'] }));
+    expect((init.headers as Headers).get('Content-Type')).toBe('application/json');
+
+    mockResponse(200, { id: 'role-1' });
+    await api.patch('/roles/role-1', { name: 'Manager' });
+    const patchInit = vi.mocked(fetch).mock.calls[0][1] as RequestInit;
+    expect(patchInit.method).toBe('PATCH');
+  });
+
+  it('sends DELETE requests without a body', async () => {
+    const fetchMock = mockResponse(204, null);
+    await expect(api.delete('/units/conversions/c1')).resolves.toBeUndefined();
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('/api/v1/units/conversions/c1');
+    expect(init.method).toBe('DELETE');
+    expect(init.body).toBeUndefined();
+  });
+
+  it('extracts a Nest-style error message and status', async () => {
+    mockResponse(401, {
+      statusCode: 401,
+      message: 'Invalid credentials',
+      error: 'Unauthorized',
+    });
+
+    await expect(api.post('/auth/login', { email: 'a@b.com', password: 'wrong' })).rejects.toMatchObject({
+      name: 'ApiError',
+      status: 401,
+      message: 'Invalid credentials',
+    });
+  });
+
+  it('joins validation message arrays into a single message', async () => {
+    mockResponse(400, {
+      statusCode: 400,
+      message: ['name must be a string', 'permissions must be an array'],
+      error: 'Bad Request',
+    });
+
+    await expect(api.post('/roles', {})).rejects.toMatchObject({
+      message: 'name must be a string. permissions must be an array',
+    });
+  });
+
+  it('falls back to a generic message when the error body is not JSON', async () => {
+    mockResponse(500, '<html>Server Error</html>', false);
+
+    try {
+      await api.get('/roles');
+      throw new Error('Expected api.get to reject');
+    } catch (error) {
+      expect(error).toBeInstanceOf(ApiError);
+      expect((error as ApiError).status).toBe(500);
+      expect((error as ApiError).message).toBe('Request failed with status 500');
+    }
+  });
+
+  it('provides a safe fallback for unknown errors', () => {
+    expect(getErrorMessage(undefined)).toBe('Something went wrong. Please try again.');
+    expect(getErrorMessage(new ApiError('Not allowed', 403))).toBe('Not allowed');
+  });
+});

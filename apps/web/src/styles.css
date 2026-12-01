@@ -1,0 +1,57 @@
+@import "@forgerp/ui/styles.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    @apply bg-background font-sans text-sm text-foreground antialiased;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  h1 {
+    @apply text-xl font-semibold tracking-tight text-foreground;
+  }
+
+  h2 {
+    @apply text-base font-semibold tracking-tight text-foreground;
+  }
+}
+
+@media print {
+  aside,
+  header,
+  nav[aria-label='Breadcrumb'] {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+
+  .print-hidden {
+    display: none !important;
+  }
+
+  .print-block {
+    display: block !important;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  a[href]::after {
+    content: '';
+  }
+}
