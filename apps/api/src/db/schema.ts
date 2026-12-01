@@ -735,6 +735,8 @@ export const supplierBills = pgTable(
     status: text('status').notNull().default('DRAFT'),
     acknowledgedVariance: boolean('acknowledged_variance').notNull().default(false),
     total: numeric('total', { precision: 18, scale: 6 }).notNull().default('0'),
+    currency: text('currency'),
+    baseTotal: numeric('base_total', { precision: 18, scale: 6 }).notNull().default('0'),
     postedAt: timestamp('posted_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
@@ -1183,6 +1185,8 @@ export const salesInvoices = pgTable(
     status: text('status').notNull().default('DRAFT'),
     journalId: uuid('journal_id').references(() => journals.id, { onDelete: 'set null' }),
     total: numeric('total', { precision: 18, scale: 6 }).notNull().default('0'),
+    currency: text('currency'),
+    baseTotal: numeric('base_total', { precision: 18, scale: 6 }).notNull().default('0'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -1593,6 +1597,31 @@ export const supplierReturnLines = pgTable('supplier_return_lines', {
     .references(() => products.id),
   quantity: numeric('quantity', { precision: 18, scale: 6 }).notNull(),
 });
+
+export const exchangeRates = pgTable(
+  'exchange_rates',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    fromCurrency: text('from_currency').notNull(),
+    toCurrency: text('to_currency').notNull(),
+    rate: numeric('rate', { precision: 18, scale: 6 }).notNull(),
+    effectiveDate: timestamp('effective_date', { withTimezone: true }).notNull(),
+    status: text('status').notNull().default('active'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('exchange_rates_org_pair_unique').on(
+      table.organizationId,
+      table.fromCurrency,
+      table.toCurrency,
+    ),
+    check('exchange_rates_status_check', sql`${table.status} in ('active', 'inactive')`),
+  ],
+);
 
 export const bankReconciliations = pgTable(
   'bank_reconciliations',

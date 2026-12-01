@@ -31,6 +31,7 @@ export function FinanceDocumentsPage() {
   const [deliveryLineId, setDeliveryLineId] = useState('');
   const [invoiceQty, setInvoiceQty] = useState('');
   const [invoicePrice, setInvoicePrice] = useState('');
+  const [invoiceCurrency, setInvoiceCurrency] = useState('');
   const [receiptCustomer, setReceiptCustomer] = useState('');
   const [receiptAmount, setReceiptAmount] = useState('');
   const [receiptCash, setReceiptCash] = useState('');
@@ -51,6 +52,7 @@ export function FinanceDocumentsPage() {
       customerId: invoiceCustomer,
       deliveryId,
       invoiceDate: new Date().toISOString().slice(0, 10),
+      ...(invoiceCurrency.trim() ? { currency: invoiceCurrency.trim().toUpperCase() } : {}),
       lines: [{ deliveryLineId, quantity: invoiceQty, unitPrice: invoicePrice }],
     }),
     onSuccess: async () => { setError(null); await queryClient.invalidateQueries({ queryKey: ['finance', 'sales-invoices'] }); },
@@ -133,6 +135,7 @@ export function FinanceDocumentsPage() {
               <div><Label htmlFor="fi-qty">Quantity</Label><Input id="fi-qty" value={invoiceQty} onChange={(e) => setInvoiceQty(e.target.value)} /></div>
               <div className="flex items-end"><Button disabled={!invoiceCustomer || !deliveryId || !deliveryLineId || !invoiceQty || !invoicePrice} onClick={() => createInvoice.mutate()}>Create invoice</Button></div>
               <div className="md:col-span-5"><Label htmlFor="fi-price">Unit price</Label><Input id="fi-price" value={invoicePrice} onChange={(e) => setInvoicePrice(e.target.value)} /></div>
+              <div className="md:col-span-2"><Label htmlFor="fi-currency">Currency (optional)</Label><Input id="fi-currency" value={invoiceCurrency} onChange={(e) => setInvoiceCurrency(e.target.value)} placeholder="Base currency" /></div>
             </CardContent>
           </Card>
           <Card><CardContent className="p-0">

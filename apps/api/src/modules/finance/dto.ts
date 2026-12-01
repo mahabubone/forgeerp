@@ -122,6 +122,10 @@ export class CreateInvoiceDto {
   @IsDateString()
   dueDate?: string;
 
+  @IsOptional()
+  @IsString()
+  currency?: string;
+
   @IsArray()
   @ArrayNotEmpty()
   @ValidateNested({ each: true })

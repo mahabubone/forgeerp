@@ -257,6 +257,10 @@ export class CreateSupplierBillDto {
   @IsString()
   reference?: string;
 
+  @IsOptional()
+  @IsString()
+  currency?: string;
+
   @IsArray()
   @ArrayNotEmpty()
   @ValidateNested({ each: true })

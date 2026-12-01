@@ -45,6 +45,7 @@ import { ReportsPage } from './features/finance/ReportsPage';
 import { PrintDocumentPage } from './features/print/PrintDocumentPage';
 import { CashFlowPage } from './features/finance/CashFlowPage';
 import { ReconciliationsPage } from './features/finance/ReconciliationsPage';
+import { ExchangeRatesPage } from './features/finance/ExchangeRatesPage';
 import { NotificationsPage } from './features/reporting/NotificationsPage';
 import { AuditPage } from './features/reporting/AuditPage';
 
@@ -287,6 +288,12 @@ const financeReconciliationsRoute = createRoute({
   component: ReconciliationsPage,
 });
 
+const financeExchangeRatesRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/finance/exchange-rates',
+  component: ExchangeRatesPage,
+});
+
 function PrintDocumentRoute() {
   const params = new URLSearchParams(window.location.search);
   return <PrintDocumentPage docType={params.get('docType') ?? ''} id={params.get('id') ?? ''} />;
@@ -356,6 +363,7 @@ const routeTree = rootRoute.addChildren([
     financeReportsRoute,
     financeCashFlowRoute,
     financeReconciliationsRoute,
+    financeExchangeRatesRoute,
     printDocumentRoute,
     notificationsRoute,
     auditRoute,

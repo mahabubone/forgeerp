@@ -4,8 +4,10 @@ import { DRIZZLE } from '../../db/database.module';
 import type { Database } from '../../db/client';
 import {
   auditLogs,
+  exchangeRates,
   goodsReceiptLines,
   goodsReceipts,
+  organizations,
   products,
   purchaseOrderLines,
   purchaseOrders,
@@ -18,6 +20,7 @@ import { AuditService } from '../access/audit.service';
 import { addQuantities } from '../inventory/inventory-math';
 import { calculateVariances, canPostBill, documentTotal, lineTotal } from './procurement-math';
 import { nextDocumentNumber } from './numbering';
+import { convertToBase } from '../finance/money';
 import { CreateSupplierBillDto, PostSupplierBillDto } from './dto';
 
 @Injectable()
@@ -75,6 +78,31 @@ export class SupplierBillsService {
       }
 
       const number = await nextDocumentNumber(tx, organizationId, 'supplier_bill', 'BILL');
+      const total = documentTotal(lines.map((line) => line.lineTotal));
+      const [org] = await tx
+        .select({ baseCurrency: organizations.baseCurrency })
+        .from(organizations)
+        .where(eq(organizations.id, organizationId))
+        .limit(1);
+      const baseCurrency = org?.baseCurrency ?? 'BDT';
+      const currency = dto.currency?.trim().toUpperCase() ?? baseCurrency;
+      let baseTotal = total;
+      if (currency !== baseCurrency) {
+        const [rate] = await tx
+          .select()
+          .from(exchangeRates)
+          .where(
+            and(
+              eq(exchangeRates.organizationId, organizationId),
+              eq(exchangeRates.fromCurrency, currency),
+              eq(exchangeRates.toCurrency, baseCurrency),
+              eq(exchangeRates.status, 'active'),
+            ),
+          )
+          .limit(1);
+        if (!rate) throw new BadRequestException('Exchange rate not configured');
+        baseTotal = convertToBase(total, rate.rate);
+      }
       const [bill] = await tx
         .insert(supplierBills)
         .values({
@@ -85,7 +113,9 @@ export class SupplierBillsService {
           purchaseOrderId: dto.purchaseOrderId ?? null,
           billDate: new Date(dto.billDate),
           reference: dto.reference?.trim() ?? null,
-          total: documentTotal(lines.map((line) => line.lineTotal)),
+          total,
+          currency,
+          baseTotal,
         })
         .returning();
 

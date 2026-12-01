@@ -7,6 +7,8 @@ import {
   customers,
   deliveryLines,
   deliveries,
+  exchangeRates,
+  organizations,
   salesInvoiceLines,
   salesInvoices,
 } from '../../db/schema';
@@ -16,6 +18,7 @@ import { nextDocumentNumber } from '../procurement/numbering';
 import { financeAccountMap } from './account-map';
 import { JournalsService } from './journals.service';
 import { salesLineTotal } from '../sales/sales-math';
+import { convertToBase } from './money';
 import { CreateInvoiceDto } from './dto';
 
 @Injectable()
@@ -95,6 +98,31 @@ export class InvoicesService {
       if (totalScaled === 0n) throw new BadRequestException('Invoice must have a positive total');
       const total = `${totalScaled / 1000000n}.${(totalScaled % 1000000n).toString().padStart(6, '0')}`;
 
+      const [org] = await tx
+        .select({ baseCurrency: organizations.baseCurrency })
+        .from(organizations)
+        .where(eq(organizations.id, organizationId))
+        .limit(1);
+      const baseCurrency = org?.baseCurrency ?? 'BDT';
+      const currency = dto.currency?.trim().toUpperCase() ?? baseCurrency;
+      let baseTotal = total;
+      if (currency !== baseCurrency) {
+        const [rate] = await tx
+          .select()
+          .from(exchangeRates)
+          .where(
+            and(
+              eq(exchangeRates.organizationId, organizationId),
+              eq(exchangeRates.fromCurrency, currency),
+              eq(exchangeRates.toCurrency, baseCurrency),
+              eq(exchangeRates.status, 'active'),
+            ),
+          )
+          .limit(1);
+        if (!rate) throw new BadRequestException('Exchange rate not configured');
+        baseTotal = convertToBase(total, rate.rate);
+      }
+
       const number = await nextDocumentNumber(tx, organizationId, 'sales_invoice', 'INV');
       const [invoice] = await tx
         .insert(salesInvoices)
@@ -108,6 +136,8 @@ export class InvoicesService {
           invoiceDate: new Date(dto.invoiceDate),
           dueDate: dto.dueDate ? new Date(dto.dueDate) : null,
           total,
+          currency,
+          baseTotal,
         })
         .returning();
       for (const line of lines) {

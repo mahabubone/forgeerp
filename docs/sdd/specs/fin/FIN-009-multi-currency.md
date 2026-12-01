@@ -1,7 +1,7 @@
 # FIN-009 — Multi-currency
 
 > **Module:** Finance / Organization  
-> **Status:** Approved  
+> **Status:** Verified  
 > **Priority:** Post-P0  
 > **Owner:** Product / Engineering (user approval required)  
 > **Created:** 2026-12-01  
@@ -94,6 +94,6 @@ An organization can define exchange rates and record documents in a transaction 
 
 ## 9. Completion record
 
-- **Implemented in:** —
-- **Tests:** —
-- **Verified date:** —
+- **Implemented in:** R3 — `apps/api` (exchange-rates service/controller, currency/baseTotal on invoices and bills, migration `0012_lush_starfox.sql`) and `apps/web` (Exchange Rates page, invoice currency field).
+- **Tests:** 2 unit (money), 2 integration (multi-currency), 4 API (multi-currency), 1 E2E (multi-currency-workflow). Full suite 262 tests pass.
+- **Verified date:** 2026-12-01

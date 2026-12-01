@@ -1,6 +1,6 @@
 # ForgeERP — Remaining Work Plan
 
-> **Status:** In progress — R1 verified; R2–R4 awaiting consent  
+> **Status:** In progress — R1, R2, R3 verified; R4 awaiting consent  
 > **Version:** 1.0  
 > **Created:** 2026-12-01  
 > **Related:** [`post-p0-plan.md`](./post-p0-plan.md), [`sprint-plan.md`](./sprint-plan.md), [`testing-strategy.md`](./testing-strategy.md)
@@ -17,7 +17,7 @@ Plan the remaining post-P0 areas the user selected. Work is SDD-first and test-d
 | ----- | ----- | ----------- | ------- |
 | R1 | DOC-001 | Feasible now | Print/PDF-friendly document output |
 | R2 | — (hardening) | Feasible now | Broader Playwright coverage of core flows (done: 9 browser tests) |
-| R3 | FIN-009 | Feasible, money-sensitive | Multi-currency (base + display, exact decimals) |
+| R3 | FIN-009 | Feasible, money-sensitive | Multi-currency (done: base + transaction currency, exact decimals) |
 | R4 | CRM-001, HRM-001, AST-001 | Large; one slice each | CRM, HRM, fixed assets modules |
 | R5 | STAT-001 | **Gated** — jurisdiction review required | Statutory filings (no compliance claim) |
 | R6 | TRE-001 | **Deferred / out of scope** | Bank feeds, consolidation, advanced treasury |
@@ -40,6 +40,6 @@ Plan the remaining post-P0 areas the user selected. Work is SDD-first and test-d
 
 | Slice | Plan confirmed | Specs approved | Consent | Date |
 | ----- | -------------- | -------------- | ------- | ---- |
-| R1–R6 | Confirmed | Approved (feasible five) | Granted (R1, R2) | 2026-12-01 | R1 (DOC-001) and R2 (browser E2E) done; R3–R4 need consent; R5 blocked; R6 deferred |
+| R1–R6 | Confirmed | Approved (feasible five) | Granted (R1, R2, R3) | 2026-12-01 | R1, R2, R3 (FIN-009) done; R4 needs consent; R5 blocked; R6 deferred |
 
 No implementation starts until this plan and the specs are approved. Consent is slice-scoped.

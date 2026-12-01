@@ -23,6 +23,8 @@ import { CashController } from './cash.controller';
 import { CashService } from './cash.service';
 import { CashFlowService } from './cash-flow.service';
 import { ReconciliationService } from './reconciliation.service';
+import { ExchangeRatesController } from './exchange-rates.controller';
+import { ExchangeRatesService } from './exchange-rates.service';
 
 @Module({
   controllers: [
@@ -37,6 +39,7 @@ import { ReconciliationService } from './reconciliation.service';
     ReportsController,
     CashController,
     ReconciliationController,
+    ExchangeRatesController,
   ],
   providers: [
     AuditService,
@@ -50,7 +53,8 @@ import { ReconciliationService } from './reconciliation.service';
     CashService,
     CashFlowService,
     ReconciliationService,
+    ExchangeRatesService,
   ],
-  exports: [JournalsService, CashFlowService, ReconciliationService],
+  exports: [JournalsService, CashFlowService, ReconciliationService, ExchangeRatesService],
 })
 export class FinanceModule {}

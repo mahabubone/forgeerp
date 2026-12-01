@@ -28,6 +28,7 @@ import {
   Bell,
   ScrollText,
   Warehouse,
+  ArrowLeftRight,
   type LucideIcon,
 } from 'lucide-react';
 import { useEffect, useState, type ChangeEvent, type ReactNode } from 'react';
@@ -248,6 +249,12 @@ const NAV_GROUPS: NavGroup[] = [
         label: 'Reconciliations',
         to: '/finance/reconciliations',
         icon: BookOpen,
+        permission: PERMISSION.financeView,
+      },
+      {
+        label: 'Exchange Rates',
+        to: '/finance/exchange-rates',
+        icon: ArrowLeftRight,
         permission: PERMISSION.financeView,
       },
     ],
