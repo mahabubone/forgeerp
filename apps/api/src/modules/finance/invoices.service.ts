@@ -26,15 +26,11 @@ export class InvoicesService {
     @Inject(JournalsService) private readonly journals: JournalsService,
   ) {}
 
-  list(organizationId: string, status?: string) {
-    return this.db
-      .select()
-      .from(salesInvoices)
-      .where(
-        status
-          ? and(eq(salesInvoices.organizationId, organizationId), eq(salesInvoices.status, status))
-          : eq(salesInvoices.organizationId, organizationId),
-      );
+  list(organizationId: string, status?: string, scopeBranchId: string | null = null) {
+    const conditions = [eq(salesInvoices.organizationId, organizationId)];
+    if (status) conditions.push(eq(salesInvoices.status, status));
+    if (scopeBranchId) conditions.push(eq(salesInvoices.branchId, scopeBranchId));
+    return this.db.select().from(salesInvoices).where(and(...conditions));
   }
 
   async get(organizationId: string, id: string) {

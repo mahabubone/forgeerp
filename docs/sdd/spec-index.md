@@ -1,6 +1,6 @@
 # ForgeERP Feature Specification Index
 
-> Central index of detailed feature specifications. Sprints 1–8 and the P0 gap-closure specs (INV-006, CONFIG-001, FIN-007, REP-002) are **Verified**. Post-P0 specs: ORG-002, SALES-006, PROC-005 are **Verified** (P1/P2); FIN-008 is **Approved** and awaiting P3.
+> Central index of detailed feature specifications. Sprints 1–8 and the P0 gap-closure specs (INV-006, CONFIG-001, FIN-007, REP-002) are **Verified**. Post-P0 specs: ORG-002, SALES-006, PROC-005, FIN-008 are **Verified** (P1/P2/P3).
 
 ## How to use this index
 
@@ -97,7 +97,7 @@
 | FIN-005 | General Ledger and Trial Balance         | Verified  | [`FIN-005-ledger-trial-balance.md`](./specs/fin/FIN-005-ledger-trial-balance.md) |
 | FIN-006 | Profit and Loss and Balance Sheet        | Verified  | [`FIN-006-financial-statements.md`](./specs/fin/FIN-006-financial-statements.md) |
 | FIN-007 | Cash and bank accounts                   | Verified | [`FIN-007-cash-bank-accounts.md`](./specs/fin/FIN-007-cash-bank-accounts.md) |
-| FIN-008 | Cash flow and bank reconciliation        | Approved    | [`FIN-008-cash-flow-reconciliation.md`](./specs/fin/FIN-008-cash-flow-reconciliation.md) |
+| FIN-008 | Cash flow and bank reconciliation        | Verified    | [`FIN-008-cash-flow-reconciliation.md`](./specs/fin/FIN-008-cash-flow-reconciliation.md) |
 | REP-001 | Operational dashboards and reports       | Verified  | [`REP-001-dashboards-reports.md`](./specs/rep/REP-001-dashboards-reports.md) |
 | REP-002 | Incoming, notifications, activity, print | Verified | [`REP-002-incoming-notifications-activity-print.md`](./specs/rep/REP-002-incoming-notifications-activity-print.md) |
 

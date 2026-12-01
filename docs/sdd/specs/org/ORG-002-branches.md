@@ -196,10 +196,11 @@ Scenario: Duplicate branch code rejected
 | 2026-12-01 | Accepted stated open-question defaults as non-blocking. | User accepted defaults at the approval gate. | User |
 | 2026-12-01 | P1 enforces branch scoping on branches and warehouses; document-level branch assignment/filtering completes in P2. | Keep P1 a bounded, testable slice; the branch_id column is already present on documents. | Agent |
 | 2026-12-01 | P2 stamps branch_id on all branch-aware documents and filters sales-order and purchase-order lists; remaining document list filters complete in P3. | Incremental, low-risk completion of branch scoping. | Agent |
+| 2026-12-01 | P3 completes branch list filtering for deliveries, receipts, invoices, bills, and journals. | Branch scoping now applied across all branch-aware document lists. | Agent |
 
 ## 16. Completion record
 
 - **Implemented in:** P1 — `apps/api` (branches module, migration `0009_conscious_typhoid_mary.sql`, default branch in organization/seed, `branch_id` on warehouses and documents, branch-limited membership scoping) and `apps/web` (Settings → Branches).
 - **Tests:** 3 unit (branch-math), 5 integration (org-branches), 4 API (branch.api), 1 E2E (branch-workflow). Full suite 233 tests pass.
 - **Verified date:** 2026-12-01
-- **Known limitations:** P2 stamps branch_id on all documents and filters sales/purchase-order lists; list filtering for deliveries, receipts, invoices, bills, and journals completes in P3.
+- **Known limitations:** None outstanding for branch scoping; all branch-aware document lists filter by branch.

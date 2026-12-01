@@ -42,6 +42,8 @@ import { AccountsPage } from './features/finance/AccountsPage';
 import { JournalsPage } from './features/finance/JournalsPage';
 import { FinanceDocumentsPage } from './features/finance/FinanceDocumentsPage';
 import { ReportsPage } from './features/finance/ReportsPage';
+import { CashFlowPage } from './features/finance/CashFlowPage';
+import { ReconciliationsPage } from './features/finance/ReconciliationsPage';
 import { NotificationsPage } from './features/reporting/NotificationsPage';
 import { AuditPage } from './features/reporting/AuditPage';
 
@@ -272,6 +274,18 @@ const financeReportsRoute = createRoute({
   component: ReportsPage,
 });
 
+const financeCashFlowRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/finance/cash-flow',
+  component: CashFlowPage,
+});
+
+const financeReconciliationsRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/finance/reconciliations',
+  component: ReconciliationsPage,
+});
+
 const notificationsRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/notifications',
@@ -328,6 +342,8 @@ const routeTree = rootRoute.addChildren([
     financeJournalsRoute,
     financeDocumentsRoute,
     financeReportsRoute,
+    financeCashFlowRoute,
+    financeReconciliationsRoute,
     notificationsRoute,
     auditRoute,
   ]),

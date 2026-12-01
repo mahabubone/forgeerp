@@ -115,12 +115,13 @@ export class GoodsReceiptsService {
     return { ...receipt, lines };
   }
 
-  list(organizationId: string, filters: { status?: string; purchaseOrderId?: string } = {}) {
+  list(organizationId: string, filters: { status?: string; purchaseOrderId?: string } = {}, scopeBranchId: string | null = null) {
     const conditions = [eq(goodsReceipts.organizationId, organizationId)];
     if (filters.status) conditions.push(eq(goodsReceipts.status, filters.status));
     if (filters.purchaseOrderId) {
       conditions.push(eq(goodsReceipts.purchaseOrderId, filters.purchaseOrderId));
     }
+    if (scopeBranchId) conditions.push(eq(goodsReceipts.branchId, scopeBranchId));
     return this.db.select().from(goodsReceipts).where(and(...conditions));
   }
 

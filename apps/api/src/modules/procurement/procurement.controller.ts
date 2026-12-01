@@ -193,7 +193,7 @@ export class GoodsReceiptsController {
     @Query('purchaseOrderId') purchaseOrderId: string | undefined,
     @CurrentUser() user: RequestUser,
   ) {
-    return this.service.list(requireOrganizationId(user), { status, purchaseOrderId });
+    return this.service.list(requireOrganizationId(user), { status, purchaseOrderId }, user.branchId);
   }
 
   @Post()
@@ -267,7 +267,7 @@ export class SupplierBillsController {
     @Query('supplierId') supplierId: string | undefined,
     @CurrentUser() user: RequestUser,
   ) {
-    return this.service.list(requireOrganizationId(user), { status, supplierId });
+    return this.service.list(requireOrganizationId(user), { status, supplierId }, user.branchId);
   }
 
   @Post()

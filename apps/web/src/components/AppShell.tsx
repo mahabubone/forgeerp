@@ -238,6 +238,18 @@ const NAV_GROUPS: NavGroup[] = [
         icon: BarChart3,
         permission: PERMISSION.financeView,
       },
+      {
+        label: 'Cash Flow',
+        to: '/finance/cash-flow',
+        icon: BarChart3,
+        permission: PERMISSION.financeView,
+      },
+      {
+        label: 'Reconciliations',
+        to: '/finance/reconciliations',
+        icon: BookOpen,
+        permission: PERMISSION.financeView,
+      },
     ],
   },
   {

@@ -30,11 +30,12 @@ export class DeliveriesService {
     @Inject(SalesOrdersService) private readonly salesOrders: SalesOrdersService,
   ) {}
 
-  list(organizationId: string, filters: { status?: string; salesOrderId?: string } = {}) {
+  list(organizationId: string, filters: { status?: string; salesOrderId?: string } = {}, scopeBranchId: string | null = null) {
     const conditions = [eq(deliveries.organizationId, organizationId)];
     if (filters.status) conditions.push(eq(deliveries.status, filters.status));
     if (filters.salesOrderId) conditions.push(eq(deliveries.salesOrderId, filters.salesOrderId));
-    return this.db.select().from(deliveries).where(and(...conditions));
+        if (scopeBranchId) conditions.push(eq(deliveries.branchId, scopeBranchId));
+return this.db.select().from(deliveries).where(and(...conditions));
   }
 
   async get(organizationId: string, id: string) {

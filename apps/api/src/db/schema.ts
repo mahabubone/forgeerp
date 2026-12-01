@@ -1594,6 +1594,40 @@ export const supplierReturnLines = pgTable('supplier_return_lines', {
   quantity: numeric('quantity', { precision: 18, scale: 6 }).notNull(),
 });
 
+export const bankReconciliations = pgTable(
+  'bank_reconciliations',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    branchId: uuid('branch_id').references(() => branches.id, { onDelete: 'set null' }),
+    cashBankAccountId: uuid('cash_bank_account_id')
+      .notNull()
+      .references(() => cashBankAccounts.id),
+    openingBalance: numeric('opening_balance', { precision: 18, scale: 6 }).notNull().default('0'),
+    statementBalance: numeric('statement_balance', { precision: 18, scale: 6 }).notNull().default('0'),
+    difference: numeric('difference', { precision: 18, scale: 6 }).notNull().default('0'),
+    status: text('status').notNull().default('OPEN'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check('bank_reconciliations_status_check', sql`${table.status} in ('OPEN', 'RECONCILED')`),
+  ],
+);
+
+export const bankReconciliationLines = pgTable('bank_reconciliation_lines', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  reconciliationId: uuid('reconciliation_id')
+    .notNull()
+    .references(() => bankReconciliations.id, { onDelete: 'cascade' }),
+  lineDate: timestamp('line_date', { withTimezone: true }).notNull(),
+  description: text('description').notNull(),
+  amount: numeric('amount', { precision: 18, scale: 6 }).notNull(),
+  journalId: uuid('journal_id').references(() => journals.id, { onDelete: 'set null' }),
+});
+
 export type UserRecord = typeof users.$inferSelect;
 export type OrganizationRecord = typeof organizations.$inferSelect;
 export type MembershipRecord = typeof memberships.$inferSelect;

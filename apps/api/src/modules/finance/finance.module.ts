@@ -8,6 +8,7 @@ import {
   PayablesController,
   ReceiptsController,
   ReceivablesController,
+  ReconciliationController,
   ReportsController,
   SupplierPaymentsController,
 } from './finance.controller';
@@ -20,6 +21,8 @@ import { SupplierPaymentsService } from './supplier-payments.service';
 import { FinanceReportsService } from './reports.service';
 import { CashController } from './cash.controller';
 import { CashService } from './cash.service';
+import { CashFlowService } from './cash-flow.service';
+import { ReconciliationService } from './reconciliation.service';
 
 @Module({
   controllers: [
@@ -33,6 +36,7 @@ import { CashService } from './cash.service';
     PayablesController,
     ReportsController,
     CashController,
+    ReconciliationController,
   ],
   providers: [
     AuditService,
@@ -44,7 +48,9 @@ import { CashService } from './cash.service';
     SupplierPaymentsService,
     FinanceReportsService,
     CashService,
+    CashFlowService,
+    ReconciliationService,
   ],
-  exports: [JournalsService],
+  exports: [JournalsService, CashFlowService, ReconciliationService],
 })
 export class FinanceModule {}

@@ -1,6 +1,6 @@
 # ForgeERP — Post-P0 Plan
 
-> **Status:** In progress — P1 and P2 verified; P3 awaiting consent  
+> **Status:** Complete — P1, P2, P3 verified  
 > **Version:** 1.0  
 > **Created:** 2026-12-01  
 > **Related:** [`gap-analysis.md`](./gap-analysis.md), [`gap-closure-plan.md`](./gap-closure-plan.md), [`sprint-plan.md`](./sprint-plan.md), [`testing-strategy.md`](./testing-strategy.md)
@@ -37,6 +37,13 @@ Each slice is implemented only after its specs are approved and consent is recor
 
 | Slice | Plan confirmed | Specs approved | Consent | Date |
 | ----- | -------------- | -------------- | ------- | ---- |
-| P1–P3 | Confirmed | Approved | Granted (P1, P2) | 2026-12-01 | P1 (ORG-002) and P2 (SALES-006, PROC-005) implemented and Verified; P3 consent still required |
+| P1–P3 | Confirmed | Approved | Granted (P1, P2, P3) | 2026-12-01 | P1 (ORG-002), P2 (SALES-006, PROC-005), P3 (FIN-008) implemented and Verified |
 
 No implementation starts until this plan and the specs are approved.
+
+## 6. Verification record (2026-12-01)
+
+- `pnpm lint`, `pnpm typecheck`, `pnpm build` — pass.
+- `pnpm test:all` — 253 tests pass (60 API unit, 65 web unit, 68 integration, 49 API, 11 E2E).
+- Migrations 0009 (branches), 0010 (returns), 0011 (reconciliations) applied to test and dev databases.
+- All post-P0 specs (ORG-002, SALES-006, PROC-005, FIN-008) are Verified.

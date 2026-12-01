@@ -31,13 +31,14 @@ export class JournalsService {
     @Inject(AuditService) _audit: AuditService,
   ) {}
 
-  list(organizationId: string, filters: JournalFilters = {}) {
+  list(organizationId: string, filters: JournalFilters = {}, scopeBranchId: string | null = null) {
     const conditions = [eq(journals.organizationId, organizationId)];
     if (filters.status) conditions.push(eq(journals.status, filters.status));
     if (filters.sourceType) conditions.push(eq(journals.sourceType, filters.sourceType));
     if (filters.fromDate) conditions.push(gte(journals.postingDate, new Date(filters.fromDate)));
     if (filters.toDate) conditions.push(lte(journals.postingDate, new Date(filters.toDate)));
-    return this.db.select().from(journals).where(and(...conditions));
+        if (scopeBranchId) conditions.push(eq(journals.branchId, scopeBranchId));
+return this.db.select().from(journals).where(and(...conditions));
   }
 
   async get(organizationId: string, id: string) {

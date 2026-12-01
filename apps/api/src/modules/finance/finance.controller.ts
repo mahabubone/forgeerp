@@ -11,6 +11,13 @@ import { ReceiptsService } from './receipts.service';
 import { ReceivablesService } from './receivables.service';
 import { SupplierPaymentsService } from './supplier-payments.service';
 import { FinanceReportsService } from './reports.service';
+import { CashFlowService } from './cash-flow.service';
+import { ReconciliationService } from './reconciliation.service';
+import {
+  AddReconciliationLineDto,
+  CreateReconciliationDto,
+  MatchReconciliationLineDto,
+} from './reconciliation-dto';
 import {
   CreateAccountDto,
   CreateInvoiceDto,
@@ -108,7 +115,7 @@ export class JournalsController {
     @Query('toDate') toDate: string | undefined,
     @CurrentUser() user: RequestUser,
   ) {
-    return this.service.list(requireOrganizationId(user), { status, sourceType, fromDate, toDate });
+    return this.service.list(requireOrganizationId(user), { status, sourceType, fromDate, toDate }, user.branchId);
   }
 
   @Post()
@@ -165,7 +172,7 @@ export class InvoicesController {
   @UseGuards(PermissionGuard)
   @RequirePermission('sales.view')
   list(@Query('status') status: string | undefined, @CurrentUser() user: RequestUser) {
-    return this.service.list(requireOrganizationId(user), status);
+    return this.service.list(requireOrganizationId(user), status, user.branchId);
   }
 
   @Post()
@@ -314,7 +321,23 @@ export class PayablesController {
 @Controller('reports')
 @UseGuards(AuthGuard)
 export class ReportsController {
-  constructor(@Inject(FinanceReportsService) private readonly service: FinanceReportsService) {}
+  constructor(
+    @Inject(FinanceReportsService) private readonly service: FinanceReportsService,
+    @Inject(CashFlowService) private readonly cashFlow: CashFlowService,
+  ) {}
+
+  @Get('cash-flow')
+  @UseGuards(PermissionGuard)
+  @RequirePermission('finance.view')
+  cashFlowStatement(
+    @Query('fromDate') fromDate: string | undefined,
+    @Query('toDate') toDate: string | undefined,
+    @CurrentUser() user: RequestUser,
+  ) {
+    const to = toDate ?? new Date().toISOString().slice(0, 10);
+    const from = fromDate ?? `${to.slice(0, 7)}-01`;
+    return this.cashFlow.compute(requireOrganizationId(user), from, to);
+  }
 
   @Get('general-ledger')
   @UseGuards(PermissionGuard)
@@ -362,5 +385,59 @@ export class ReportsController {
   @RequirePermission('inventory.view')
   valuation(@Query('asOf') asOf: string | undefined, @CurrentUser() user: RequestUser) {
     return this.service.inventoryValuation(requireOrganizationId(user), asOf);
+  }
+}
+
+@ApiTags('finance:reconciliations')
+@Controller('reconciliations')
+@UseGuards(AuthGuard)
+export class ReconciliationController {
+  constructor(@Inject(ReconciliationService) private readonly service: ReconciliationService) {}
+
+  @Get()
+  @UseGuards(PermissionGuard)
+  @RequirePermission('finance.view')
+  list(
+    @Query('cashBankAccountId') cashBankAccountId: string | undefined,
+    @CurrentUser() user: RequestUser,
+  ) {
+    return this.service.list(requireOrganizationId(user), cashBankAccountId);
+  }
+
+  @Post()
+  @UseGuards(PermissionGuard)
+  @RequirePermission('finance.manage')
+  create(@Body() dto: CreateReconciliationDto, @CurrentUser() user: RequestUser) {
+    return this.service.create(requireOrganizationId(user), dto, user);
+  }
+
+  @Get(':id')
+  @UseGuards(PermissionGuard)
+  @RequirePermission('finance.view')
+  get(@Param('id') id: string, @CurrentUser() user: RequestUser) {
+    return this.service.get(requireOrganizationId(user), id);
+  }
+
+  @Post(':id/lines')
+  @UseGuards(PermissionGuard)
+  @RequirePermission('finance.manage')
+  addLine(
+    @Param('id') id: string,
+    @Body() dto: AddReconciliationLineDto,
+    @CurrentUser() user: RequestUser,
+  ) {
+    return this.service.addLine(requireOrganizationId(user), id, dto, user);
+  }
+
+  @Post(':id/lines/:lineId/match')
+  @UseGuards(PermissionGuard)
+  @RequirePermission('finance.manage')
+  match(
+    @Param('id') id: string,
+    @Param('lineId') lineId: string,
+    @Body() dto: MatchReconciliationLineDto,
+    @CurrentUser() user: RequestUser,
+  ) {
+    return this.service.match(requireOrganizationId(user), id, lineId, dto, user);
   }
 }

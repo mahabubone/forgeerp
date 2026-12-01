@@ -181,7 +181,7 @@ export class DeliveriesController {
     @Query('salesOrderId') salesOrderId: string | undefined,
     @CurrentUser() user: RequestUser,
   ) {
-    return this.service.list(requireOrganizationId(user), { status, salesOrderId });
+    return this.service.list(requireOrganizationId(user), { status, salesOrderId }, user.branchId);
   }
 
   @Post()

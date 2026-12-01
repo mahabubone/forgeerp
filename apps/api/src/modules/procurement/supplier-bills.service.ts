@@ -118,10 +118,11 @@ export class SupplierBillsService {
     return { ...bill, lines };
   }
 
-  list(organizationId: string, filters: { status?: string; supplierId?: string } = {}) {
+  list(organizationId: string, filters: { status?: string; supplierId?: string } = {}, scopeBranchId: string | null = null) {
     const conditions = [eq(supplierBills.organizationId, organizationId)];
     if (filters.status) conditions.push(eq(supplierBills.status, filters.status));
     if (filters.supplierId) conditions.push(eq(supplierBills.supplierId, filters.supplierId));
+    if (scopeBranchId) conditions.push(eq(supplierBills.branchId, scopeBranchId));
     return this.db.select().from(supplierBills).where(and(...conditions));
   }
 

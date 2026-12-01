@@ -1,7 +1,7 @@
 # FIN-008 — Cash flow and bank reconciliation
 
 > **Module:** Finance  
-> **Status:** Approved  
+> **Status:** Verified  
 > **Priority:** Post-P0  
 > **Owner:** Product / Engineering (user approval required)  
 > **Created:** 2026-12-01  
@@ -186,6 +186,6 @@ Scenario: Reconciliation does not change posted records
 
 ## 16. Completion record
 
-- **Implemented in:** —
-- **Tests:** —
-- **Verified date:** —
+- **Implemented in:** P3 — `apps/api` (cash-flow service, reconciliation service/controller, migration `0011_melted_hellfire_club.sql`) and `apps/web` (Finance → Cash Flow, Reconciliations).
+- **Tests:** 2 unit (cash-flow-math), 3 integration (finance-depth), 3 API (finance-depth), 1 E2E (finance-depth-workflow). Full suite 253 tests pass.
+- **Verified date:** 2026-12-01
