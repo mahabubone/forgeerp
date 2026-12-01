@@ -16,6 +16,7 @@ import { ReconciliationService } from './reconciliation.service';
 import {
   AddReconciliationLineDto,
   CreateReconciliationDto,
+  ImportStatementDto,
   MatchReconciliationLineDto,
 } from './reconciliation-dto';
 import {
@@ -427,6 +428,17 @@ export class ReconciliationController {
     @CurrentUser() user: RequestUser,
   ) {
     return this.service.addLine(requireOrganizationId(user), id, dto, user);
+  }
+
+  @Post(':id/import')
+  @UseGuards(PermissionGuard)
+  @RequirePermission('finance.manage')
+  importLines(
+    @Param('id') id: string,
+    @Body() dto: ImportStatementDto,
+    @CurrentUser() user: RequestUser,
+  ) {
+    return this.service.importLines(requireOrganizationId(user), id, dto, user);
   }
 
   @Post(':id/lines/:lineId/match')

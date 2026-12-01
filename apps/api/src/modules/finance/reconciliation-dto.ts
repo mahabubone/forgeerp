@@ -17,3 +17,7 @@ export class AddReconciliationLineDto {
 export class MatchReconciliationLineDto {
   @IsString() journalId!: string;
 }
+
+export class ImportStatementDto {
+  @IsString() @MinLength(1) text!: string;
+}

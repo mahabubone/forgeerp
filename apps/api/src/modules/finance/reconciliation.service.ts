@@ -15,8 +15,10 @@ import { reconciliationDifference } from './cash-flow-math';
 import {
   AddReconciliationLineDto,
   CreateReconciliationDto,
+  ImportStatementDto,
   MatchReconciliationLineDto,
 } from './reconciliation-dto';
+import { parseStatementCsv, statementLineKey } from './statement-import';
 
 @Injectable()
 export class ReconciliationService {
@@ -156,6 +158,60 @@ export class ReconciliationService {
       .where(eq(bankReconciliationLines.id, lineId));
     await this.recompute(organizationId, id);
     return this.get(organizationId, id);
+  }
+
+  async importLines(organizationId: string, id: string, dto: ImportStatementDto, _actor: RequestUser) {
+    const [record] = await this.db
+      .select()
+      .from(bankReconciliations)
+      .where(and(eq(bankReconciliations.id, id), eq(bankReconciliations.organizationId, organizationId)))
+      .limit(1);
+    if (!record) throw new NotFoundException('Reconciliation not found');
+    if (record.status === 'RECONCILED') throw new BadRequestException('Reconciled records cannot be changed');
+
+    const parsed = parseStatementCsv(dto.text);
+    const existing = await this.db
+      .select({
+        lineDate: bankReconciliationLines.lineDate,
+        description: bankReconciliationLines.description,
+        amount: bankReconciliationLines.amount,
+      })
+      .from(bankReconciliationLines)
+      .where(eq(bankReconciliationLines.reconciliationId, id));
+    const seen = new Set(
+      existing.map((line) =>
+        statementLineKey({
+          lineDate: new Date(line.lineDate).toISOString().slice(0, 10),
+          description: line.description,
+          amount: line.amount,
+        }),
+      ),
+    );
+
+    let imported = 0;
+    let skipped = 0;
+    for (const row of parsed.rows) {
+      const key = statementLineKey(row);
+      if (seen.has(key)) {
+        skipped += 1;
+        continue;
+      }
+      await this.db.insert(bankReconciliationLines).values({
+        reconciliationId: id,
+        lineDate: new Date(row.lineDate),
+        description: row.description,
+        amount: row.amount,
+      });
+      seen.add(key);
+      imported += 1;
+    }
+    await this.recompute(organizationId, id);
+    return {
+      imported,
+      skipped,
+      errors: parsed.errors,
+      reconciliation: await this.get(organizationId, id),
+    };
   }
 
   private async recompute(organizationId: string, id: string) {

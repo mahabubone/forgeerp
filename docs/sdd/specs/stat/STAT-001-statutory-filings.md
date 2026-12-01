@@ -1,10 +1,11 @@
-# STAT-001 — Statutory tax and payroll filings (GATED)
+# STAT-001 — Statutory tax and payroll filings (Bangladesh-scoped, GATED)
 
 > **Module:** Compliance  
 > **Status:** Draft — **Blocked pending jurisdiction review**  
 > **Priority:** Post-P0 (gated)  
 > **Owner:** Product / Engineering + Legal/Tax reviewer  
 > **Created:** 2026-12-01  
+> **Updated:** 2026-12-01  
 > **Related:** `docs/product-specs.md` §26.3, §22
 
 ---
@@ -13,58 +14,64 @@
 
 ### User problem
 
-Statutory tax and payroll filings (e.g., Bangladesh VAT, TDS, payroll returns) are not implemented. These require jurisdiction-specific legal and tax rules.
+Statutory tax and payroll filings for Bangladesh (e.g., VAT, TDS, payroll returns) are not implemented. These require jurisdiction-specific legal and tax rules.
 
 ### Desired outcome
 
-A compliance capability that produces jurisdiction-correct filings. **This spec cannot be implemented or claimed compliant without a jurisdiction-specific legal/tax review.**
+A Bangladesh-scoped compliance capability that produces **draft** filing summaries from posted records. **This spec remains Blocked and cannot be implemented or claimed compliant until a Bangladesh legal/tax review is completed and recorded.**
 
-### Scope (conditional)
+### Scope (conditional, Bangladesh)
 
-- Tax code/rate configuration already exists (CONFIG-001) but is **not** a compliance statement.
-- Statutory return generation would require: jurisdiction selection, rule tables, validation, and filing formats.
+- **VAT summary:** output VAT charged/collected and input VAT from posted invoices/bills, by period, using configured tax codes (CONFIG-001). Draft only.
+- **TDS summary:** withholding amounts from posted supplier bills/payments, by period. Draft only.
+- Reviewer approval gate before any external use.
 
 ### Out of scope until gated
 
 - Any claim of statutory compliance.
-- Automatic filing submission.
-- Payroll computation.
+- Automatic filing submission to NBR.
+- Payroll computation and statutory payroll returns.
+- Country-specific formats beyond the reviewed Bangladesh scope.
 
 ## 2. Actors and access
 
 | Actor / role | Responsibility | Required permission or scope |
 | ------------ | -------------- | ---------------------------- |
-| Tax reviewer | Define jurisdiction rules | Reviewer role |
-| Accountant | Prepare filings | `stat.manage` |
+| Tax reviewer | Define/approve Bangladesh rules | Reviewer role |
+| Accountant | Prepare draft filings | `stat.manage` |
 
 ## 3. Preconditions and assumptions
 
-- A jurisdiction-specific legal/tax review is completed and documented.
-- Rule tables are approved by the reviewer.
+- A Bangladesh legal/tax review is completed and documented.
+- Tax codes/rates (CONFIG-001) are configured and approved by the reviewer.
+- Base currency BDT.
 
 ### Open questions
 
-- **OQ-1:** Which jurisdiction(s)? Default: none until specified.
-- **OQ-2:** Filing formats and deadlines? Default: TBD by reviewer.
+- **OQ-1:** Which filings first (VAT, TDS, payroll)? Default: VAT + TDS summaries.
+- **OQ-2:** Filing periods and formats? Default: monthly, reviewer-defined.
+- **OQ-3:** Who is the approved reviewer? Default: to be named before unblocking.
 
 ## 4. User workflow (conditional)
 
-1. Reviewer defines jurisdiction rules.
-2. Accountant generates a draft filing.
-3. Reviewer approves before any external use.
+1. Reviewer defines Bangladesh rules and approves tax codes.
+2. Accountant generates a draft VAT/TDS summary for a period.
+3. Reviewer approves the draft before any external use.
 
 ## 5. Business rules
 
 | ID | Rule | Expected behavior |
 | -- | ---- | ----------------- |
 | BR-STAT-001-001 | No compliance claim | The product MUST NOT claim statutory compliance without review. |
-| BR-STAT-001-002 | Reviewer approval | Filings MUST be reviewer-approved before use. |
-| BR-STAT-001-003 | Org scope | All data MUST be organization scoped. |
+| BR-STAT-001-002 | Reviewer approval | Drafts MUST be reviewer-approved before use. |
+| BR-STAT-001-003 | Posted basis | Summaries MUST derive only from posted records. |
+| BR-STAT-001-004 | Org scope | All data MUST be organization scoped. |
 
 ## 6. Acceptance criteria
 
-- Blocked until jurisdiction review is recorded.
+- Blocked until the Bangladesh review is recorded.
 - No compliance claim in UI or docs.
+- Draft summaries reconcile to posted journals.
 
 ## 7. Verification plan (test-first)
 
@@ -74,7 +81,7 @@ A compliance capability that produces jurisdiction-correct filings. **This spec 
 
 | Date | Decision | Approved by |
 | ---- | -------- | ----------- |
-| 2026-12-01 | Spec created as Blocked; no implementation until jurisdiction review. | Agent |
+| 2026-12-01 | Scoped to Bangladesh; remains Blocked pending legal/tax review. | User (scope) / Agent |
 
 ## 9. Completion record
 

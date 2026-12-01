@@ -5,7 +5,8 @@
 > **Priority:** Post-P0 (not planned)  
 > **Owner:** Product / Engineering  
 > **Created:** 2026-12-01  
-> **Related:** `docs/product-specs.md` §13.2, §22
+> **Updated:** 2026-12-01  
+> **Related:** `docs/product-specs.md` §13.2, §22; [`FIN-010-bank-statement-import.md`](../fin/FIN-010-bank-statement-import.md)
 
 ---
 
@@ -17,20 +18,21 @@ Automated bank feeds, multi-entity consolidation, and advanced treasury are not 
 
 ### Desired outcome
 
-None planned for the current release. This spec records the deferral and rationale so the items are not silently lost.
+None planned for the current release, except the bounded manual statement import split out to **FIN-010**. This spec records the remaining deferral and rationale.
 
 ### Scope
 
-- **Deferred:** bank statement import/feed integrations, cash pooling, consolidation across entities, hedging/derivatives, advanced forecasting.
+- **Split out (now FIN-010):** manual bank statement import (CSV/paste) feeding FIN-008 reconciliation.
+- **Deferred:** external bank feeds/APIs, cash pooling, multi-entity consolidation, hedging/derivatives, advanced forecasting.
 
 ### Out of scope
 
-- All of the above for the current release.
+- All deferred items for the current release.
 
 ## 2. Rationale
 
-- These require external integrations, higher complexity, and are explicitly out of P0 scope (`product-specs.md` §13.2).
-- Manual bank reconciliation (FIN-008) covers the near-term need.
+- External feeds and consolidation require integrations and higher complexity, explicitly out of P0 scope (`product-specs.md` §13.2).
+- Manual reconciliation (FIN-008) plus manual import (FIN-010) covers the near-term need.
 
 ## 3. Re-entry criteria
 
@@ -41,10 +43,10 @@ None planned for the current release. This spec records the deferral and rationa
 
 | Date | Decision | Approved by |
 | ---- | -------- | ----------- |
-| 2026-12-01 | Recorded as Deferred; not planned for implementation. | Agent |
+| 2026-12-01 | Manual statement import split to FIN-010; remaining items deferred. | User / Agent |
 
 ## 5. Completion record
 
-- **Implemented in:** — (deferred)
+- **Implemented in:** — (deferred; manual import tracked in FIN-010)
 - **Tests:** —
 - **Verified date:** —

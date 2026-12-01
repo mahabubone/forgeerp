@@ -36,6 +36,7 @@ export function ReconciliationsPage() {
   const [lineAmount, setLineAmount] = useState('');
   const [lineDescription, setLineDescription] = useState('');
   const [matchJournalId, setMatchJournalId] = useState('');
+  const [importText, setImportText] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const list = useQuery({
@@ -78,6 +79,14 @@ export function ReconciliationsPage() {
     mutationFn: (lineId: string) => api.post<Reconciliation>(`/reconciliations/${selectedId}/lines/${lineId}/match`, { journalId: matchJournalId }),
     onSuccess: async () => {
       setMatchJournalId('');
+      await queryClient.invalidateQueries({ queryKey: ['finance', 'reconciliation', selectedId] });
+    },
+    onError: (err) => setError(getErrorMessage(err)),
+  });
+  const importLines = useMutation({
+    mutationFn: () => api.post<{ imported: number; errors: string[] }>(`/reconciliations/${selectedId}/import`, { text: importText }),
+    onSuccess: async () => {
+      setImportText('');
       await queryClient.invalidateQueries({ queryKey: ['finance', 'reconciliation', selectedId] });
     },
     onError: (err) => setError(getErrorMessage(err)),
@@ -167,6 +176,27 @@ export function ReconciliationsPage() {
                 <div>
                   <Label htmlFor="rec-match-journal">Match journal id</Label>
                   <Input id="rec-match-journal" value={matchJournalId} onChange={(e) => setMatchJournalId(e.target.value)} />
+                </div>
+              </div>
+            )}
+            {canManage && detail.data.status !== 'RECONCILED' && (
+              <div className="space-y-2">
+                <Label htmlFor="rec-import">Import statement (CSV: date,description,amount)</Label>
+                <textarea
+                  id="rec-import"
+                  value={importText}
+                  onChange={(e) => setImportText(e.target.value)}
+                  rows={4}
+                  className="w-full rounded-md border bg-background p-2 font-mono text-xs"
+                  placeholder={'date,description,amount\n2026-11-01,Receipt,600'}
+                />
+                <div className="flex items-center gap-2">
+                  <Button disabled={!importText.trim()} onClick={() => importLines.mutate()}>Import lines</Button>
+                  {importLines.data && (
+                    <span className="text-xs text-muted-foreground">
+                      Imported {importLines.data.imported}; {importLines.data.errors.length} error(s)
+                    </span>
+                  )}
                 </div>
               </div>
             )}

@@ -1,6 +1,6 @@
 # ForgeERP Feature Specification Index
 
-> Central index of detailed feature specifications. Sprints 1–8 and the P0 gap-closure specs (INV-006, CONFIG-001, FIN-007, REP-002) are **Verified**. Post-P0 specs: ORG-002, SALES-006, PROC-005, FIN-008 are **Verified** (P1/P2/P3). Remaining-work specs: DOC-001, FIN-009, CRM-001, HRM-001, AST-001 are **Verified** (R1–R4); STAT-001 is blocked; TRE-001 is deferred.
+> Central index of detailed feature specifications. Sprints 1–8 and the P0 gap-closure specs (INV-006, CONFIG-001, FIN-007, REP-002) are **Verified**. Post-P0 specs: ORG-002, SALES-006, PROC-005, FIN-008 are **Verified** (P1/P2/P3). Remaining-work specs: DOC-001, FIN-009, CRM-001, HRM-001, AST-001, FIN-010 are **Verified** (R1–R4, R6a); STAT-001 is blocked (Bangladesh review); TRE-001 is deferred.
 
 ## How to use this index
 
