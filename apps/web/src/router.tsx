@@ -42,6 +42,7 @@ import { AccountsPage } from './features/finance/AccountsPage';
 import { JournalsPage } from './features/finance/JournalsPage';
 import { FinanceDocumentsPage } from './features/finance/FinanceDocumentsPage';
 import { ReportsPage } from './features/finance/ReportsPage';
+import { PrintDocumentPage } from './features/print/PrintDocumentPage';
 import { CashFlowPage } from './features/finance/CashFlowPage';
 import { ReconciliationsPage } from './features/finance/ReconciliationsPage';
 import { NotificationsPage } from './features/reporting/NotificationsPage';
@@ -286,6 +287,17 @@ const financeReconciliationsRoute = createRoute({
   component: ReconciliationsPage,
 });
 
+function PrintDocumentRoute() {
+  const params = new URLSearchParams(window.location.search);
+  return <PrintDocumentPage docType={params.get('docType') ?? ''} id={params.get('id') ?? ''} />;
+}
+
+const printDocumentRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/print',
+  component: PrintDocumentRoute,
+});
+
 const notificationsRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/notifications',
@@ -344,6 +356,7 @@ const routeTree = rootRoute.addChildren([
     financeReportsRoute,
     financeCashFlowRoute,
     financeReconciliationsRoute,
+    printDocumentRoute,
     notificationsRoute,
     auditRoute,
   ]),

@@ -267,6 +267,7 @@ The sequence is a recommendation, not a mandate to write every detailed specific
 - [`gap-analysis.md`](./gap-analysis.md) — P0 gap register and consent record.
 - [`gap-closure-plan.md`](./gap-closure-plan.md) — slices and order for closing the gaps.
 - [`post-p0-plan.md`](./post-p0-plan.md) — post-P0 slices (branches, returns, finance depth) and consent record.
+- [`remaining-plan.md`](./remaining-plan.md) — remaining-work slices (print/PDF, E2E, multi-currency, CRM/HRM/assets, gated statutory, deferred treasury).
 - [`feature-spec-template.md`](./feature-spec-template.md) — detailed feature specification template.
 - [`change-proposal-template.md`](./change-proposal-template.md) — template for proposing a change to agreed product behavior.
 - [`implementation-task-template.md`](./implementation-task-template.md) — small implementation task template.

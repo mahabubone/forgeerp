@@ -9,6 +9,7 @@ import { ErrorState, LoadingState, PageHeader } from '../../components/StateView
 import { isPositiveDecimal } from '../../lib/decimal';
 import { salesOrderStatusLabel } from '../../lib/sales';
 import { ActivityPanel } from '../reporting/ActivityPanel';
+import { PrintButton } from '../print/PrintButton';
 import { useSalesLookups } from './lookups';
 
 export function SalesOrdersPage() {
@@ -238,7 +239,7 @@ export function SalesOrdersPage() {
               {canApprove && detail.data.status === 'FULFILLED' && (
                 <Button onClick={() => action.mutate({ id: detail.data!.id, path: 'close' })}>Close</Button>
               )}
-              <Button variant="outline" className="print-hidden" onClick={() => window.print()}>Print</Button>
+              <PrintButton docType="sales_order" id={detail.data.id} />
             </div>
 
             {canDeliver && ['CONFIRMED', 'PARTIALLY_FULFILLED'].includes(detail.data.status) && (

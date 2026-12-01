@@ -1,6 +1,6 @@
 # ForgeERP Feature Specification Index
 
-> Central index of detailed feature specifications. Sprints 1–8 and the P0 gap-closure specs (INV-006, CONFIG-001, FIN-007, REP-002) are **Verified**. Post-P0 specs: ORG-002, SALES-006, PROC-005, FIN-008 are **Verified** (P1/P2/P3).
+> Central index of detailed feature specifications. Sprints 1–8 and the P0 gap-closure specs (INV-006, CONFIG-001, FIN-007, REP-002) are **Verified**. Post-P0 specs: ORG-002, SALES-006, PROC-005, FIN-008 are **Verified** (P1/P2/P3). Remaining-work specs: DOC-001 is **Verified** (R1); FIN-009, CRM-001, HRM-001, AST-001 are **Approved**; STAT-001 is blocked; TRE-001 is deferred.
 
 ## How to use this index
 
@@ -107,6 +107,18 @@
 | --------- | -------------------------------------------- | ------- | ------------- |
 | AUDIT-001 | Audit history for important business actions | Verified  | [`AUDIT-001-activity-history.md`](./specs/audit/AUDIT-001-activity-history.md) |
 | NOTIF-001 | In-app notifications                         | Verified  | [`NOTIF-001-in-app-notifications.md`](./specs/notif/NOTIF-001-in-app-notifications.md) |
+
+## Remaining post-P0 (drafted, awaiting confirmation)
+
+| ID       | Feature                              | Status   | Specification |
+| -------- | ------------------------------------ | -------- | ------------- |
+| DOC-001  | Document print and PDF output        | Verified    | [`DOC-001-document-print-pdf.md`](./specs/rep/DOC-001-document-print-pdf.md) |
+| FIN-009  | Multi-currency                       | Approved    | [`FIN-009-multi-currency.md`](./specs/fin/FIN-009-multi-currency.md) |
+| CRM-001  | Customer 360 (contacts, activity)    | Approved    | [`CRM-001-customer-360.md`](./specs/crm/CRM-001-customer-360.md) |
+| HRM-001  | Employee records (lite)              | Approved    | [`HRM-001-employees.md`](./specs/hrm/HRM-001-employees.md) |
+| AST-001  | Fixed assets (lite)                  | Approved    | [`AST-001-fixed-assets.md`](./specs/ast/AST-001-fixed-assets.md) |
+| STAT-001 | Statutory filings (gated)            | Deferred | [`STAT-001-statutory-filings.md`](./specs/stat/STAT-001-statutory-filings.md) |
+| TRE-001  | Bank feeds/consolidation/treasury    | Deferred | [`TRE-001-bank-feeds-consolidation.md`](./specs/tre/TRE-001-bank-feeds-consolidation.md) |
 
 ## Notes
 

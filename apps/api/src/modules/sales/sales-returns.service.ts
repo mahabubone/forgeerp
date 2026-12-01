@@ -52,6 +52,26 @@ export class SalesReturnsService {
     return { ...record, lines };
   }
 
+  listCreditNotes(organizationId: string, scopeBranchId: string | null = null) {
+    const conditions = [eq(creditNotes.organizationId, organizationId)];
+    if (scopeBranchId) conditions.push(eq(creditNotes.branchId, scopeBranchId));
+    return this.db.select().from(creditNotes).where(and(...conditions));
+  }
+
+  async getCreditNote(organizationId: string, id: string) {
+    const [record] = await this.db
+      .select()
+      .from(creditNotes)
+      .where(and(eq(creditNotes.id, id), eq(creditNotes.organizationId, organizationId)))
+      .limit(1);
+    if (!record) throw new NotFoundException('Credit note not found');
+    const lines = await this.db
+      .select()
+      .from(creditNoteLines)
+      .where(eq(creditNoteLines.creditNoteId, id));
+    return { ...record, lines };
+  }
+
   create(organizationId: string, dto: CreateCustomerReturnDto, actor: RequestUser) {
     return this.db.transaction(async (tx) => {
       const [customer] = await tx

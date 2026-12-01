@@ -20,6 +20,7 @@ import { useAuth } from '../../auth/AuthProvider';
 import { PERMISSION } from '../../auth/permissions';
 import { EmptyState, ErrorState, LoadingState, PageHeader } from '../../components/StateViews';
 import { useSalesLookups } from './lookups';
+import { PrintButton } from '../print/PrintButton';
 
 interface ReturnLine {
   productId: string;
@@ -175,6 +176,7 @@ export function CustomerReturnsPage() {
                   <TableHead>Status</TableHead>
                   <TableHead>Credit note</TableHead>
                   {canPost && <TableHead />}
+                  <TableHead>Print</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -189,6 +191,9 @@ export function CustomerReturnsPage() {
                         {record.status === 'DRAFT' && <Button size="sm" onClick={() => post.mutate(record.id)}>Post</Button>}
                       </TableCell>
                     )}
+                    <TableCell>
+                      {record.creditNoteId && <PrintButton docType="credit_note" id={record.creditNoteId} />}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

@@ -7,6 +7,7 @@ import { useAuth } from '../../auth/AuthProvider';
 import { PERMISSION } from '../../auth/permissions';
 import { ErrorState, LoadingState, PageHeader } from '../../components/StateViews';
 import { useSalesLookups } from '../sales/lookups';
+import { PrintButton } from '../print/PrintButton';
 
 type Tab = 'invoices' | 'receipts' | 'payments';
 
@@ -142,7 +143,10 @@ export function FinanceDocumentsPage() {
                   <TableCell>{lookups.customers.find((c) => c.id === invoice.customerId)?.name ?? invoice.customerId}</TableCell>
                   <TableCell>{invoice.total}</TableCell>
                   <TableCell><Badge variant={invoice.status === 'POSTED' ? 'success' : 'outline'}>{invoice.status}</Badge></TableCell>
-                  <TableCell>{canPost && invoice.status === 'DRAFT' && <Button size="sm" onClick={() => post.mutate({ path: 'sales-invoices', id: invoice.id })}>Post</Button>}</TableCell>
+                  <TableCell className="flex gap-2">
+                    {canPost && invoice.status === 'DRAFT' && <Button size="sm" onClick={() => post.mutate({ path: 'sales-invoices', id: invoice.id })}>Post</Button>}
+                    <PrintButton docType="sales_invoice" id={invoice.id} />
+                  </TableCell>
                 </TableRow>
               ))}</TableBody>
             </Table>
