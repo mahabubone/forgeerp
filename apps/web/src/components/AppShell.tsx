@@ -260,6 +260,39 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    label: 'CRM',
+    items: [
+      {
+        label: 'Customer 360',
+        to: '/crm/customers',
+        icon: Users,
+        permission: ['crm.view', 'crm.manage'],
+      },
+    ],
+  },
+  {
+    label: 'HRM',
+    items: [
+      {
+        label: 'Employees',
+        to: '/hrm/employees',
+        icon: ClipboardList,
+        permission: ['hrm.view', 'hrm.manage'],
+      },
+    ],
+  },
+  {
+    label: 'Assets',
+    items: [
+      {
+        label: 'Fixed Assets',
+        to: '/assets/fixed-assets',
+        icon: Package,
+        permission: ['assets.view', 'assets.manage'],
+      },
+    ],
+  },
+  {
     label: 'System',
     items: [
       {

@@ -40,5 +40,8 @@ export type AppRoutePath =
   | '/finance/reconciliations'
   | '/finance/exchange-rates'
   | '/print'
+  | '/crm/customers'
+  | '/hrm/employees'
+  | '/assets/fixed-assets'
   | '/notifications'
   | '/audit';

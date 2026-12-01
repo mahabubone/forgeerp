@@ -1657,6 +1657,86 @@ export const bankReconciliationLines = pgTable('bank_reconciliation_lines', {
   journalId: uuid('journal_id').references(() => journals.id, { onDelete: 'set null' }),
 });
 
+export const customerContacts = pgTable('customer_contacts', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  organizationId: uuid('organization_id')
+    .notNull()
+    .references(() => organizations.id, { onDelete: 'cascade' }),
+  customerId: uuid('customer_id')
+    .notNull()
+    .references(() => customers.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  role: text('role'),
+  email: text('email'),
+  phone: text('phone'),
+  status: text('status').notNull().default('active'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const customerActivities = pgTable('customer_activities', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  organizationId: uuid('organization_id')
+    .notNull()
+    .references(() => organizations.id, { onDelete: 'cascade' }),
+  customerId: uuid('customer_id')
+    .notNull()
+    .references(() => customers.id, { onDelete: 'cascade' }),
+  type: text('type').notNull(),
+  activityDate: timestamp('activity_date', { withTimezone: true }).notNull(),
+  summary: text('summary').notNull(),
+  followUpDate: timestamp('follow_up_date', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const employees = pgTable(
+  'employees',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    code: text('code').notNull(),
+    name: text('name').notNull(),
+    email: text('email'),
+    department: text('department'),
+    title: text('title'),
+    manager: text('manager'),
+    hireDate: timestamp('hire_date', { withTimezone: true }),
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+    status: text('status').notNull().default('active'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('employees_org_code_unique').on(table.organizationId, table.code),
+    check('employees_status_check', sql`${table.status} in ('active', 'inactive')`),
+  ],
+);
+
+export const fixedAssets = pgTable(
+  'fixed_assets',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    code: text('code').notNull(),
+    name: text('name').notNull(),
+    category: text('category'),
+    cost: numeric('cost', { precision: 18, scale: 6 }).notNull(),
+    acquisitionDate: timestamp('acquisition_date', { withTimezone: true }).notNull(),
+    usefulLifeMonths: integer('useful_life_months').notNull(),
+    status: text('status').notNull().default('active'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('fixed_assets_org_code_unique').on(table.organizationId, table.code),
+    check('fixed_assets_status_check', sql`${table.status} in ('active', 'inactive')`),
+  ],
+);
+
 export type UserRecord = typeof users.$inferSelect;
 export type OrganizationRecord = typeof organizations.$inferSelect;
 export type MembershipRecord = typeof memberships.$inferSelect;

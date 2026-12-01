@@ -32,6 +32,12 @@ export const PERMISSION = {
   financeView: 'finance.view',
   financeManage: 'finance.manage',
   auditView: 'audit.view',
+  crmView: 'crm.view',
+  crmManage: 'crm.manage',
+  hrmView: 'hrm.view',
+  hrmManage: 'hrm.manage',
+  assetsView: 'assets.view',
+  assetsManage: 'assets.manage',
 } as const;
 
 export type PermissionValue = (typeof PERMISSION)[keyof typeof PERMISSION];

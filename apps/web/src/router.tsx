@@ -46,6 +46,9 @@ import { PrintDocumentPage } from './features/print/PrintDocumentPage';
 import { CashFlowPage } from './features/finance/CashFlowPage';
 import { ReconciliationsPage } from './features/finance/ReconciliationsPage';
 import { ExchangeRatesPage } from './features/finance/ExchangeRatesPage';
+import { Customer360Page } from './features/crm/Customer360Page';
+import { EmployeesPage } from './features/hrm/EmployeesPage';
+import { FixedAssetsPage } from './features/assets/FixedAssetsPage';
 import { NotificationsPage } from './features/reporting/NotificationsPage';
 import { AuditPage } from './features/reporting/AuditPage';
 
@@ -294,6 +297,24 @@ const financeExchangeRatesRoute = createRoute({
   component: ExchangeRatesPage,
 });
 
+const crmCustomersRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/crm/customers',
+  component: Customer360Page,
+});
+
+const hrmEmployeesRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/hrm/employees',
+  component: EmployeesPage,
+});
+
+const assetsFixedAssetsRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/assets/fixed-assets',
+  component: FixedAssetsPage,
+});
+
 function PrintDocumentRoute() {
   const params = new URLSearchParams(window.location.search);
   return <PrintDocumentPage docType={params.get('docType') ?? ''} id={params.get('id') ?? ''} />;
@@ -364,6 +385,9 @@ const routeTree = rootRoute.addChildren([
     financeCashFlowRoute,
     financeReconciliationsRoute,
     financeExchangeRatesRoute,
+    crmCustomersRoute,
+    hrmEmployeesRoute,
+    assetsFixedAssetsRoute,
     printDocumentRoute,
     notificationsRoute,
     auditRoute,

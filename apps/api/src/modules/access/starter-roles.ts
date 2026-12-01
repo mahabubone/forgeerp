@@ -33,6 +33,12 @@ export const ALL_PERMISSIONS = [
   'sales.create',
   'sales.approve',
   'sales.deliver',
+  'crm.view',
+  'crm.manage',
+  'hrm.view',
+  'hrm.manage',
+  'assets.view',
+  'assets.manage',
 ] as const;
 
 export const STARTER_ROLES: Record<string, string[]> = {
@@ -47,6 +53,8 @@ export const STARTER_ROLES: Record<string, string[]> = {
     'partner.view',
     'partner.manage',
     'partner.credit.view',
+    'crm.view',
+    'crm.manage',
   ],
   Procurement: [
     'procurement.view',
@@ -78,6 +86,8 @@ export const STARTER_ROLES: Record<string, string[]> = {
     'partner.credit.view',
     'bank.view',
     'bank.manage',
+    'assets.view',
+    'assets.manage',
   ],
   'Management Viewer': [
     'org.view',

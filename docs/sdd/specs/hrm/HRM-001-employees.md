@@ -1,7 +1,7 @@
 # HRM-001 — Employee records (lite)
 
 > **Module:** HRM  
-> **Status:** Approved  
+> **Status:** Verified  
 > **Priority:** Post-P0  
 > **Owner:** Product / Engineering (user approval required)  
 > **Created:** 2026-12-01  
@@ -85,6 +85,6 @@ A lite HR module: employee records with employment details, department, manager,
 
 ## 9. Completion record
 
-- **Implemented in:** —
-- **Tests:** —
-- **Verified date:** —
+- **Implemented in:** R4 — `apps/api` (employee records (CRUD, unique code, status), migration `0013_sour_the_hunter.sql`) and `apps/web` (module page).
+- **Tests:** unit + integration (r4-modules) + API (r4-modules) + E2E (r4-modules-workflow). Full suite 274 tests pass.
+- **Verified date:** 2026-12-01

@@ -11,6 +11,9 @@ import { ManufacturingModule } from './modules/manufacturing/manufacturing.modul
 import { SalesModule } from './modules/sales/sales.module';
 import { ConfigModule } from './modules/org/config.module';
 import { BranchesModule } from './modules/org/branches.module';
+import { CrmModule } from './modules/crm/crm.module';
+import { HrmModule } from './modules/hrm/hrm.module';
+import { AssetsModule } from './modules/assets/assets.module';
 import { FinanceModule } from './modules/finance/finance.module';
 import { ReportingModule } from './modules/reporting/reporting.module';
 
@@ -30,6 +33,9 @@ import { ReportingModule } from './modules/reporting/reporting.module';
     ReportingModule,
     ConfigModule,
     BranchesModule,
+    CrmModule,
+    HrmModule,
+    AssetsModule,
   ],
 })
 export class AppModule {}

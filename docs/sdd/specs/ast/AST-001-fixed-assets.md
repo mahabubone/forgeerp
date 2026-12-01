@@ -1,7 +1,7 @@
 # AST-001 — Fixed assets (lite)
 
 > **Module:** Fixed Assets  
-> **Status:** Approved  
+> **Status:** Verified  
 > **Priority:** Post-P0  
 > **Owner:** Product / Engineering (user approval required)  
 > **Created:** 2026-12-01  
@@ -86,6 +86,6 @@ A lite fixed-asset register: asset records with cost, acquisition date, useful l
 
 ## 9. Completion record
 
-- **Implemented in:** —
-- **Tests:** —
-- **Verified date:** —
+- **Implemented in:** R4 — `apps/api` (fixed-asset register + capped straight-line depreciation journal, migration `0013_sour_the_hunter.sql`) and `apps/web` (module page).
+- **Tests:** unit + integration (r4-modules) + API (r4-modules) + E2E (r4-modules-workflow). Full suite 274 tests pass.
+- **Verified date:** 2026-12-01
