@@ -84,6 +84,7 @@ export class JournalsService {
         .insert(journals)
         .values({
           organizationId,
+          branchId: actor.branchId,
           number,
           postingDate: new Date(dto.postingDate),
           description: dto.description?.trim() ?? null,

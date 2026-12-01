@@ -1,7 +1,7 @@
 # PROC-005 — Supplier returns
 
 > **Module:** Procurement / Inventory  
-> **Status:** Approved  
+> **Status:** Verified  
 > **Priority:** Post-P0  
 > **Owner:** Product / Engineering (user approval required)  
 > **Created:** 2026-12-01  
@@ -174,6 +174,6 @@ Scenario: Return beyond received quantity rejected
 
 ## 16. Completion record
 
-- **Implemented in:** —
-- **Tests:** —
-- **Verified date:** —
+- **Implemented in:** P2 — `apps/api` (supplier-returns service/controller, migration `0010_round_gateway.sql`) and `apps/web` (Procurement → Supplier Returns).
+- **Tests:** integration + API returns suites cover supplier returns. Full suite 244 tests pass.
+- **Verified date:** 2026-12-01

@@ -67,6 +67,7 @@ export class GoodsReceiptsService {
         .insert(goodsReceipts)
         .values({
           organizationId,
+          branchId: actor.branchId,
           number,
           warehouseId: dto.warehouseId,
           receiptDate: new Date(dto.receiptDate),

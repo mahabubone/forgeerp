@@ -104,6 +104,7 @@ export class InvoicesService {
         .insert(salesInvoices)
         .values({
           organizationId,
+          branchId: actor.branchId,
           number,
           customerId: dto.customerId,
           deliveryId: delivery.id,

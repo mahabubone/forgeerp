@@ -8,11 +8,13 @@ import {
   RequisitionsController,
   SupplierBillsController,
 } from './procurement.controller';
+import { SupplierReturnsController } from './supplier-returns.controller';
 import { RequisitionsService } from './requisitions.service';
 import { PurchaseOrdersService } from './purchase-orders.service';
 import { GoodsReceiptsService } from './goods-receipts.service';
 import { GoodsIssuesService } from './goods-issues.service';
 import { SupplierBillsService } from './supplier-bills.service';
+import { SupplierReturnsService } from './supplier-returns.service';
 
 @Module({
   imports: [InventoryModule],
@@ -22,6 +24,7 @@ import { SupplierBillsService } from './supplier-bills.service';
     GoodsReceiptsController,
     GoodsIssuesController,
     SupplierBillsController,
+    SupplierReturnsController,
   ],
   providers: [
     AuditService,
@@ -30,7 +33,8 @@ import { SupplierBillsService } from './supplier-bills.service';
     GoodsReceiptsService,
     GoodsIssuesService,
     SupplierBillsService,
+    SupplierReturnsService,
   ],
-  exports: [PurchaseOrdersService, GoodsReceiptsService, SupplierBillsService],
+  exports: [PurchaseOrdersService, GoodsReceiptsService, SupplierBillsService, SupplierReturnsService],
 })
 export class ProcurementModule {}

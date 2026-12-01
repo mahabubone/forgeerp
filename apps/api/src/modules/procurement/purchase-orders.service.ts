@@ -90,6 +90,7 @@ export class PurchaseOrdersService {
       .insert(purchaseOrders)
       .values({
         organizationId,
+          branchId: actor.branchId,
         number,
         supplierId: dto.supplierId,
         warehouseId: dto.warehouseId,
@@ -136,10 +137,11 @@ export class PurchaseOrdersService {
     };
   }
 
-  list(organizationId: string, filters: OrderFilters = {}) {
+  list(organizationId: string, filters: OrderFilters = {}, scopeBranchId: string | null = null) {
     const conditions = [eq(purchaseOrders.organizationId, organizationId)];
     if (filters.status) conditions.push(eq(purchaseOrders.status, filters.status));
     if (filters.supplierId) conditions.push(eq(purchaseOrders.supplierId, filters.supplierId));
+    if (scopeBranchId) conditions.push(eq(purchaseOrders.branchId, scopeBranchId));
     return this.db.select().from(purchaseOrders).where(and(...conditions));
   }
 

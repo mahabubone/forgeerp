@@ -79,6 +79,7 @@ export class SupplierBillsService {
         .insert(supplierBills)
         .values({
           organizationId,
+          branchId: actor.branchId,
           number,
           supplierId: dto.supplierId,
           purchaseOrderId: dto.purchaseOrderId ?? null,

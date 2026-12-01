@@ -145,6 +145,12 @@ const NAV_GROUPS: NavGroup[] = [
         icon: ReceiptText,
         permission: PERMISSION.procurementView,
       },
+      {
+        label: 'Supplier Returns',
+        to: '/procurement/supplier-returns',
+        icon: PackageMinus,
+        permission: PERMISSION.procurementView,
+      },
     ],
   },
   {
@@ -166,6 +172,12 @@ const NAV_GROUPS: NavGroup[] = [
         label: 'Deliveries',
         to: '/sales/deliveries',
         icon: PackageCheck,
+        permission: PERMISSION.salesView,
+      },
+      {
+        label: 'Customer Returns',
+        to: '/sales/returns',
+        icon: PackageMinus,
         permission: PERMISSION.salesView,
       },
     ],

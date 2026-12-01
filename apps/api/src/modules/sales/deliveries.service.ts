@@ -92,6 +92,7 @@ export class DeliveriesService {
         .insert(deliveries)
         .values({
           organizationId,
+          branchId: actor.branchId,
           number,
           salesOrderId: order.id,
           warehouseId: dto.warehouseId,

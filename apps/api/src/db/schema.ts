@@ -1468,6 +1468,132 @@ export const cashBankAccounts = pgTable(
   ],
 );
 
+export const customerReturns = pgTable(
+  'customer_returns',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    branchId: uuid('branch_id').references(() => branches.id, { onDelete: 'set null' }),
+    number: text('number').notNull(),
+    customerId: uuid('customer_id')
+      .notNull()
+      .references(() => customers.id),
+    warehouseId: uuid('warehouse_id')
+      .notNull()
+      .references(() => warehouses.id),
+    deliveryId: uuid('delivery_id').references(() => deliveries.id, { onDelete: 'set null' }),
+    invoiceId: uuid('invoice_id').references(() => salesInvoices.id, { onDelete: 'set null' }),
+    returnDate: timestamp('return_date', { withTimezone: true }).notNull(),
+    reason: text('reason').notNull(),
+    status: text('status').notNull().default('DRAFT'),
+    postedAt: timestamp('posted_at', { withTimezone: true }),
+    creditNoteId: uuid('credit_note_id'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('customer_returns_org_number_unique').on(table.organizationId, table.number),
+    check('customer_returns_status_check', sql`${table.status} in ('DRAFT', 'POSTED', 'CANCELLED')`),
+  ],
+);
+
+export const customerReturnLines = pgTable('customer_return_lines', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  returnId: uuid('return_id')
+    .notNull()
+    .references(() => customerReturns.id, { onDelete: 'cascade' }),
+  productId: uuid('product_id')
+    .notNull()
+    .references(() => products.id),
+  quantity: numeric('quantity', { precision: 18, scale: 6 }).notNull(),
+  unitPrice: numeric('unit_price', { precision: 18, scale: 6 }).notNull(),
+  lineTotal: numeric('line_total', { precision: 18, scale: 6 }).notNull(),
+});
+
+export const creditNotes = pgTable(
+  'credit_notes',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    branchId: uuid('branch_id').references(() => branches.id, { onDelete: 'set null' }),
+    number: text('number').notNull(),
+    customerId: uuid('customer_id')
+      .notNull()
+      .references(() => customers.id),
+    customerReturnId: uuid('customer_return_id').references(() => customerReturns.id, {
+      onDelete: 'set null',
+    }),
+    invoiceId: uuid('invoice_id').references(() => salesInvoices.id, { onDelete: 'set null' }),
+    creditDate: timestamp('credit_date', { withTimezone: true }).notNull(),
+    status: text('status').notNull().default('DRAFT'),
+    journalId: uuid('journal_id').references(() => journals.id, { onDelete: 'set null' }),
+    total: numeric('total', { precision: 18, scale: 6 }).notNull().default('0'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('credit_notes_org_number_unique').on(table.organizationId, table.number),
+    check('credit_notes_status_check', sql`${table.status} in ('DRAFT', 'POSTED', 'CANCELLED')`),
+  ],
+);
+
+export const creditNoteLines = pgTable('credit_note_lines', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  creditNoteId: uuid('credit_note_id')
+    .notNull()
+    .references(() => creditNotes.id, { onDelete: 'cascade' }),
+  productId: uuid('product_id')
+    .notNull()
+    .references(() => products.id),
+  quantity: numeric('quantity', { precision: 18, scale: 6 }).notNull(),
+  unitPrice: numeric('unit_price', { precision: 18, scale: 6 }).notNull(),
+  lineTotal: numeric('line_total', { precision: 18, scale: 6 }).notNull(),
+});
+
+export const supplierReturns = pgTable(
+  'supplier_returns',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    branchId: uuid('branch_id').references(() => branches.id, { onDelete: 'set null' }),
+    number: text('number').notNull(),
+    supplierId: uuid('supplier_id')
+      .notNull()
+      .references(() => suppliers.id),
+    warehouseId: uuid('warehouse_id')
+      .notNull()
+      .references(() => warehouses.id),
+    receiptId: uuid('receipt_id').references(() => goodsReceipts.id, { onDelete: 'set null' }),
+    returnDate: timestamp('return_date', { withTimezone: true }).notNull(),
+    reason: text('reason').notNull(),
+    status: text('status').notNull().default('DRAFT'),
+    postedAt: timestamp('posted_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('supplier_returns_org_number_unique').on(table.organizationId, table.number),
+    check('supplier_returns_status_check', sql`${table.status} in ('DRAFT', 'POSTED', 'CANCELLED')`),
+  ],
+);
+
+export const supplierReturnLines = pgTable('supplier_return_lines', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  returnId: uuid('return_id')
+    .notNull()
+    .references(() => supplierReturns.id, { onDelete: 'cascade' }),
+  productId: uuid('product_id')
+    .notNull()
+    .references(() => products.id),
+  quantity: numeric('quantity', { precision: 18, scale: 6 }).notNull(),
+});
+
 export type UserRecord = typeof users.$inferSelect;
 export type OrganizationRecord = typeof organizations.$inferSelect;
 export type MembershipRecord = typeof memberships.$inferSelect;

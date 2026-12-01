@@ -101,7 +101,7 @@ export class PurchaseOrdersController {
     @Query('supplierId') supplierId: string | undefined,
     @CurrentUser() user: RequestUser,
   ) {
-    return this.service.list(requireOrganizationId(user), { status, supplierId });
+    return this.service.list(requireOrganizationId(user), { status, supplierId }, user.branchId);
   }
 
   @Post()

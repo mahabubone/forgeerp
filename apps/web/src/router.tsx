@@ -36,6 +36,8 @@ import { ProductionOutputsPage } from './features/manufacturing/ProductionOutput
 import { QuotationsPage } from './features/sales/QuotationsPage';
 import { SalesOrdersPage } from './features/sales/SalesOrdersPage';
 import { DeliveriesPage } from './features/sales/DeliveriesPage';
+import { CustomerReturnsPage } from './features/sales/CustomerReturnsPage';
+import { SupplierReturnsPage } from './features/procurement/SupplierReturnsPage';
 import { AccountsPage } from './features/finance/AccountsPage';
 import { JournalsPage } from './features/finance/JournalsPage';
 import { FinanceDocumentsPage } from './features/finance/FinanceDocumentsPage';
@@ -192,6 +194,12 @@ const supplierBillsRoute = createRoute({
   component: SupplierBillsPage,
 });
 
+const supplierReturnsRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/procurement/supplier-returns',
+  component: SupplierReturnsPage,
+});
+
 const bomsRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/manufacturing/boms',
@@ -232,6 +240,12 @@ const deliveriesRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/sales/deliveries',
   component: DeliveriesPage,
+});
+
+const customerReturnsRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/sales/returns',
+  component: CustomerReturnsPage,
 });
 
 const financeAccountsRoute = createRoute({
@@ -301,6 +315,7 @@ const routeTree = rootRoute.addChildren([
     goodsReceiptsRoute,
     goodsIssuesRoute,
     supplierBillsRoute,
+    supplierReturnsRoute,
     bomsRoute,
     workOrdersRoute,
     materialIssuesRoute,
@@ -308,6 +323,7 @@ const routeTree = rootRoute.addChildren([
     quotationsRoute,
     salesOrdersRoute,
     deliveriesRoute,
+    customerReturnsRoute,
     financeAccountsRoute,
     financeJournalsRoute,
     financeDocumentsRoute,

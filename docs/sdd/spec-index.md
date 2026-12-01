@@ -1,6 +1,6 @@
 # ForgeERP Feature Specification Index
 
-> Central index of detailed feature specifications. Sprints 1–8 and the P0 gap-closure specs (INV-006, CONFIG-001, FIN-007, REP-002) are **Verified**. Post-P0 specs: ORG-002 is **Verified** (P1); SALES-006, PROC-005, FIN-008 are **Approved** and awaiting their slices.
+> Central index of detailed feature specifications. Sprints 1–8 and the P0 gap-closure specs (INV-006, CONFIG-001, FIN-007, REP-002) are **Verified**. Post-P0 specs: ORG-002, SALES-006, PROC-005 are **Verified** (P1/P2); FIN-008 is **Approved** and awaiting P3.
 
 ## How to use this index
 
@@ -64,7 +64,7 @@
 | PROC-002 | Purchase order lifecycle             | Verified  | [`PROC-002-purchase-orders.md`](./specs/proc/PROC-002-purchase-orders.md) |
 | PROC-003 | Receive goods against purchase order | Verified  | [`PROC-003-receive-against-po.md`](./specs/proc/PROC-003-receive-against-po.md) |
 | PROC-004 | Supplier invoice and matching        | Verified  | [`PROC-004-supplier-bills.md`](./specs/proc/PROC-004-supplier-bills.md) |
-| PROC-005 | Supplier returns                     | Approved     | [`PROC-005-supplier-returns.md`](./specs/proc/PROC-005-supplier-returns.md) |
+| PROC-005 | Supplier returns                     | Verified     | [`PROC-005-supplier-returns.md`](./specs/proc/PROC-005-supplier-returns.md) |
 
 ## Manufacturing
 
@@ -84,7 +84,7 @@
 | SALES-003 | Stock reservation for sales orders | Verified  | [`SALES-003-sales-reservations.md`](./specs/sales/SALES-003-sales-reservations.md) |
 | SALES-004 | Delivery and fulfillment           | Verified  | [`SALES-004-deliveries.md`](./specs/sales/SALES-004-deliveries.md) |
 | SALES-005 | Sales invoice and customer receipt | Verified  | [`SALES-005-invoices-receipts.md`](./specs/sales/SALES-005-invoices-receipts.md) |
-| SALES-006 | Customer returns and credit notes  | Approved     | [`SALES-006-customer-returns-credit-notes.md`](./specs/sales/SALES-006-customer-returns-credit-notes.md) |
+| SALES-006 | Customer returns and credit notes  | Verified     | [`SALES-006-customer-returns-credit-notes.md`](./specs/sales/SALES-006-customer-returns-credit-notes.md) |
 
 ## Finance and reporting
 

@@ -1,7 +1,7 @@
 # SALES-006 — Customer returns and credit notes
 
 > **Module:** Sales / Finance  
-> **Status:** Approved  
+> **Status:** Verified  
 > **Priority:** Post-P0  
 > **Owner:** Product / Engineering (user approval required)  
 > **Created:** 2026-12-01  
@@ -189,6 +189,6 @@ Scenario: Return beyond delivered quantity rejected
 
 ## 16. Completion record
 
-- **Implemented in:** —
-- **Tests:** —
-- **Verified date:** —
+- **Implemented in:** P2 — `apps/api` (sales-returns service/controller, migration `0010_round_gateway.sql`, credit note + journal) and `apps/web` (Sales → Customer Returns).
+- **Tests:** 2 unit (returns-math), integration + API + E2E returns suites. Full suite 244 tests pass.
+- **Verified date:** 2026-12-01

@@ -92,7 +92,7 @@ export class SalesOrdersController {
     @Query('customerId') customerId: string | undefined,
     @CurrentUser() user: RequestUser,
   ) {
-    return this.orders.list(requireOrganizationId(user), { status, customerId });
+    return this.orders.list(requireOrganizationId(user), { status, customerId }, user.branchId);
   }
 
   @Post()

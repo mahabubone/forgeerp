@@ -86,6 +86,7 @@ export class SalesOrdersService {
       .insert(salesOrders)
       .values({
         organizationId,
+          branchId: actor.branchId,
         number,
         customerId: dto.customerId,
         warehouseId: dto.warehouseId,
@@ -117,10 +118,11 @@ export class SalesOrdersService {
     return order;
   }
 
-  list(organizationId: string, filters: SalesOrderFilters = {}) {
+  list(organizationId: string, filters: SalesOrderFilters = {}, scopeBranchId: string | null = null) {
     const conditions = [eq(salesOrders.organizationId, organizationId)];
     if (filters.status) conditions.push(eq(salesOrders.status, filters.status));
     if (filters.customerId) conditions.push(eq(salesOrders.customerId, filters.customerId));
+    if (scopeBranchId) conditions.push(eq(salesOrders.branchId, scopeBranchId));
     return this.db.select().from(salesOrders).where(and(...conditions));
   }
 
