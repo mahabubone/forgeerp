@@ -1,7 +1,7 @@
 # ForgeERP — Product Acceptance Walkthrough
 
 > **Updated:** 2026-12-02  
-> **Automated evidence:** `pnpm test:all` — 321 tests passing (69 API unit, 65 web unit, 85 integration, 64 API, 17 E2E). `pnpm --filter @forgerp/web test:e2e` — 10 Playwright tests passing. `pnpm lint`, `pnpm typecheck`, `pnpm build` pass.
+> **Automated evidence:** `pnpm test:all` — 321 tests passing (69 API unit, 65 web unit, 85 integration, 64 API, 17 E2E). `pnpm --filter @forgerp/web test:e2e` — 119 Playwright tests passing. `pnpm lint`, `pnpm typecheck`, `pnpm build` pass.
 
 ---
 
@@ -39,7 +39,7 @@ Each item below is backed by automated tests. **Human UAT sign-off is still pend
 | E2E-10 | Accounting integrity | S7 API/E2E suites | Pass |
 | E2E-11 | Auditability | S8 API/E2E suites + ActivityPanel | Pass |
 | E2E-12 | Reporting | S7/S8 API/E2E suites + incoming/low-stock | Pass |
-| Browser | Login, notifications, stock overview, core pages, print | 10 Playwright tests | Pass |
+| Browser | Login, notifications, stock overview, core pages, print | 119 Playwright tests | Pass |
 
 ## 3. How to reproduce
 
@@ -73,7 +73,7 @@ The seeded organization is **Northstar Furniture Works**. Sign in as `admin@forg
 - Foreign-currency receipts and payments must be unallocated; second-currency allocations are rejected to keep allocation math correct.
 - Document printing uses browser print/save-as-PDF; server-side PDF generation is deferred.
 - Branch scoping assigns one branch per membership; separate legal-entity sub-ledgers are out of scope.
-- Browser E2E covers page loads, key list pages, and print; deeper multi-step UI workflows are covered by in-process API E2E.
+- Browser E2E is 9 failure-path tests plus 10 smoke/page-load tests; a full business-cycle browser workflow is still covered only by in-process API E2E.
 
 ## 6. Related audits
 
