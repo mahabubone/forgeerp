@@ -16,6 +16,8 @@ The architecture prioritizes:
 
 The system is not designed around hypothetical distributed deployment requirements.
 
+**Approved exception (ADR 0001):** Redis + BullMQ with a separate worker process are approved for explicitly specified background jobs (currently stale-session cleanup). Caching/hot-store, event buses, outbox, and CQRS remain out of scope. See [`architecture/adr/0001-background-jobs-redis-bullmq.md`](./architecture/adr/0001-background-jobs-redis-bullmq.md).
+
 ## Approved Technology Stack
 
 ### Frontend

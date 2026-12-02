@@ -22,13 +22,14 @@ Create `.env` from `.env.example` and set **real** values:
 | `WEB_ORIGIN` | CORS origin | Staging web URL |
 | `BOOTSTRAP_ADMIN_EMAIL` | Seed administrator | Organisation admin address |
 | `BOOTSTRAP_ADMIN_PASSWORD` | Seed administrator password | **Must not be `change-me`** |
+| `REDIS_URL` | BullMQ queue backend | e.g. `redis://localhost:6379` |
 
 The seed refuses to run with the default password when `NODE_ENV=production`.
 
 ## 3. Deploy steps
 
 ```bash
-docker compose up -d postgres
+docker compose up -d postgres redis
 pnpm install --frozen-lockfile
 NODE_ENV=production pnpm db:migrate
 NODE_ENV=production pnpm db:seed
@@ -40,6 +41,7 @@ Start the API and web with pnpm scripts (no application containers):
 ```bash
 pnpm --filter @forgerp/api dev   # API on $PORT
 pnpm --filter @forgerp/web dev   # Web on :5173, proxies /api
+pnpm worker                       # BullMQ worker (session cleanup)
 ```
 
 ## 4. Verify
@@ -48,7 +50,7 @@ pnpm --filter @forgerp/web dev   # Web on :5173, proxies /api
 curl -sS http://localhost:3000/api/v1/health
 # {"status":"ok","database":"ok","uptimeSeconds":...,"timestamp":"..."}
 
-pnpm test:all                       # 313 automated tests
+pnpm test:all                       # 321 automated tests
 pnpm test:contract                  # API/web type drift
 pnpm test:coverage                  # baseline coverage thresholds
 pnpm --filter @forgerp/web test:e2e # browser suite (API must be running)

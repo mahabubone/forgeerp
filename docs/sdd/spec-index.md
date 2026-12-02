@@ -121,6 +121,12 @@
 | TRE-001  | Bank feeds/cash pooling/treasury     | Deferred | [`TRE-001-bank-feeds-consolidation.md`](./specs/tre/TRE-001-bank-feeds-consolidation.md) |
 | TRE-002  | Multi-entity consolidation (lite)    | Verified    | [`TRE-002-consolidation.md`](./specs/tre/TRE-002-consolidation.md) |
 
+## Background jobs
+
+| ID | Feature | Status | Specification |
+| -- | ------- | ------ | ------------- |
+| ASYNC-001 | Redis/BullMQ background jobs (A1) | Verified | [`ASYNC-001-background-jobs.md`](./specs/platform/ASYNC-001-background-jobs.md) |
+
 ## Notes
 
 1. This is an initial planning index, not a commitment that every item will be implemented in the first release.
