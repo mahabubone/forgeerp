@@ -85,7 +85,7 @@ Do not introduce these unless a real, approved product requirement justifies the
 - CQRS frameworks or separate read/write infrastructures
 - Event buses, saga frameworks, or transactional outbox infrastructure
 - Repository, unit-of-work, ports-and-adapters, or domain layers everywhere
-- Redis, BullMQ, or a separate worker application before a feature needs them
+- Redis, BullMQ, or a separate worker application before a feature needs them — **exception:** [`docs/architecture/adr/0001-background-jobs-redis-bullmq.md`](./docs/architecture/adr/0001-background-jobs-redis-bullmq.md) approves a bounded Redis + BullMQ + worker exception for explicitly specified background jobs; each job still needs a spec and slice-scoped consent. Caching/hot-store, event buses, outbox, and CQRS remain out of scope.
 - Premature caching, sharding, or horizontal-scaling machinery
 - Multiple competing form, state, validation, or data-fetching libraries
 

@@ -15,17 +15,20 @@
     "test:all": "pnpm test:unit && pnpm test:integration && pnpm test:api && pnpm test:e2e",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
-    "db:seed": "tsx src/db/seed.ts"
+    "db:seed": "tsx src/db/seed.ts",
+    "worker": "node dist/worker/main.js"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",
     "@nestjs/core": "11.2.12",
     "@nestjs/platform-express": "11.2.12",
     "@nestjs/swagger": "11.4.8",
+    "bullmq": "^5.81.6",
     "class-transformer": "0.5.1",
     "class-validator": "0.15.1",
     "dotenv": "17.2.3",
     "drizzle-orm": "0.45.4",
+    "ioredis": "^5.11.1",
     "pg": "8.23.1",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2"
@@ -38,8 +41,8 @@
     "@types/pg": "8.15.6",
     "drizzle-kit": "0.31.11",
     "tsx": "4.20.6",
-    "unplugin-swc": "2.0.0",
     "typescript": "5.9.3",
+    "unplugin-swc": "2.0.0",
     "vitest": "3.2.7"
   }
 }

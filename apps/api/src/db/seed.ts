@@ -42,6 +42,9 @@ import { JournalsService } from '../modules/finance/journals.service';
 async function main() {
   const email = (process.env.BOOTSTRAP_ADMIN_EMAIL ?? 'admin@forgerp.local').toLowerCase();
   const password = process.env.BOOTSTRAP_ADMIN_PASSWORD ?? 'change-me';
+  if (process.env.NODE_ENV === 'production' && password === 'change-me') {
+    throw new Error('BOOTSTRAP_ADMIN_PASSWORD must be changed before seeding outside local development');
+  }
   const passwordHash = await hashPassword(password);
 
   let [admin] = await db.select().from(users).where(eq(users.email, email)).limit(1);

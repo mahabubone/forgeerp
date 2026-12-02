@@ -14,13 +14,18 @@
     "test:api": "pnpm --filter @forgerp/api test:api",
     "test:e2e": "pnpm --filter @forgerp/api test:e2e",
     "test:all": "pnpm test:unit && pnpm test:integration && pnpm test:api && pnpm test:e2e",
+    "test:coverage": "pnpm --filter @forgerp/api test:unit --coverage && pnpm --filter @forgerp/web test --coverage",
+    "test:contract": "pnpm --filter @forgerp/api exec tsx ../../scripts/check-contract.ts",
+    "test:load": "node scripts/smoke-load.mjs",
     "lint": "eslint .",
     "db:generate": "pnpm --filter @forgerp/api db:generate",
     "db:migrate": "pnpm --filter @forgerp/api db:migrate",
-    "db:seed": "pnpm --filter @forgerp/api db:seed"
+    "db:seed": "pnpm --filter @forgerp/api db:seed",
+    "worker": "pnpm --filter @forgerp/api worker"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
+    "@vitest/coverage-v8": "3.2.7",
     "eslint": "9.39.5",
     "globals": "17.14.0",
     "turbo": "2.11.13",

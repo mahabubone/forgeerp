@@ -41,6 +41,8 @@ export const ALL_PERMISSIONS = [
   'assets.manage',
   'consol.view',
   'consol.manage',
+  'stat.view',
+  'stat.manage',
 ] as const;
 
 export const STARTER_ROLES: Record<string, string[]> = {
@@ -92,6 +94,8 @@ export const STARTER_ROLES: Record<string, string[]> = {
     'assets.manage',
     'consol.view',
     'consol.manage',
+    'stat.view',
+    'stat.manage',
   ],
   'Management Viewer': [
     'org.view',

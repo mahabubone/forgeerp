@@ -17,7 +17,7 @@ Prerequisites: Node.js 24+, pnpm 12+, Docker (for local PostgreSQL only).
 
 ```bash
 cp .env.example .env
-docker compose up -d postgres
+docker compose up -d postgres redis
 pnpm install
 pnpm db:migrate
 pnpm db:seed
@@ -25,6 +25,7 @@ pnpm dev
 ```
 
 - API: `http://localhost:3000/api/v1` (Swagger: `http://localhost:3000/api/docs`)
+- Worker: `pnpm worker` (BullMQ background jobs; requires Redis)
 - Web: `http://localhost:5173` (proxies `/api` to the API)
 - Seed logins (password from `.env`, default `change-me`): `admin@forgerp.local`, `warehouse@forgerp.local`, `viewer@forgerp.local`
 
@@ -41,6 +42,8 @@ pnpm test:integration # Drizzle/PostgreSQL constraints, transactions, tenant iso
 pnpm test:api         # in-process REST API validation, authorization, response shape
 pnpm test:e2e         # API workflow E2E
 pnpm test:all         # all API levels in order
+pnpm test:coverage    # unit coverage with baseline thresholds
+pnpm test:contract    # API (Drizzle) ↔ web type drift check
 
 # Browser E2E (requires API on :3000; starts web automatically)
 pnpm --filter @forgerp/web test:e2e
@@ -73,9 +76,9 @@ Backup and restore steps are in [`docs/operations/backup-restore.md`](./docs/ope
 - Post-P0 slices are **Verified**: P1 branches (ORG-002), P2 returns/credit notes (SALES-006, PROC-005), P3 finance depth (FIN-008); see `docs/sdd/post-p0-plan.md`.
 - Remaining-work slices are **Verified**: R1 print/PDF (DOC-001), R2 browser E2E, R3 multi-currency (FIN-009), R4 CRM/HRM/fixed assets (CRM-001, HRM-001, AST-001); see `docs/sdd/remaining-plan.md`.
 - The implementation plan is **Complete**; sprint consent is recorded in `docs/sdd/sprint-plan.md` §8.
-- Blocked/deferred: statutory filings (STAT-001, pending jurisdiction review) and bank feeds/consolidation/treasury (TRE-001, deferred).
-- Verification: `pnpm lint`, `pnpm typecheck`, `pnpm test:all` (274 tests), `pnpm build`, and Playwright (9 browser tests) pass.
+- Statutory filings (STAT-001) produce **draft summaries only** with a placeholder reviewer; no compliance claim. Bank feeds/consolidation/treasury (TRE-001) are deferred; manual statement import (FIN-010) and consolidation (TRE-002) are available.
+- Verification: `pnpm lint`, `pnpm typecheck`, `pnpm test:all` (321 tests), `pnpm build`, and Playwright (10 browser tests) pass.
 
 ## Next work
 
-Follow the release sequence in `docs/product-specs.md` §24 and the specification-first workflow in `docs/sdd/workflow.md`. For each sprint, write the feature specs, obtain user confirmation and implementation consent, then implement and verify before requesting consent for the next sprint. Statutory work requires jurisdiction-specific legal/tax review before it can be specified for implementation.
+Follow the release sequence in `docs/product-specs.md` §24 and the specification-first workflow in `docs/sdd/workflow.md`. For each sprint, write the feature specs, obtain user confirmation and implementation consent, then implement and verify before requesting consent for the next sprint. Statutory work requires jurisdiction-specific legal/tax review before any compliance claim. See `docs/audits/` for release-readiness and test-hardening audits.

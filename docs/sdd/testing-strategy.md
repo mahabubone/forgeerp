@@ -46,7 +46,7 @@ If a test cannot be written because behavior is unclear, stop. Record the questi
 
 ## 4. Test data rules
 
-- Integration and API/E2E tests MUST use a dedicated test database (`DATABASE_URL_TEST`), never the development database.
+- Integration and API/E2E tests MUST use a dedicated test database (`TEST_DATABASE_URL`), never the development database.
 - Test setup creates the database if needed and applies migrations before the suite.
 - Every test isolates its data (transaction rollback or truncate) so ordering does not matter.
 - Use fixed, fictional organization and user records seeded by the test itself.
@@ -76,9 +76,9 @@ The `Verified` status in `workflow.md` requires:
 
 ## 7. Current state
 
-S1 and S2 were initially implemented with unit tests and manual API checks; the remaining levels were backfilled before Sprint 3. Sprints 3–8 were implemented test-first: failing unit tests were written before helpers, failing integration tests before schemas and services, and failing API tests before controllers. On 2026-12-01 `pnpm test:all` passed all 192 tests (50 API unit, 65 web unit, 38 integration, 31 API, 8 E2E). Results are recorded in `sprint-plan.md` §7 and in each spec's completion record.
+S1 and S2 were initially implemented with unit tests and manual API checks; the remaining levels were backfilled before Sprint 3. Sprints 3–8 and all later slices (gap closure, P1–P3, R1–R6b, R5) were implemented test-first: failing unit tests before helpers, failing integration tests before schemas and services, failing API tests before controllers. On 2026-12-02 `pnpm test:all` passed all 321 tests (69 API unit, 65 web unit, 85 integration, 64 API, 17 E2E). Results are recorded in `sprint-plan.md` §7, `post-p0-plan.md` §6, `remaining-plan.md` §6/§7, and in each spec's completion record.
 
-Browser E2E was not available in this environment; the E2E level currently exercises the API workflow in-process. Add browser-level E2E when the test setup is available.
+Browser E2E is available: `pnpm --filter @forgerp/web test:e2e` runs 10 Playwright tests against the seeded demo (login, notifications, stock overview, core pages, print, and a multi-step customer-create workflow). Coverage is measured with `pnpm test:coverage` (baseline thresholds), and API↔web type drift with `pnpm test:contract` (31 shared types checked). The API-workflow E2E level complements it with one in-process workflow per sprint. Remaining gaps (web component/render tests, security-focused tests, HTTP-level load tests) are recorded in `docs/audits/test-hardening-user-acceptance-audit.md`.
 
 ## 8. Change control
 
