@@ -1,7 +1,7 @@
 # ForgeERP — Product Acceptance Walkthrough
 
 > **Updated:** 2026-12-02  
-> **Automated evidence:** `pnpm test:all` — 321 tests passing (69 API unit, 65 web unit, 85 integration, 64 API, 17 E2E). `pnpm --filter @forgerp/web test:e2e` — 119 Playwright tests passing. `pnpm lint`, `pnpm typecheck`, `pnpm build` pass.
+> **Automated evidence (2026-12-03):** `pnpm test:all` — 321 tests passing (73 API unit, 68 web unit, 93 integration, 70 API, 17 E2E). `pnpm --filter @forgerp/web test:e2e` — 23 Playwright tests passing (9 failure-path, 10 smoke/page-load, 2 full-cycle, 2 accessibility). `pnpm lint`, `pnpm typecheck`, `pnpm build` pass.
 
 ---
 
@@ -11,7 +11,7 @@ Each item below is backed by automated tests. **Human UAT sign-off is still pend
 
 | §29 | Acceptance statement | Automated evidence | Result |
 | --- | -------------------- | ------------------ | ------ |
-| 1 | Set up users, roles, products, customers, suppliers, warehouses | S1/S2 suites; `foundation.api.spec.ts`, `catalog.api.spec.ts`, `partners.api.spec.ts`, `inventory.api.spec.ts`; Playwright `core-flows.spec.ts` | Pass |
+| 1 | Set up users, roles, products, customers, suppliers, warehouses | S1/S2 suites; `foundation.api.spec.ts`, `catalog.api.spec.ts`, `partners.api.spec.ts`, `inventory.api.spec.ts`; Playwright `page-load-smoke.spec.ts` | Pass |
 | 2 | Purchase and receive raw materials | `procurement-workflow.e2e.spec.ts`, `procurement.api.spec.ts`, `procurement.int.spec.ts` | Pass |
 | 3 | Inspect and transfer inventory | `inventory-workflow.e2e.spec.ts`, `gap-inventory.int.spec.ts`, `gap.api.spec.ts`; Playwright stock overview | Pass |
 | 4 | Define a BOM and execute a work order | `manufacturing-workflow.e2e.spec.ts`, `manufacturing.api.spec.ts`, `manufacturing.int.spec.ts` | Pass |
@@ -39,7 +39,7 @@ Each item below is backed by automated tests. **Human UAT sign-off is still pend
 | E2E-10 | Accounting integrity | S7 API/E2E suites | Pass |
 | E2E-11 | Auditability | S8 API/E2E suites + ActivityPanel | Pass |
 | E2E-12 | Reporting | S7/S8 API/E2E suites + incoming/low-stock | Pass |
-| Browser | Login, notifications, stock overview, core pages, print | 119 Playwright tests | Pass |
+| Browser | Failures, smoke/page-load, full cycle, accessibility | 23 Playwright tests | Pass |
 
 ## 3. How to reproduce
 
@@ -73,7 +73,7 @@ The seeded organization is **Northstar Furniture Works**. Sign in as `admin@forg
 - Foreign-currency receipts and payments must be unallocated; second-currency allocations are rejected to keep allocation math correct.
 - Document printing uses browser print/save-as-PDF; server-side PDF generation is deferred.
 - Branch scoping assigns one branch per membership; separate legal-entity sub-ledgers are out of scope.
-- Browser E2E is 9 failure-path tests plus 10 smoke/page-load tests; a full business-cycle browser workflow is still covered only by in-process API E2E.
+- Browser E2E is 9 failure-path, 10 smoke/page-load, 2 full business-cycle (with failure injections), and 2 accessibility tests; it is not an exhaustive UI suite for every module.
 
 ## 6. Related audits
 
