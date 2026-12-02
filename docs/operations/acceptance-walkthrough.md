@@ -1,7 +1,7 @@
 # ForgeERP — Product Acceptance Walkthrough
 
 > **Updated:** 2026-12-02  
-> **Automated evidence:** `pnpm test:all` — 300 tests passing (69 API unit, 65 web unit, 85 integration, 64 API, 17 E2E). `pnpm --filter @forgerp/web test:e2e` — 10 Playwright tests passing. `pnpm lint`, `pnpm typecheck`, `pnpm build` pass.
+> **Automated evidence:** `pnpm test:all` — 313 tests passing (69 API unit, 65 web unit, 85 integration, 64 API, 17 E2E). `pnpm --filter @forgerp/web test:e2e` — 10 Playwright tests passing. `pnpm lint`, `pnpm typecheck`, `pnpm build` pass.
 
 ---
 

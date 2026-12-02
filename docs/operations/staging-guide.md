@@ -1,0 +1,77 @@
+# ForgeERP — Staging / Pilot Launch Guide
+
+> **Audience:** Engineers preparing a staging or pilot environment.  
+> **Scope:** Local/pilot staging using pnpm-run processes and PostgreSQL. Production deployment is out of scope.
+
+---
+
+## 1. Prerequisites
+
+- Node.js 24+, pnpm 12+, Docker (for PostgreSQL only).
+- A dedicated PostgreSQL database for staging. Never point staging at a test or demo database.
+
+## 2. Environment
+
+Create `.env` from `.env.example` and set **real** values:
+
+| Variable | Purpose | Staging requirement |
+| -------- | ------- | ------------------- |
+| `DATABASE_URL` | Application database | Dedicated staging database |
+| `TEST_DATABASE_URL` | Test database | Separate from staging database |
+| `PORT` | API port | e.g. `3000` |
+| `WEB_ORIGIN` | CORS origin | Staging web URL |
+| `BOOTSTRAP_ADMIN_EMAIL` | Seed administrator | Organisation admin address |
+| `BOOTSTRAP_ADMIN_PASSWORD` | Seed administrator password | **Must not be `change-me`** |
+
+The seed refuses to run with the default password when `NODE_ENV=production`.
+
+## 3. Deploy steps
+
+```bash
+docker compose up -d postgres
+pnpm install --frozen-lockfile
+NODE_ENV=production pnpm db:migrate
+NODE_ENV=production pnpm db:seed
+pnpm build
+```
+
+Start the API and web with pnpm scripts (no application containers):
+
+```bash
+pnpm --filter @forgerp/api dev   # API on $PORT
+pnpm --filter @forgerp/web dev   # Web on :5173, proxies /api
+```
+
+## 4. Verify
+
+```bash
+curl -sS http://localhost:3000/api/v1/health
+# {"status":"ok","database":"ok","uptimeSeconds":...,"timestamp":"..."}
+
+pnpm test:all                       # 313 automated tests
+pnpm test:contract                  # API/web type drift
+pnpm test:coverage                  # baseline coverage thresholds
+pnpm --filter @forgerp/web test:e2e # browser suite (API must be running)
+pnpm test:load http://localhost:3000/api/v1/health 10 10   # load smoke
+```
+
+Swagger UI is at `/api/docs`; API base is `/api/v1`.
+
+## 5. Backups and reset
+
+- Follow [`backup-restore.md`](./backup-restore.md) before destructive changes.
+- `pnpm db:seed` is idempotent by organization; for a clean demo, drop/recreate the database, migrate, then seed.
+
+## 6. Known limitations (state these to pilot users)
+
+- Statutory filings produce draft summaries only; no compliance claim and no submission.
+- Bank feeds, cash pooling, and advanced treasury are deferred; manual statement import is available.
+- Foreign-currency receipts/payments must be unallocated.
+- Printing uses browser print/save-as-PDF; no server PDF.
+- Branch scoping assigns one branch per membership.
+
+## 7. Security notes
+
+- Rotate the bootstrap password immediately after first login.
+- Sessions are httpOnly, SameSite=lax, 12-hour TTL; `secure` is enabled when `NODE_ENV=production`.
+- No rate limiting, account lockout, 2FA, or password-reset flow yet — keep staging access restricted.

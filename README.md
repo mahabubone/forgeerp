@@ -76,7 +76,7 @@ Backup and restore steps are in [`docs/operations/backup-restore.md`](./docs/ope
 - Remaining-work slices are **Verified**: R1 print/PDF (DOC-001), R2 browser E2E, R3 multi-currency (FIN-009), R4 CRM/HRM/fixed assets (CRM-001, HRM-001, AST-001); see `docs/sdd/remaining-plan.md`.
 - The implementation plan is **Complete**; sprint consent is recorded in `docs/sdd/sprint-plan.md` §8.
 - Statutory filings (STAT-001) produce **draft summaries only** with a placeholder reviewer; no compliance claim. Bank feeds/consolidation/treasury (TRE-001) are deferred; manual statement import (FIN-010) and consolidation (TRE-002) are available.
-- Verification: `pnpm lint`, `pnpm typecheck`, `pnpm test:all` (300 tests), `pnpm build`, and Playwright (10 browser tests) pass.
+- Verification: `pnpm lint`, `pnpm typecheck`, `pnpm test:all` (313 tests), `pnpm build`, and Playwright (10 browser tests) pass.
 
 ## Next work
 

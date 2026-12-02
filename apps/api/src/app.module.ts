@@ -16,6 +16,7 @@ import { HrmModule } from './modules/hrm/hrm.module';
 import { AssetsModule } from './modules/assets/assets.module';
 import { ConsolidationModule } from './modules/tre/consolidation.module';
 import { StatutoryModule } from './modules/stat/statutory.module';
+import { HealthModule } from './modules/health/health.module';
 import { FinanceModule } from './modules/finance/finance.module';
 import { ReportingModule } from './modules/reporting/reporting.module';
 
@@ -40,6 +41,7 @@ import { ReportingModule } from './modules/reporting/reporting.module';
     AssetsModule,
     ConsolidationModule,
     StatutoryModule,
+    HealthModule,
   ],
 })
 export class AppModule {}

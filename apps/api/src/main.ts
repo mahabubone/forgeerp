@@ -22,8 +22,8 @@ async function bootstrap() {
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('ForgeERP API')
-    .setDescription('Sprint 1 foundation: organizations, authentication, membership, and roles')
-    .setVersion('1.0')
+    .setDescription('ForgeERP REST API: organization, catalog, inventory, procurement, manufacturing, sales, finance, reporting, and platform modules')
+    .setVersion('1.0.0')
     .build();
   SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, swaggerConfig));
 
