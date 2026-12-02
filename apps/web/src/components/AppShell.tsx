@@ -304,6 +304,17 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    label: 'Compliance',
+    items: [
+      {
+        label: 'Statutory Drafts',
+        to: '/compliance/statutory',
+        icon: ScrollText,
+        permission: ['stat.view', 'stat.manage'],
+      },
+    ],
+  },
+  {
     label: 'System',
     items: [
       {

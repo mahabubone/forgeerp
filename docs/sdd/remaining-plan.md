@@ -1,6 +1,6 @@
 # ForgeERP — Remaining Work Plan
 
-> **Status:** In progress — R1–R4, R6a, R6b verified; R5 blocked; R6c deferred  
+> **Status:** Complete (feasible scope) — R1–R4, R6a, R6b, R5 verified; R6c deferred  
 > **Version:** 1.0  
 > **Created:** 2026-12-01  
 > **Related:** [`post-p0-plan.md`](./post-p0-plan.md), [`sprint-plan.md`](./sprint-plan.md), [`testing-strategy.md`](./testing-strategy.md)
@@ -19,7 +19,7 @@ Plan the remaining post-P0 areas the user selected. Work is SDD-first and test-d
 | R2 | — (hardening) | Feasible now | Broader Playwright coverage of core flows (done: 9 browser tests) |
 | R3 | FIN-009 | Feasible, money-sensitive | Multi-currency (done: base + transaction currency, exact decimals) |
 | R4 | CRM-001, HRM-001, AST-001 | Large; one slice each | CRM, HRM, fixed assets modules (done) |
-| R5 | STAT-001 | **Gated** — Bangladesh legal/tax review required | Statutory filings (no compliance claim) |
+| R5 | STAT-001 | Draft summaries only — reviewer pending | VAT + TDS draft summaries (done, no compliance claim) |
 | R6a | FIN-010 | Feasible now | Manual bank statement import (done) |
 | R6b | TRE-002 | Feasible (money-sensitive) | Multi-entity consolidation (done) |
 | R6c | TRE-001 | **Deferred / out of scope** | Bank feeds, cash pooling, advanced treasury |
@@ -42,7 +42,7 @@ Plan the remaining post-P0 areas the user selected. Work is SDD-first and test-d
 
 | Slice | Plan confirmed | Specs approved | Consent | Date |
 | ----- | -------------- | -------------- | ------- | ---- |
-| R1–R6c | Confirmed | Approved (feasible) | Granted (R1–R4, R6a, R6b; R5 conditional) | 2026-12-01 | R1–R4, R6a, R6b done; R5 scope confirmed (VAT+TDS monthly) but Blocked pending reviewer; R6c deferred |
+| R1–R6c | Confirmed | Approved (feasible) | Granted (R1–R4, R6a, R6b, R5 draft-only) | 2026-12-02 | R5 draft summaries implemented and Verified; no compliance claim; R6c deferred |
 
 No implementation starts until this plan and the specs are approved. Consent is slice-scoped.
 

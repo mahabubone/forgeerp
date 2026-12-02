@@ -1774,6 +1774,31 @@ export const consolidationGroupMembers = pgTable(
   ],
 );
 
+export const statutoryFilings = pgTable(
+  'statutory_filings',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    type: text('type').notNull(),
+    period: text('period').notNull(),
+    status: text('status').notNull().default('DRAFT'),
+    summary: jsonb('summary').$type<Record<string, string>>().notNull().default(sql`'{}'::jsonb`),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('statutory_filings_org_type_period_unique').on(
+      table.organizationId,
+      table.type,
+      table.period,
+    ),
+    check('statutory_filings_type_check', sql`${table.type} in ('vat', 'tds')`),
+    check('statutory_filings_status_check', sql`${table.status} in ('DRAFT')`),
+  ],
+);
+
 export type UserRecord = typeof users.$inferSelect;
 export type OrganizationRecord = typeof organizations.$inferSelect;
 export type MembershipRecord = typeof memberships.$inferSelect;

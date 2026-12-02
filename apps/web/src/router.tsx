@@ -50,6 +50,7 @@ import { Customer360Page } from './features/crm/Customer360Page';
 import { EmployeesPage } from './features/hrm/EmployeesPage';
 import { FixedAssetsPage } from './features/assets/FixedAssetsPage';
 import { ConsolidationPage } from './features/treasury/ConsolidationPage';
+import { StatutoryFilingsPage } from './features/stat/StatutoryFilingsPage';
 import { NotificationsPage } from './features/reporting/NotificationsPage';
 import { AuditPage } from './features/reporting/AuditPage';
 
@@ -322,6 +323,12 @@ const treasuryConsolidationRoute = createRoute({
   component: ConsolidationPage,
 });
 
+const statutoryFilingsRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/compliance/statutory',
+  component: StatutoryFilingsPage,
+});
+
 function PrintDocumentRoute() {
   const params = new URLSearchParams(window.location.search);
   return <PrintDocumentPage docType={params.get('docType') ?? ''} id={params.get('id') ?? ''} />;
@@ -396,6 +403,7 @@ const routeTree = rootRoute.addChildren([
     hrmEmployeesRoute,
     assetsFixedAssetsRoute,
     treasuryConsolidationRoute,
+    statutoryFilingsRoute,
     printDocumentRoute,
     notificationsRoute,
     auditRoute,

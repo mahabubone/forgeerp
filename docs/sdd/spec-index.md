@@ -1,6 +1,6 @@
 # ForgeERP Feature Specification Index
 
-> Central index of detailed feature specifications. Sprints 1–8 and the P0 gap-closure specs (INV-006, CONFIG-001, FIN-007, REP-002) are **Verified**. Post-P0 specs: ORG-002, SALES-006, PROC-005, FIN-008 are **Verified** (P1/P2/P3). Remaining-work specs: DOC-001, FIN-009, CRM-001, HRM-001, AST-001, FIN-010, TRE-002 are **Verified** (R1–R4, R6a, R6b); STAT-001 is blocked (Bangladesh review); TRE-001 is deferred.
+> Central index of detailed feature specifications. Sprints 1–8 and the P0 gap-closure specs (INV-006, CONFIG-001, FIN-007, REP-002) are **Verified**. Post-P0 specs: ORG-002, SALES-006, PROC-005, FIN-008 are **Verified** (P1/P2/P3). Remaining-work specs: DOC-001, FIN-009, CRM-001, HRM-001, AST-001, FIN-010, TRE-002, STAT-001 are **Verified** (R1–R4, R6a, R6b, R5 draft-only); TRE-001 is deferred.
 
 ## How to use this index
 
@@ -117,7 +117,7 @@
 | CRM-001  | Customer 360 (contacts, activity)    | Verified    | [`CRM-001-customer-360.md`](./specs/crm/CRM-001-customer-360.md) |
 | HRM-001  | Employee records (lite)              | Verified    | [`HRM-001-employees.md`](./specs/hrm/HRM-001-employees.md) |
 | AST-001  | Fixed assets (lite)                  | Verified    | [`AST-001-fixed-assets.md`](./specs/ast/AST-001-fixed-assets.md) |
-| STAT-001 | Statutory filings (gated)            | Deferred | [`STAT-001-statutory-filings.md`](./specs/stat/STAT-001-statutory-filings.md) |
+| STAT-001 | Statutory filings (gated)            | Verified | [`STAT-001-statutory-filings.md`](./specs/stat/STAT-001-statutory-filings.md) |
 | TRE-001  | Bank feeds/cash pooling/treasury     | Deferred | [`TRE-001-bank-feeds-consolidation.md`](./specs/tre/TRE-001-bank-feeds-consolidation.md) |
 | TRE-002  | Multi-entity consolidation (lite)    | Verified    | [`TRE-002-consolidation.md`](./specs/tre/TRE-002-consolidation.md) |
 

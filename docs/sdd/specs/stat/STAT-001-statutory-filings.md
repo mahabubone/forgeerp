@@ -1,7 +1,7 @@
 # STAT-001 — Statutory tax and payroll filings (Bangladesh-scoped, GATED)
 
 > **Module:** Compliance  
-> **Status:** Draft — **Blocked pending jurisdiction review**  
+> **Status:** Verified — draft summaries only (no compliance claim)  
 > **Priority:** Post-P0 (gated)  
 > **Owner:** Product / Engineering + Legal/Tax reviewer  
 > **Created:** 2026-12-01  
@@ -83,9 +83,11 @@ A Bangladesh-scoped compliance capability that produces **draft** filing summari
 | ---- | -------- | ----------- |
 | 2026-12-01 | Scoped to Bangladesh; remains Blocked pending legal/tax review. | User (scope) / Agent |
 | 2026-12-01 | Scope confirmed: VAT + TDS summaries, monthly, BDT, from posted journals. Reviewer to be provided; implementation consented conditional on reviewer recorded. | User |
+| 2026-12-02 | User elected to proceed with a placeholder reviewer ("Pending legal/tax review"). Draft summaries only; no compliance claim and no approval/submission endpoint until a named reviewer signs off. | User |
 
 ## 9. Completion record
 
-- **Implemented in:** — (blocked)
-- **Tests:** —
-- **Verified date:** —
+- **Implemented in:** R5 — `apps/api` (statutory-filings draft service/controller, migration `0017_bumpy_thunderbird.sql`) and `apps/web` (Compliance → Statutory Drafts, with a no-compliance-claim banner).
+- **Tests:** 1 unit (statutory-math), 3 integration, 2 API, 1 E2E (statutory-workflow). Full suite 300 tests pass.
+- **Verified date:** 2026-12-02
+- **Important limitation:** reviewer is a placeholder ("Pending legal/tax review"); no approval or submission endpoint exists, and no statutory compliance is claimed.
