@@ -1,7 +1,7 @@
 # ForgeERP — Product Acceptance Walkthrough
 
 > **Updated:** 2026-12-02  
-> **Automated evidence:** `pnpm test:all` — 300 tests passing (69 API unit, 65 web unit, 85 integration, 64 API, 17 E2E). `pnpm --filter @forgerp/web test:e2e` — 9 Playwright tests passing. `pnpm lint`, `pnpm typecheck`, `pnpm build` pass.
+> **Automated evidence:** `pnpm test:all` — 300 tests passing (69 API unit, 65 web unit, 85 integration, 64 API, 17 E2E). `pnpm --filter @forgerp/web test:e2e` — 10 Playwright tests passing. `pnpm lint`, `pnpm typecheck`, `pnpm build` pass.
 
 ---
 
@@ -39,7 +39,7 @@ Each item below is backed by automated tests. **Human UAT sign-off is still pend
 | E2E-10 | Accounting integrity | S7 API/E2E suites | Pass |
 | E2E-11 | Auditability | S8 API/E2E suites + ActivityPanel | Pass |
 | E2E-12 | Reporting | S7/S8 API/E2E suites + incoming/low-stock | Pass |
-| Browser | Login, notifications, stock overview, core pages, print | 9 Playwright tests | Pass |
+| Browser | Login, notifications, stock overview, core pages, print | 10 Playwright tests | Pass |
 
 ## 3. How to reproduce
 
