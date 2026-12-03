@@ -1,6 +1,6 @@
 import { Alert, Badge, Button, Card, CardContent, Input, Label, Select, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@forgerp/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { api, getErrorMessage } from '../../api/client';
 import type { PurchaseOrder } from '../../api/types';
 import { useAuth } from '../../auth/AuthProvider';
@@ -28,6 +28,7 @@ export function PurchaseOrdersPage() {
   const [unitId, setUnitId] = useState('');
   const [quantity, setQuantity] = useState('');
   const [unitPrice, setUnitPrice] = useState('');
+  const creatingRef = useRef(false);
   const [selected, setSelected] = useState<PurchaseOrder | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -61,6 +62,9 @@ export function PurchaseOrdersPage() {
       await queryClient.invalidateQueries({ queryKey: ['procurement', 'purchase-orders'] });
     },
     onError: (err) => setError(getErrorMessage(err)),
+    onSettled: () => {
+      creatingRef.current = false;
+    },
   });
 
   const action = useMutation({
@@ -138,7 +142,11 @@ export function PurchaseOrdersPage() {
             <div className="flex items-end">
               <Button
                 disabled={!supplierId || !warehouseId || !productId || !unitId || !isPositiveDecimal(quantity) || !isPositiveDecimal(unitPrice) || create.isPending}
-                onClick={() => create.mutate()}
+                onClick={() => {
+                  if (creatingRef.current) return;
+                  creatingRef.current = true;
+                  create.mutate();
+                }}
               >
                 Create order
               </Button>

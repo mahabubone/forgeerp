@@ -76,9 +76,16 @@ The `Verified` status in `workflow.md` requires:
 
 ## 7. Current state
 
-S1 and S2 were initially implemented with unit tests and manual API checks; the remaining levels were backfilled before Sprint 3. Sprints 3–8 and all later slices (gap closure, P1–P3, R1–R6b, R5) were implemented test-first: failing unit tests before helpers, failing integration tests before schemas and services, failing API tests before controllers. On 2026-12-02 `pnpm test:all` passed all 321 tests (69 API unit, 65 web unit, 85 integration, 64 API, 17 E2E). Results are recorded in `sprint-plan.md` §7, `post-p0-plan.md` §6, `remaining-plan.md` §6/§7, and in each spec's completion record.
+S1 and S2 were initially implemented with unit tests and manual API checks; the remaining levels were backfilled before Sprint 3. Sprints 3–8 and all later slices (gap closure, P1–P3, R1–R6b, R5, A1) were implemented test-first: failing unit tests before helpers, failing integration tests before schemas and services, failing API tests before controllers. On 2026-12-03 `pnpm test:all` passed all 321 tests (73 API unit, 68 web unit, 93 integration, 70 API, 17 E2E). Results are recorded in `sprint-plan.md` §7, `post-p0-plan.md` §6, `remaining-plan.md` §6/§7, and in each spec's completion record.
 
-Browser E2E is available: `pnpm --filter @forgerp/web test:e2e` runs 10 Playwright tests against the seeded demo (login, notifications, stock overview, core pages, print, and a multi-step customer-create workflow). Coverage is measured with `pnpm test:coverage` (baseline thresholds), and API↔web type drift with `pnpm test:contract` (31 shared types checked). The API-workflow E2E level complements it with one in-process workflow per sprint. Remaining gaps (web component/render tests, security-focused tests, HTTP-level load tests) are recorded in `docs/audits/test-hardening-user-acceptance-audit.md`.
+Browser E2E is available: `pnpm --filter @forgerp/web test:e2e` runs 23 Playwright tests against the seeded demo:
+
+- 9 failure-path tests (invalid/empty login, unauthenticated deep link, injected 500 with retry, 409 conflict keeps form open, read-only viewer write rejected 403, no-results state, unknown print id error, logout invalidation).
+- 10 smoke/page-load tests (login, notifications, stock overview, module pages, print, one customer-create flow).
+- 2 full business-cycle tests (procurement → production → sales → finance with over-receipt, over-issue, over-delivery rejections, and a duplicate-submission guard).
+- 2 accessibility tests (axe serious/critical checks on login and key list pages).
+
+The full-cycle and accessibility tests exposed two real defects that were fixed: duplicate purchase-order submission (now guarded in the UI) and serious color-contrast violations in shared UI tokens. Coverage is measured with `pnpm test:coverage` (baseline thresholds), API↔web type drift with `pnpm test:contract` (31 shared types checked), and HTTP load smoke with `pnpm test:load`. Remaining gaps (component tests for every page, exhaustive per-module negative UI paths, security-feature tests for features not yet implemented) are recorded in `docs/audits/test-hardening-user-acceptance-audit.md`.
 
 ## 8. Change control
 
