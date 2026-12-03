@@ -7,6 +7,7 @@ export interface RequestUser {
   activeOrganizationId: string | null;
   membershipId: string | null;
   branchId: string | null;
+  mustChangePassword: boolean;
   permissions: string[];
 }
 

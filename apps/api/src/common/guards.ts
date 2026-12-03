@@ -81,8 +81,15 @@ export class AuthGuard implements CanActivate {
       activeOrganizationId: session.activeOrganizationId,
       membershipId,
       branchId,
+      mustChangePassword: user.mustChangePassword,
       permissions,
     };
+
+    const path = request.url.split('?')[0];
+    const allowed = ['/api/v1/auth/password/change', '/api/v1/auth/logout', '/api/v1/auth/me'];
+    if (user.mustChangePassword && !allowed.includes(path)) {
+      throw new ForbiddenException('Password change required');
+    }
     return true;
   }
 }

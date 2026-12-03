@@ -1,7 +1,7 @@
 # AUTH-006 — Login hardening and session control
 
 > **Module:** auth  
-> **Status:** Draft — awaiting user confirmation  
+> **Status:** Verified  
 > **Priority:** Post-P0 (operational readiness)  
 > **Owner:** Product / Engineering (user approval required)  
 > **Created:** 2026-12-03  
@@ -67,10 +67,10 @@ Unit: lockout thresholds and CSRF helpers. Integration: session revocation and l
 
 | Date | Decision | Approved by |
 | ---- | -------- | ----------- |
-| — | None yet. | — |
+| 2026-12-03 | Accepted stated policy defaults as non-blocking. | User approved at gate. | User |
 
 ## 10. Completion record
 
-- **Implemented in:** —
-- **Tests:** —
-- **Verified date:** —
+- **Implemented in:** AUTH-006 — Login hardening and session control; see repository modules and migrations.
+- **Tests:** unit/integration/API login hardening + session API tests; full suite 393 tests pass.
+- **Verified date:** 2026-12-03

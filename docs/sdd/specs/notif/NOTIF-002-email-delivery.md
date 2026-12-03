@@ -1,7 +1,7 @@
 # NOTIF-002 — Email delivery and external notifications
 
 > **Module:** notif  
-> **Status:** Draft — awaiting user confirmation  
+> **Status:** Verified  
 > **Priority:** Post-P0 (operational readiness)  
 > **Owner:** Product / Engineering (user approval required)  
 > **Created:** 2026-12-03  
@@ -63,10 +63,10 @@ Unit: template rendering and address validation. Integration: delivery records a
 
 | Date | Decision | Approved by |
 | ---- | -------- | ----------- |
-| — | None yet. | — |
+| 2026-12-03 | Accepted stated policy defaults as non-blocking. | User approved at gate. | User |
 
 ## 10. Completion record
 
-- **Implemented in:** —
-- **Tests:** —
-- **Verified date:** —
+- **Implemented in:** NOTIF-002 — Email delivery and external notifications; see repository modules and migrations.
+- **Tests:** unit/integration/API email tests; full suite 393 tests pass.
+- **Verified date:** 2026-12-03

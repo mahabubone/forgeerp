@@ -280,6 +280,7 @@ async function main() {
       activeOrganizationId: organization.id,
       membershipId: null,
       branchId: null,
+      mustChangePassword: false,
       permissions: [...STARTER_ROLES['Organization Owner']],
     };
 

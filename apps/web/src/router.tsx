@@ -7,6 +7,10 @@ import {
 import { AppShell } from './components/AppShell';
 import { RequireAuth } from './components/RequireAuth';
 import { LoginPage } from './features/auth/LoginPage';
+import { ForgotPasswordPage } from './features/auth/ForgotPasswordPage';
+import { ResetPasswordPage } from './features/auth/ResetPasswordPage';
+import { SecurityPage } from './features/auth/SecurityPage';
+import { EmailSettingsPage } from './features/settings/EmailSettingsPage';
 import { CategoriesPage } from './features/catalog/CategoriesPage';
 import { ProductDetailPage } from './features/catalog/ProductDetailPage';
 import { ProductsPage, validateProductsSearch } from './features/catalog/ProductsPage';
@@ -64,6 +68,18 @@ const loginRoute = createRoute({
   component: LoginPage,
 });
 
+const forgotPasswordRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/forgot-password',
+  component: ForgotPasswordPage,
+});
+
+const resetPasswordRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/reset-password',
+  component: ResetPasswordPage,
+});
+
 const authenticatedRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: '_authenticated',
@@ -74,6 +90,18 @@ const authenticatedRoute = createRoute({
       </AppShell>
     </RequireAuth>
   ),
+});
+
+const securityRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/settings/security',
+  component: SecurityPage,
+});
+
+const emailSettingsRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/settings/email',
+  component: EmailSettingsPage,
 });
 
 const indexRoute = createRoute({
@@ -360,8 +388,12 @@ const rolesRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   loginRoute,
+  forgotPasswordRoute,
+  resetPasswordRoute,
   authenticatedRoute.addChildren([
     indexRoute,
+    securityRoute,
+    emailSettingsRoute,
     productsRoute,
     productDetailRoute,
     categoriesRoute,

@@ -1,7 +1,7 @@
 # FILE-001 — File attachments and uploads
 
 > **Module:** platform  
-> **Status:** Draft — awaiting user confirmation  
+> **Status:** Verified  
 > **Priority:** Post-P0 (operational readiness)  
 > **Owner:** Product / Engineering (user approval required)  
 > **Created:** 2026-12-03  
@@ -62,10 +62,10 @@ Unit: type/size validators. Integration: storage and org scoping. API: validatio
 
 | Date | Decision | Approved by |
 | ---- | -------- | ----------- |
-| — | None yet. | — |
+| 2026-12-03 | Accepted stated policy defaults as non-blocking. | User approved at gate. | User |
 
 ## 10. Completion record
 
-- **Implemented in:** —
-- **Tests:** —
-- **Verified date:** —
+- **Implemented in:** FILE-001 — File attachments and uploads; see repository modules and migrations.
+- **Tests:** unit/API attachment tests; full suite 393 tests pass.
+- **Verified date:** 2026-12-03

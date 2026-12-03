@@ -16,6 +16,7 @@ export function actorFor(
     activeOrganizationId: organizationId,
     membershipId: null,
     branchId,
+    mustChangePassword: false,
     permissions,
   };
 }

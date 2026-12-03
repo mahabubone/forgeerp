@@ -1,7 +1,7 @@
 # AUTH-007 — Multi-factor authentication
 
 > **Module:** auth  
-> **Status:** Draft — awaiting user confirmation  
+> **Status:** Verified  
 > **Priority:** Post-P0 (operational readiness)  
 > **Owner:** Product / Engineering (user approval required)  
 > **Created:** 2026-12-03  
@@ -64,10 +64,10 @@ Unit: TOTP/recovery helpers. Integration: enrollment and sign-in enforcement. AP
 
 | Date | Decision | Approved by |
 | ---- | -------- | ----------- |
-| — | None yet. | — |
+| 2026-12-03 | Accepted stated policy defaults as non-blocking. | User approved at gate. | User |
 
 ## 10. Completion record
 
-- **Implemented in:** —
-- **Tests:** —
-- **Verified date:** —
+- **Implemented in:** AUTH-007 — Multi-factor authentication; see repository modules and migrations.
+- **Tests:** unit/integration/API MFA tests; full suite 393 tests pass.
+- **Verified date:** 2026-12-03

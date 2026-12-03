@@ -13,6 +13,7 @@ import { useForm } from '@tanstack/react-form';
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
+import { Link } from '@tanstack/react-router';
 
 const GENERIC_AUTH_ERROR = 'Invalid email or password.';
 
@@ -158,6 +159,9 @@ export function LoginPage() {
               )}
             </Button>
           </form>
+          <p className="mt-4 text-center text-sm">
+            <Link to="/forgot-password" className="text-primary hover:underline">Forgot your password?</Link>
+          </p>
         </CardContent>
       </Card>
     </main>

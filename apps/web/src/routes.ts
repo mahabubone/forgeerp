@@ -2,6 +2,10 @@
 export type AppRoutePath =
   | '/'
   | '/login'
+  | '/forgot-password'
+  | '/reset-password'
+  | '/settings/security'
+  | '/settings/email'
   | '/settings/organization'
   | '/settings/organizations/new'
   | '/settings/users'

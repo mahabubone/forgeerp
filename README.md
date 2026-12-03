@@ -77,8 +77,9 @@ Backup and restore steps are in [`docs/operations/backup-restore.md`](./docs/ope
 - Remaining-work slices are **Verified**: R1 print/PDF (DOC-001), R2 browser E2E, R3 multi-currency (FIN-009), R4 CRM/HRM/fixed assets (CRM-001, HRM-001, AST-001); see `docs/sdd/remaining-plan.md`.
 - The implementation plan is **Complete**; sprint consent is recorded in `docs/sdd/sprint-plan.md` §8.
 - Statutory filings (STAT-001) produce **draft summaries only** with a placeholder reviewer; no compliance claim. Bank feeds/consolidation/treasury (TRE-001) are deferred; manual statement import (FIN-010) and consolidation (TRE-002) are available.
-- Verification: `pnpm lint`, `pnpm typecheck`, `pnpm test:all` (329 tests), `pnpm build`, and Playwright (88 browser tests) pass.
+- Operational-readiness slices O1–O14 are Verified: password lifecycle, account onboarding, session control, MFA, email delivery, scheduled reports, PDF export, audit retention, observability, config validation, uploads, backup automation, performance measurement, privacy.
+- Verification: `pnpm lint`, `pnpm typecheck`, `pnpm test:all` (393 tests), `pnpm build`, and Playwright (91 browser tests) pass.
 
 ## Next work
 
-Follow the release sequence in `docs/product-specs.md` §24 and the specification-first workflow in `docs/sdd/workflow.md`. For each sprint, write the feature specs, obtain user confirmation and implementation consent, then implement and verify before requesting consent for the next sprint. Statutory work requires jurisdiction-specific legal/tax review before any compliance claim. See `docs/audits/` for release-readiness and test-hardening audits.
+See `docs/audits/operational-readiness-gaps-audit.md` for operational gaps and `docs/sdd/operational-readiness-plan.md` for the verified slices. Follow the release sequence in `docs/product-specs.md` §24 and the specification-first workflow in `docs/sdd/workflow.md`. For each sprint, write the feature specs, obtain user confirmation and implementation consent, then implement and verify before requesting consent for the next sprint. Statutory work requires jurisdiction-specific legal/tax review before any compliance claim. See `docs/audits/` for release-readiness and test-hardening audits.

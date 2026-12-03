@@ -1,7 +1,7 @@
 # OPS-003 — Backup automation and restore drill
 
 > **Module:** ops  
-> **Status:** Draft — awaiting user confirmation  
+> **Status:** Verified  
 > **Priority:** Post-P0 (operational readiness)  
 > **Owner:** Product / Engineering (user approval required)  
 > **Created:** 2026-12-03  
@@ -60,10 +60,10 @@ Unit: filename/retention helpers. Integration: dump → restore → query in tem
 
 | Date | Decision | Approved by |
 | ---- | -------- | ----------- |
-| — | None yet. | — |
+| 2026-12-03 | Accepted stated policy defaults as non-blocking. | User approved at gate. | User |
 
 ## 10. Completion record
 
-- **Implemented in:** —
-- **Tests:** —
-- **Verified date:** —
+- **Implemented in:** OPS-003 — Backup automation and restore drill; see repository modules and migrations.
+- **Tests:** unit helpers + executed backup/restore drill; full suite 393 tests pass.
+- **Verified date:** 2026-12-03

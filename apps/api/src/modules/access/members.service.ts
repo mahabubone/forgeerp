@@ -6,12 +6,14 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { and, eq, inArray } from 'drizzle-orm';
+import { hashPassword, generateSessionToken } from '../../common/crypto';
 import { DRIZZLE } from '../../db/database.module';
 import type { Database } from '../../db/client';
 import { membershipRoles, memberships, roles, users } from '../../db/schema';
 import type { RequestUser } from '../../common/context';
 import { AuditService } from './audit.service';
 import { InviteMemberDto, UpdateMemberDto } from './dto';
+import { InviteNewMemberDto, UpdateProfileDto } from './user-dto';
 
 @Injectable()
 export class MembersService {
@@ -105,6 +107,102 @@ export class MembersService {
     return result;
   }
 
+  async updateProfile(userId: string, dto: UpdateProfileDto) {
+    const email = dto.email.trim().toLowerCase();
+    const [existing] = await this.db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.email, email), eq(users.id, userId)))
+      .limit(1);
+    if (!existing) {
+      const [taken] = await this.db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+      if (taken) throw new ConflictException('Email already in use');
+    }
+    const [updated] = await this.db
+      .update(users)
+      .set({ email, fullName: dto.fullName.trim(), updatedAt: new Date() })
+      .where(eq(users.id, userId))
+      .returning();
+    return { userId: updated.id, email: updated.email, fullName: updated.fullName };
+  }
+
+  async inviteNew(organizationId: string, dto: InviteNewMemberDto, _actor: RequestUser) {
+    const email = dto.email.trim().toLowerCase();
+    const [existingUser] = await this.db.select().from(users).where(eq(users.email, email)).limit(1);
+    if (existingUser) throw new ConflictException('A user with that email already exists');
+    await this.assertRolesBelongToOrganization(organizationId, dto.roleIds);
+
+    return this.db.transaction(async (tx) => {
+      const [user] = await tx
+        .insert(users)
+        .values({
+          email,
+          fullName: dto.fullName.trim(),
+          passwordHash: await hashPassword(generateSessionToken()),
+          mustChangePassword: true,
+        })
+        .returning();
+      const [membership] = await tx
+        .insert(memberships)
+        .values({ organizationId, userId: user.id, status: 'active' })
+        .returning();
+      await tx
+        .insert(membershipRoles)
+        .values(dto.roleIds.map((roleId: string) => ({ membershipId: membership.id, roleId })));
+      return { userId: user.id, email: user.email, fullName: user.fullName, status: membership.status };
+    });
+  }
+
+  async deactivateUser(organizationId: string, targetUserId: string, actor: RequestUser) {
+    await this.assertNotLastAdmin(organizationId, targetUserId);
+    await this.db.transaction(async (tx) => {
+      await tx
+        .update(memberships)
+        .set({ status: 'inactive', updatedAt: new Date() })
+        .where(and(eq(memberships.organizationId, organizationId), eq(memberships.userId, targetUserId)));
+      await tx
+        .update(users)
+        .set({ status: 'inactive', updatedAt: new Date() })
+        .where(eq(users.id, targetUserId));
+      await tx
+        .update((await import('../../db/schema')).sessions)
+        .set({ revokedAt: new Date() })
+        .where(eq((await import('../../db/schema')).sessions.userId, targetUserId));
+    });
+    await this.audit.record({
+      organizationId,
+      actorId: actor.userId,
+      action: 'user.deactivated',
+      entityType: 'user',
+      entityId: targetUserId,
+      summary: 'User deactivated',
+    });
+    return { ok: true as const };
+  }
+
+  private async assertNotLastAdmin(organizationId: string, targetUserId: string) {
+    const ownerRole = await this.db
+      .select({ id: roles.id })
+      .from(roles)
+      .where(and(eq(roles.organizationId, organizationId), eq(roles.name, 'Organization Owner')))
+      .limit(1);
+    if (!ownerRole.length) return;
+    const owners = await this.db
+      .select({ userId: memberships.userId })
+      .from(membershipRoles)
+      .innerJoin(memberships, eq(membershipRoles.membershipId, memberships.id))
+      .where(
+        and(
+          eq(memberships.organizationId, organizationId),
+          eq(memberships.status, 'active'),
+          eq(membershipRoles.roleId, ownerRole[0].id),
+        ),
+      );
+    if (owners.length === 1 && owners[0].userId === targetUserId) {
+      throw new BadRequestException('Cannot deactivate the last organization owner');
+    }
+  }
+
   async update(
     organizationId: string,
     targetUserId: string,
@@ -134,7 +232,7 @@ export class MembersService {
         await tx.delete(membershipRoles).where(eq(membershipRoles.membershipId, membership.id));
         await tx
           .insert(membershipRoles)
-          .values(dto.roleIds.map((roleId) => ({ membershipId: membership.id, roleId })));
+          .values(dto.roleIds.map((roleId: string) => ({ membershipId: membership.id, roleId })));
       }
     });
 

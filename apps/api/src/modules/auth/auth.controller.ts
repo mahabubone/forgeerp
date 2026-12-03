@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Post, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Param, Post, Res, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { AuthGuard } from '../../common/guards';
@@ -29,5 +29,25 @@ export class AuthController {
   @UseGuards(AuthGuard)
   me(@CurrentUser() user: RequestUser) {
     return this.authService.me(user);
+  }
+
+  @Get('sessions')
+  @UseGuards(AuthGuard)
+  sessions(@CurrentUser() user: RequestUser) {
+    return this.authService.listSessions(user.userId);
+  }
+
+  @Post('sessions/:id/revoke')
+  @HttpCode(200)
+  @UseGuards(AuthGuard)
+  revokeSession(@Param('id') id: string, @CurrentUser() user: RequestUser) {
+    return this.authService.revokeSession(user.userId, id);
+  }
+
+  @Post('sessions/revoke-all')
+  @HttpCode(200)
+  @UseGuards(AuthGuard)
+  revokeAll(@CurrentUser() user: RequestUser) {
+    return this.authService.revokeAllSessions(user.userId, user.sessionId);
   }
 }

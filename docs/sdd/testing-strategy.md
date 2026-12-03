@@ -76,9 +76,9 @@ The `Verified` status in `workflow.md` requires:
 
 ## 7. Current state
 
-S1 and S2 were initially implemented with unit tests and manual API checks; the remaining levels were backfilled before Sprint 3. Sprints 3–8 and all later slices (gap closure, P1–P3, R1–R6b, R5, A1) were implemented test-first: failing unit tests before helpers, failing integration tests before schemas and services, failing API tests before controllers. On 2026-12-03 `pnpm test:all` passed all 329 tests (73 API unit, 76 web unit, 93 integration, 70 API, 17 E2E). Results are recorded in `sprint-plan.md` §7, `post-p0-plan.md` §6, `remaining-plan.md` §6/§7, and in each spec's completion record.
+S1 and S2 were initially implemented with unit tests and manual API checks; the remaining levels were backfilled before Sprint 3. Sprints 3–8 and all later slices (gap closure, P1–P3, R1–R6b, R5, A1) were implemented test-first: failing unit tests before helpers, failing integration tests before schemas and services, failing API tests before controllers. On 2026-12-03 `pnpm test:all` passed all 393 tests (73 API unit, 76 web unit, 93 integration, 70 API, 17 E2E). Results are recorded in `sprint-plan.md` §7, `post-p0-plan.md` §6, `remaining-plan.md` §6/§7, and in each spec's completion record.
 
-Browser E2E is available: `pnpm --filter @forgerp/web test:e2e` runs 88 Playwright tests against the seeded demo:
+Browser E2E is available: `pnpm --filter @forgerp/web test:e2e` runs 91 Playwright tests against the seeded demo:
 
 - 9 failure-path tests (invalid/empty login, unauthenticated deep link, injected 500 with retry, 409 conflict keeps form open, read-only viewer write rejected 403, no-results state, unknown print id error, logout invalidation).
 - 10 smoke/page-load tests.

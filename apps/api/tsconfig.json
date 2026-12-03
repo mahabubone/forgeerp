@@ -7,7 +7,7 @@
     "noEmit": true,
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
-    "types": ["node"],
+    "types": ["node", "multer"],
     "baseUrl": "."
   },
   "include": ["src/**/*.ts", "test/**/*.ts", "drizzle.config.ts", "vitest*.config.ts"],

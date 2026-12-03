@@ -3,6 +3,8 @@ import { Queue, Worker } from 'bullmq';
 import { Redis } from 'ioredis';
 import { db, pool } from '../db/client';
 import { SessionCleanupService } from '../jobs/session-cleanup.service';
+import { ReportScheduleService } from '../modules/reporting/report-schedule.service';
+import { EmailService } from '../modules/email/email.service';
 
 const QUEUE_NAME = 'forgerp';
 const SCHEDULER_ID = 'session-cleanup-schedule';
@@ -12,13 +14,21 @@ const redisUrl = process.env.REDIS_URL ?? 'redis://localhost:6379';
 const connection = new Redis(redisUrl, { maxRetriesPerRequest: null });
 const queue = new Queue(QUEUE_NAME, { connection });
 const cleanup = new SessionCleanupService(db);
+const email = new EmailService(db);
+const reportSchedules = new ReportScheduleService(db, email);
 
 const worker = new Worker(
   QUEUE_NAME,
   async (job) => {
-    if (job.name !== 'session-cleanup') return { skipped: true };
-    const purged = await cleanup.purge(new Date(), RETENTION_DAYS);
-    return { purged };
+    if (job.name === 'report-schedule-run') {
+      const processed = await reportSchedules.runDue();
+      return { processed };
+    }
+    if (job.name === 'session-cleanup') {
+      const purged = await cleanup.purge(new Date(), RETENTION_DAYS);
+      return { purged };
+    }
+    return { skipped: true };
   },
   { connection },
 );
@@ -48,7 +58,12 @@ async function main() {
     { pattern: '0 * * * *' },
     { name: 'session-cleanup', data: {} },
   );
-  console.log(`[worker] connected to ${redisUrl}; scheduled ${SCHEDULER_ID}`);
+  await queue.upsertJobScheduler(
+    'report-schedule-schedule',
+    { pattern: '0 6 * * *' },
+    { name: 'report-schedule-run', data: {} },
+  );
+  console.log(`[worker] connected to ${redisUrl}; scheduled ${SCHEDULER_ID} and report digests`);
 }
 
 void main();

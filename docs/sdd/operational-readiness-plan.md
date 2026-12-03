@@ -1,6 +1,6 @@
 # ForgeERP — Operational Readiness Plan
 
-> **Status:** Draft — awaiting user approval  
+> **Status:** Complete — O1–O14 verified; no implementation authorized beyond this scope  
 > **Version:** 1.0  
 > **Created:** 2026-12-03  
 > **Related:** [`operational-readiness-gaps-audit.md`](../audits/operational-readiness-gaps-audit.md), [`spec-index.md`](./spec-index.md)
@@ -48,4 +48,4 @@ Close the real-world operating gaps identified in the operational-readiness audi
 
 | Slices | Plan confirmed | Specs approved | Consent | Date |
 | ------ | -------------- | -------------- | ------- | ---- |
-| O1–O14 | Awaiting | Awaiting | Awaiting | — |
+| O1–O14 | Confirmed | Approved | Granted | 2026-12-03 | All 14 slices verified: 393 automated + 91 browser tests; backup/restore drill and perf run |
