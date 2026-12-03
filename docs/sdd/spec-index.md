@@ -127,6 +127,25 @@
 | -- | ------- | ------ | ------------- |
 | ASYNC-001 | Redis/BullMQ background jobs (A1) | Verified | [`ASYNC-001-background-jobs.md`](./specs/platform/ASYNC-001-background-jobs.md) |
 
+## Operational readiness (drafted, awaiting confirmation)
+
+| ID       | Feature                              | Status | Specification |
+| -------- | ------------------------------------ | ------ | ------------- |
+| AUTH-004 | Password lifecycle and recovery      | Draft  | [`AUTH-004-password-lifecycle.md`](./specs/auth/AUTH-004-password-lifecycle.md) |
+| AUTH-005 | Account onboarding and profile       | Draft  | [`AUTH-005-account-onboarding-and-profile.md`](./specs/auth/AUTH-005-account-onboarding-and-profile.md) |
+| AUTH-006 | Login hardening and session control  | Draft  | [`AUTH-006-login-hardening-and-session-control.md`](./specs/auth/AUTH-006-login-hardening-and-session-control.md) |
+| AUTH-007 | Multi-factor authentication          | Draft  | [`AUTH-007-multi-factor-authentication.md`](./specs/auth/AUTH-007-multi-factor-authentication.md) |
+| NOTIF-002 | Email delivery                      | Draft  | [`NOTIF-002-email-delivery.md`](./specs/notif/NOTIF-002-email-delivery.md) |
+| NOTIF-003 | Scheduled reports                   | Draft  | [`NOTIF-003-scheduled-reports.md`](./specs/notif/NOTIF-003-scheduled-reports.md) |
+| DOC-002  | PDF document export                  | Draft  | [`DOC-002-pdf-document-export.md`](./specs/rep/DOC-002-pdf-document-export.md) |
+| AUDIT-002 | Audit retention and immutability    | Draft  | [`AUDIT-002-retention-and-immutability.md`](./specs/audit/AUDIT-002-retention-and-immutability.md) |
+| OPS-001  | Observability and structured logging | Draft | [`OPS-001-observability.md`](./specs/platform/OPS-001-observability.md) |
+| OPS-002  | Configuration and secrets validation | Draft | [`OPS-002-configuration-and-secrets.md`](./specs/platform/OPS-002-configuration-and-secrets.md) |
+| FILE-001 | File attachments and uploads        | Draft  | [`FILE-001-file-attachments.md`](./specs/platform/FILE-001-file-attachments.md) |
+| OPS-003  | Backup automation and restore drill | Draft  | [`OPS-003-backup-automation.md`](./specs/ops/OPS-003-backup-automation.md) |
+| OPS-004  | Performance measurement              | Draft  | [`OPS-004-performance-measurement.md`](./specs/ops/OPS-004-performance-measurement.md) |
+| PRIV-001 | Personal data lifecycle              | Draft  | [`PRIV-001-personal-data-lifecycle.md`](./specs/privacy/PRIV-001-personal-data-lifecycle.md) |
+
 ## Notes
 
 1. This is an initial planning index, not a commitment that every item will be implemented in the first release.
