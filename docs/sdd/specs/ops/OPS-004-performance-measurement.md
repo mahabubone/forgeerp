@@ -66,3 +66,5 @@ Unit: measurement helpers. Integration: run against seeded test DB. Report: base
 - **Implemented in:** OPS-004 — Performance measurement; see repository modules and migrations.
 - **Tests:** executed perf script (p95 4.2 ms); full suite 393 tests pass.
 - **Verified date:** 2026-12-03
+
+- **Known limitation:** Perf script measures smoke endpoints only; §22.2 targets are not asserted in CI.

@@ -67,3 +67,5 @@ Unit: filename/retention helpers. Integration: dump → restore → query in tem
 - **Implemented in:** OPS-003 — Backup automation and restore drill; see repository modules and migrations.
 - **Tests:** unit helpers + executed backup/restore drill; full suite 393 tests pass.
 - **Verified date:** 2026-12-03
+
+- **Known limitation:** Backup script and restore drill are executed; scheduling is manual/documented.

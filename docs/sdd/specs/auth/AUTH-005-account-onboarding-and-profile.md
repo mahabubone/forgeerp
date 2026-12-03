@@ -72,3 +72,5 @@ Unit: policy for last admin and email change. Integration: account creation tran
 - **Implemented in:** AUTH-005 — Account onboarding and profile; see repository modules and migrations.
 - **Tests:** integration + API onboarding tests; full suite 393 tests pass.
 - **Verified date:** 2026-12-03
+
+- **Known limitation:** Email verification of invited/changed addresses is not implemented; forced password change is used instead.

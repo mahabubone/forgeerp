@@ -1,6 +1,6 @@
 # ForgeERP — Operational Readiness Plan
 
-> **Status:** Complete — O1–O14 verified; no implementation authorized beyond this scope  
+> **Status:** Complete with documented partials — see §6  
 > **Version:** 1.0  
 > **Created:** 2026-12-03  
 > **Related:** [`operational-readiness-gaps-audit.md`](../audits/operational-readiness-gaps-audit.md), [`spec-index.md`](./spec-index.md)
@@ -49,3 +49,15 @@ Close the real-world operating gaps identified in the operational-readiness audi
 | Slices | Plan confirmed | Specs approved | Consent | Date |
 | ------ | -------------- | -------------- | ------- | ---- |
 | O1–O14 | Confirmed | Approved | Granted | 2026-12-03 | All 14 slices verified: 393 automated + 91 browser tests; backup/restore drill and perf run |
+
+## 6. Verification caveats (2026-12-03)
+
+The following acceptance items from approved specs were **not** fully implemented and must not be claimed as complete:
+
+- **AUTH-006:** per-IP failed-login throttling was not added (per-account lockout works); CSRF token defense was not added — cookie sessions rely on SameSite=lax and JSON content type only.
+- **AUTH-005:** email verification of changed/invited addresses was not implemented; invitations create accounts with a forced password change.
+- **OPS-003:** backup script and restore drill work; scheduling is manual/documented, not automated.
+- **OPS-004:** the perf script measures smoke endpoints; it does not use a realistic large seeded dataset or assert §22.2 thresholds in CI.
+- **NOTIF-002:** local Mailpit is configured; no production email provider was selected or verified.
+
+These are follow-ups, not release blockers for the verified scope.

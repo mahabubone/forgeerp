@@ -70,3 +70,5 @@ Unit: template rendering and address validation. Integration: delivery records a
 - **Implemented in:** NOTIF-002 — Email delivery and external notifications; see repository modules and migrations.
 - **Tests:** unit/integration/API email tests; full suite 393 tests pass.
 - **Verified date:** 2026-12-03
+
+- **Known limitation:** Local Mailpit is configured; production provider is not selected.

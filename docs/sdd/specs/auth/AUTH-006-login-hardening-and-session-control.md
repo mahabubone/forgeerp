@@ -74,3 +74,5 @@ Unit: lockout thresholds and CSRF helpers. Integration: session revocation and l
 - **Implemented in:** AUTH-006 — Login hardening and session control; see repository modules and migrations.
 - **Tests:** unit/integration/API login hardening + session API tests; full suite 393 tests pass.
 - **Verified date:** 2026-12-03
+
+- **Known limitation:** Per-IP throttling and CSRF tokens are not implemented; per-account lockout and SameSite cookies are.
