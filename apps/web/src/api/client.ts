@@ -2,6 +2,15 @@ export const API_BASE = '/api/v1';
 
 const DEFAULT_ERROR_MESSAGE = 'Something went wrong. Please try again.';
 
+// In-flight POST dedupe: rapid double submissions of the same request share one
+// promise. Entries are removed when the request settles, so later retries work.
+const inFlightPosts = new Map<string, Promise<unknown>>();
+
+function postKey(path: string, body: unknown): string {
+  return `${path}:${body === undefined ? '' : JSON.stringify(body)}`;
+}
+
+
 export class ApiError extends Error {
   readonly status: number;
   readonly payload: unknown;
@@ -44,7 +53,7 @@ async function parseBody(response: Response): Promise<unknown> {
   }
 }
 
-export async function apiRequest<T>(
+async function performRequest<T>(
   method: string,
   path: string,
   body?: unknown,
@@ -71,6 +80,27 @@ export async function apiRequest<T>(
   }
 
   return payload as T;
+}
+
+export function apiRequest<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+  options: ApiRequestOptions = {},
+): Promise<T> {
+  if (method !== 'POST') return performRequest<T>(method, path, body, options);
+
+  const key = postKey(path, body);
+  const pending = inFlightPosts.get(key);
+  if (pending) return pending as Promise<T>;
+
+  const request = performRequest<T>(method, path, body, options);
+  inFlightPosts.set(key, request);
+  void request.then(
+    () => inFlightPosts.delete(key),
+    () => inFlightPosts.delete(key),
+  );
+  return request;
 }
 
 export const api = {

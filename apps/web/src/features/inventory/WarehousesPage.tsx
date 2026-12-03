@@ -37,6 +37,18 @@ import {
 } from '../../components/StateViews';
 import { validateCode } from '../../lib/inventory';
 
+function addressText(address: unknown): string {
+  if (!address) return '';
+  if (typeof address === 'string') return address;
+  if (typeof address === 'object') {
+    const value = address as Record<string, unknown>;
+    return [value.line1, value.line2, value.city, value.state, value.postalCode, value.country]
+      .filter((part) => typeof part === 'string' && part.trim())
+      .join(', ');
+  }
+  return String(address);
+}
+
 interface WarehouseFormState {
   id: string | null;
   code: string;
@@ -160,7 +172,7 @@ export function WarehousesPage() {
       id: warehouse.id,
       code: warehouse.code,
       name: warehouse.name,
-      address: warehouse.address ?? '',
+      address: addressText(warehouse.address),
       notes: warehouse.notes ?? '',
     });
   }
@@ -358,7 +370,7 @@ export function WarehousesPage() {
                     <TableCell className="font-mono text-xs">{warehouse.code}</TableCell>
                     <TableCell className="font-medium">{warehouse.name}</TableCell>
                     <TableCell className="text-xs text-muted-foreground">
-                      {warehouse.address || '—'}
+                      {addressText(warehouse.address) || '—'}
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
                       {warehouse.notes || '—'}

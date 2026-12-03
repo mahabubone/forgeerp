@@ -51,6 +51,26 @@ describe('api client', () => {
     expect(init.body).toBeUndefined();
   });
 
+  it('deduplicates identical in-flight POSTs', async () => {
+    let resolveFetch: ((response: Response) => void) | undefined;
+    const fetchMock = vi.fn().mockImplementation(
+      () => new Promise<Response>((resolve) => { resolveFetch = resolve; }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const first = api.post('/purchase-orders', { quantity: '1' });
+    const second = api.post('/purchase-orders', { quantity: '1' });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    resolveFetch?.(new Response(JSON.stringify({ id: 'po-1' }), { status: 201 }));
+    await expect(Promise.all([first, second])).resolves.toEqual([{ id: 'po-1' }, { id: 'po-1' }]);
+
+    // After settlement a later identical POST is a new request.
+    const laterFetch = mockResponse(201, { id: 'po-2' });
+    await api.post('/purchase-orders', { quantity: '1' });
+    expect(laterFetch).toHaveBeenCalledTimes(1);
+  });
+
   it('extracts a Nest-style error message and status', async () => {
     mockResponse(401, {
       statusCode: 401,

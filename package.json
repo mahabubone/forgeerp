@@ -17,6 +17,7 @@
     "test:coverage": "pnpm --filter @forgerp/api test:unit --coverage && pnpm --filter @forgerp/web test --coverage",
     "test:contract": "pnpm --filter @forgerp/api exec tsx ../../scripts/check-contract.ts",
     "test:load": "node scripts/smoke-load.mjs",
+    "test:load:scenario": "node scripts/load-scenario.mjs",
     "lint": "eslint .",
     "db:generate": "pnpm --filter @forgerp/api db:generate",
     "db:migrate": "pnpm --filter @forgerp/api db:migrate",

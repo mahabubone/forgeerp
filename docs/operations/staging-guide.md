@@ -50,7 +50,7 @@ pnpm worker                       # BullMQ worker (session cleanup)
 curl -sS http://localhost:3000/api/v1/health
 # {"status":"ok","database":"ok","uptimeSeconds":...,"timestamp":"..."}
 
-pnpm test:all                       # 321 automated tests
+pnpm test:all                       # 322 automated tests
 pnpm test:contract                  # API/web type drift
 pnpm test:coverage                  # baseline coverage thresholds
 pnpm --filter @forgerp/web test:e2e # browser suite (API must be running)
