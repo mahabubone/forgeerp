@@ -5,6 +5,7 @@ import type { Database } from '../../db/client';
 import { memberships, passwordResetTokens, sessions, users } from '../../db/schema';
 import { hashPassword, generateSessionToken, hashToken, verifyPassword } from '../../common/crypto';
 import { AuditService } from '../access/audit.service';
+import { EmailVerificationService } from './email-verification.service';
 import { EmailService } from '../email/email.service';
 import { isExpired, isStrongPassword } from './password-policy';
 
@@ -16,6 +17,7 @@ export class PasswordService {
     @Inject(DRIZZLE) private readonly db: Database,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(EmailService) private readonly email: EmailService,
+    @Inject(EmailVerificationService) private readonly verification: EmailVerificationService,
   ) {}
 
   async change(userId: string, currentPassword: string, newPassword: string) {
@@ -42,7 +44,7 @@ export class PasswordService {
   async forgot(email: string) {
     const normalized = email.trim().toLowerCase();
     const [user] = await this.db.select().from(users).where(eq(users.email, normalized)).limit(1);
-    if (user) {
+    if (user && (await this.verification.isVerified(user.id))) {
       const token = generateSessionToken();
       const [membership] = await this.db
         .select({ organizationId: memberships.organizationId })

@@ -1,6 +1,17 @@
 # ForgeERP — Backup and Restore
 
-> Local development and portfolio demonstration procedure. Production backup policy is out of P0 scope.
+> Local development and portfolio demonstration procedure. Production backup policy is out of scope.
+
+## Automated backups
+
+The worker registers two repeatable jobs (see `apps/api/src/worker/main.ts`):
+
+| Job | Default schedule | Purpose |
+| --- | ---------------- | ------- |
+| `backup-run` | `0 2 * * *` | Dump the database and prune backups outside retention |
+| `backup-verify-run` | `0 3 * * 0` | Restore the latest dump into a temporary database and count organizations |
+
+Set `BACKUP_MODE=host` when `pg_dump`/`psql`/`pg_restore` are installed on the host (CI), or `BACKUP_MODE=docker` to use the local Compose PostgreSQL service. Backups live in `BACKUP_DIR` (default `backups`, outside git) with `BACKUP_RETENTION_DAYS` (default 14). Failures are logged by the worker and are never reported as successful. Manual triggers: `pnpm backup:run` and `pnpm backup:verify <dump-file>`.
 
 ## Backup
 

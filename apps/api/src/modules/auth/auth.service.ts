@@ -2,6 +2,8 @@ import { Inject, Injectable, NotFoundException, UnauthorizedException } from '@n
 import { and, eq, inArray } from 'drizzle-orm';
 import { isLocked, lockoutUntil, shouldLock } from './login-hardening';
 import { AuditService } from '../access/audit.service';
+import { LoginThrottleService } from './login-throttle.service';
+import { hashIp } from '../../common/transport-security';
 import type { Response } from 'express';
 import { DRIZZLE } from '../../db/database.module';
 import type { Database } from '../../db/client';
@@ -15,10 +17,15 @@ export class AuthService {
   constructor(
     @Inject(DRIZZLE) private readonly db: Database,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(LoginThrottleService) private readonly throttle: LoginThrottleService,
   ) {}
 
-  async login(dto: LoginDto, response: Response): Promise<{ ok: true }> {
+  async login(dto: LoginDto, response: Response, ip = '0.0.0.0'): Promise<{ ok: true }> {
     const email = dto.email.trim().toLowerCase();
+    const ipHash = hashIp(ip);
+    if (await this.throttle.isThrottled(ipHash)) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
     const [user] = await this.db.select().from(users).where(eq(users.email, email)).limit(1);
 
     const passwordValid = user ? await verifyPassword(dto.password, user.passwordHash) : false;
@@ -26,6 +33,7 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
     if (!user || !passwordValid || user.status !== 'active') {
+      await this.throttle.recordFailure(ipHash);
       if (user) {
         const failed = user.failedLoginCount + 1;
         await this.db

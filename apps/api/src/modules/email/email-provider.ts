@@ -1,0 +1,56 @@
+export interface EmailProviderConfig {
+  provider: 'local' | 'smtp';
+  host: string;
+  port: number;
+  secure: boolean;
+  user?: string;
+  password?: string;
+  from?: string;
+}
+
+export function resolveEmailProvider(
+  env: Record<string, string | undefined> = process.env,
+): EmailProviderConfig {
+  const nodeEnv = env.NODE_ENV ?? 'development';
+  const localAllowed = nodeEnv === 'development' || nodeEnv === 'test';
+  const provider = (env.EMAIL_PROVIDER ?? (localAllowed ? 'local' : 'smtp')).toLowerCase();
+  if (provider !== 'local' && provider !== 'smtp') {
+    throw new Error('EMAIL_PROVIDER must be local or smtp');
+  }
+  if (provider === 'local' && !localAllowed) {
+    throw new Error('local mail catcher is not allowed outside development');
+  }
+  if (provider === 'local') {
+    return {
+      provider,
+      host: env.MAIL_HOST ?? 'localhost',
+      port: Number(env.MAIL_PORT ?? 1025),
+      secure: false,
+    };
+  }
+
+  const host = env.SMTP_HOST;
+  if (!host) throw new Error('SMTP_HOST is required for the smtp provider');
+  const port = Number(env.SMTP_PORT ?? 587);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('SMTP_PORT must be a valid port');
+  return {
+    provider,
+    host,
+    port,
+    secure: (env.SMTP_SECURE ?? 'false').toLowerCase() === 'true',
+    ...(env.SMTP_USER ? { user: env.SMTP_USER } : {}),
+    ...(env.SMTP_PASSWORD ? { password: env.SMTP_PASSWORD } : {}),
+    ...(env.SMTP_FROM ? { from: env.SMTP_FROM } : {}),
+  };
+}
+
+export function redactedProvider(config: EmailProviderConfig) {
+  return {
+    provider: config.provider,
+    host: config.host,
+    port: config.port,
+    secure: config.secure,
+    from: config.from ?? '[redacted]',
+    auth: config.user ? '[configured]' : '[none]',
+  };
+}

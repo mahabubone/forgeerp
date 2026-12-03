@@ -5,6 +5,7 @@ import { DRIZZLE } from '../../db/database.module';
 import type { Database } from '../../db/client';
 import { emailDeliveries, emailSettings } from '../../db/schema';
 import { isValidEmail, renderTemplate } from './email-templates';
+import { redactedProvider, resolveEmailProvider } from './email-provider';
 
 export interface SendEmailInput {
   to: string;
@@ -65,21 +66,22 @@ export class EmailService {
       })
       .returning();
 
+    const provider = resolveEmailProvider();
     const activeTransport =
       transport ??
       nodemailer.createTransport({
-        host: settings.host,
-        port: settings.port,
-        secure: settings.secure,
-        auth:
-          process.env.SMTP_USER && process.env.SMTP_PASSWORD
-            ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASSWORD }
-            : undefined,
+        host: provider.host,
+        port: provider.port,
+        secure: provider.secure,
+        ...(provider.user && provider.password
+          ? { auth: { user: provider.user, pass: provider.password } }
+          : {}),
       });
+    const from = provider.from ?? settings.fromAddress;
 
     try {
       await activeTransport.sendMail({
-        from: settings.fromAddress,
+        from,
         to: delivery.toAddress,
         subject: rendered.subject,
         text: rendered.text,
@@ -100,6 +102,30 @@ export class EmailService {
       throw new BadRequestException('Email delivery failed');
     }
     return this.getDelivery(organizationId, delivery.id);
+  }
+
+  provider() {
+    return redactedProvider(resolveEmailProvider());
+  }
+
+  async verifyConnection(transport?: nodemailer.Transporter) {
+    const provider = resolveEmailProvider();
+    const activeTransport =
+      transport ??
+      nodemailer.createTransport({
+        host: provider.host,
+        port: provider.port,
+        secure: provider.secure,
+        ...(provider.user && provider.password
+          ? { auth: { user: provider.user, pass: provider.password } }
+          : {}),
+      });
+    try {
+      await activeTransport.verify();
+      return { ok: true as const, provider: redactedProvider(provider) };
+    } catch {
+      return { ok: false as const, provider: redactedProvider(provider) };
+    }
   }
 
   listDeliveries(organizationId: string) {

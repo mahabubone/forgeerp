@@ -5,6 +5,7 @@ import { api, getErrorMessage } from '../../api/client';
 import { PageHeader } from '../../components/StateViews';
 
 interface EmailSettings { host: string; port: number; fromAddress: string; secure: boolean }
+interface Provider { provider: string; host: string; port: number; secure: boolean; auth: string }
 interface Delivery { id: string; toAddress: string; subject: string; status: string; attempts: number; createdAt: string }
 
 export function EmailSettingsPage() {
@@ -20,6 +21,10 @@ export function EmailSettingsPage() {
   const settings = useQuery({
     queryKey: ['email', 'settings'],
     queryFn: () => api.get<EmailSettings | null>('/email/settings'),
+  });
+  const provider = useQuery({
+    queryKey: ['email', 'provider'],
+    queryFn: () => api.get<Provider>('/email/provider'),
   });
   const deliveries = useQuery({
     queryKey: ['email', 'deliveries'],
@@ -48,6 +53,11 @@ export function EmailSettingsPage() {
   return (
     <div className="space-y-4">
       <PageHeader title="Email Settings" description="Transactional email provider and delivery history." />
+      {provider.data && (
+        <Alert variant="info">
+          Provider: {provider.data.provider} ({provider.data.host}:{provider.data.port}), auth {provider.data.auth}
+        </Alert>
+      )}
       {error && <Alert variant="error">{error}</Alert>}
       {message && <Alert variant="success">{message}</Alert>}
 

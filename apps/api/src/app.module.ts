@@ -1,5 +1,6 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { RequestIdMiddleware } from './common/request-id.middleware';
+import { CsrfMiddleware } from './common/csrf.middleware';
 import { DatabaseModule } from './db/database.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { AccessModule } from './modules/access/access.module';
@@ -55,6 +56,6 @@ import { ReportingModule } from './modules/reporting/reporting.module';
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(RequestIdMiddleware).forRoutes('*');
+    consumer.apply(RequestIdMiddleware, CsrfMiddleware).forRoutes('*');
   }
 }

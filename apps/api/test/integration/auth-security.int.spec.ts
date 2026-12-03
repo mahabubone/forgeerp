@@ -10,7 +10,7 @@ import { AuditService } from '../../src/modules/access/audit.service';
 import { SESSION_COOKIE, SESSION_TTL_SECONDS } from '../../src/common/context';
 import { actorFor, resetDatabase } from '../helpers';
 
-const auth = new AuthService(db, new AuditService(db));
+const auth = new AuthService(db, new AuditService(db), { isThrottled: async () => false, recordFailure: async () => {}, clear: async () => {} } as never);
 
 function fakeResponse() {
   const cookies: { name: string; value: string; options: Record<string, unknown> }[] = [];

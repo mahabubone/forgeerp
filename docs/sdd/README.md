@@ -271,6 +271,7 @@ The sequence is a recommendation, not a mandate to write every detailed specific
 - [`change-proposals/`](./change-proposals/) — architecture/scope change proposals (background jobs and async processing).
 - [`async-plan.md`](./async-plan.md) — Redis/BullMQ background-job slices under ADR 0001.
 - [`operational-readiness-plan.md`](./operational-readiness-plan.md) — operational gap slices (identity lifecycle, email, audit, observability, privacy).
+- [`partials-closure-plan.md`](./partials-closure-plan.md) — follow-up slices for the five documented partials.
 - [`feature-spec-template.md`](./feature-spec-template.md) — detailed feature specification template.
 - [`change-proposal-template.md`](./change-proposal-template.md) — template for proposing a change to agreed product behavior.
 - [`implementation-task-template.md`](./implementation-task-template.md) — small implementation task template.

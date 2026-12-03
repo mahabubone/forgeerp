@@ -146,6 +146,16 @@
 | OPS-004  | Performance measurement              | Verified  | [`OPS-004-performance-measurement.md`](./specs/ops/OPS-004-performance-measurement.md) |
 | PRIV-001 | Personal data lifecycle              | Verified  | [`PRIV-001-personal-data-lifecycle.md`](./specs/privacy/PRIV-001-personal-data-lifecycle.md) |
 
+## Partials closure (drafted, awaiting confirmation)
+
+| ID       | Feature                              | Status | Specification |
+| -------- | ------------------------------------ | ------ | ------------- |
+| AUTH-008 | Login transport hardening            | Verified  | [`AUTH-008-transport-hardening.md`](./specs/auth/AUTH-008-transport-hardening.md) |
+| AUTH-009 | Email address verification           | Verified  | [`AUTH-009-email-address-verification.md`](./specs/auth/AUTH-009-email-address-verification.md) |
+| OPS-005  | Automated backup scheduling          | Verified  | [`OPS-005-backup-scheduling.md`](./specs/ops/OPS-005-backup-scheduling.md) |
+| OPS-006  | CI performance gate                  | Verified  | [`OPS-006-ci-performance-gate.md`](./specs/ops/OPS-006-ci-performance-gate.md) |
+| NOTIF-004 | Production email provider           | Verified  | [`NOTIF-004-production-email-provider.md`](./specs/notif/NOTIF-004-production-email-provider.md) |
+
 ## Notes
 
 1. This is an initial planning index, not a commitment that every item will be implemented in the first release.

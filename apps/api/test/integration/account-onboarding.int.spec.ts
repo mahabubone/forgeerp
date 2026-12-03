@@ -7,7 +7,7 @@ import { AuditService } from '../../src/modules/access/audit.service';
 import { MembersService } from '../../src/modules/access/members.service';
 import { actorFor, resetDatabase } from '../helpers';
 
-const service = new MembersService(db, new AuditService(db));
+const service = new MembersService(db, new AuditService(db), { issue: async () => ({ ok: true }) } as never);
 
 async function seed() {
   const [admin] = await db.insert(users).values({

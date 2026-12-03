@@ -8,7 +8,7 @@ import { AuthService } from '../../src/modules/auth/auth.service';
 import { resetDatabase } from '../helpers';
 
 const audit = new AuditService(db);
-const auth = new AuthService(db, audit);
+const auth = new AuthService(db, audit, { isThrottled: async () => false, recordFailure: async () => {}, clear: async () => {} } as never);
 
 function fakeResponse() {
   return { cookie: () => {}, clearCookie: () => {} } as never;

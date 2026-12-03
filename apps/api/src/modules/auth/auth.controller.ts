@@ -1,7 +1,8 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Param, Post, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Param, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { AuthGuard } from '../../common/guards';
+import { issueCsrfCookie } from '../../common/csrf.middleware';
 import { CurrentUser } from '../../common/decorators';
 import type { RequestUser } from '../../common/context';
 import { AuthService } from './auth.service';
@@ -14,8 +15,15 @@ export class AuthController {
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  login(@Body() dto: LoginDto, @Res({ passthrough: true }) response: Response) {
-    return this.authService.login(dto, response);
+  login(@Body() dto: LoginDto, @Req() request: import('express').Request, @Res({ passthrough: true }) response: Response) {
+    return this.authService.login(dto, response, request.ip);
+  }
+
+  @Get('csrf')
+  @HttpCode(200)
+  csrf(@Res({ passthrough: true }) response: Response) {
+    const token = issueCsrfCookie(response);
+    return { token };
   }
 
   @Post('logout')

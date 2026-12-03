@@ -176,6 +176,20 @@
       "when": 1796306014710,
       "tag": "0024_elite_piledriver",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796322275139,
+      "tag": "0025_melted_talon",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796322859820,
+      "tag": "0026_broad_phantom_reporter",
+      "breakpoints": true
     }
   ]
 }

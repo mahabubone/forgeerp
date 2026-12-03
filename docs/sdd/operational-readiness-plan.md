@@ -50,14 +50,14 @@ Close the real-world operating gaps identified in the operational-readiness audi
 | ------ | -------------- | -------------- | ------- | ---- |
 | O1–O14 | Confirmed | Approved | Granted | 2026-12-03 | All 14 slices verified: 393 automated + 91 browser tests; backup/restore drill and perf run |
 
-## 6. Verification caveats (2026-12-03)
+## 6. Verification caveats — closed (2026-12-04)
 
-The following acceptance items from approved specs were **not** fully implemented and must not be claimed as complete:
+The five partials recorded on 2026-12-03 are now closed by approved follow-up slices in [`partials-closure-plan.md`](./partials-closure-plan.md):
 
-- **AUTH-006:** per-IP failed-login throttling was not added (per-account lockout works); CSRF token defense was not added — cookie sessions rely on SameSite=lax and JSON content type only.
-- **AUTH-005:** email verification of changed/invited addresses was not implemented; invitations create accounts with a forced password change.
-- **OPS-003:** backup script and restore drill work; scheduling is manual/documented, not automated.
-- **OPS-004:** the perf script measures smoke endpoints; it does not use a realistic large seeded dataset or assert §22.2 thresholds in CI.
-- **NOTIF-002:** local Mailpit is configured; no production email provider was selected or verified.
+- **Per-IP throttling + CSRF:** [`AUTH-008`](./specs/auth/AUTH-008-transport-hardening.md) — Verified.
+- **Email address verification:** [`AUTH-009`](./specs/auth/AUTH-009-email-address-verification.md) — Verified.
+- **Scheduled backups:** [`OPS-005`](./specs/ops/OPS-005-backup-scheduling.md) — Verified.
+- **CI performance gate:** [`OPS-006`](./specs/ops/OPS-006-ci-performance-gate.md) — Verified.
+- **Production email provider:** [`NOTIF-004`](./specs/notif/NOTIF-004-production-email-provider.md) — Verified.
 
-These are follow-ups, not release blockers for the verified scope.
+Remaining deferred scope is unchanged: statutory filings beyond draft summaries, bank feeds/cash pooling/advanced treasury, and a specific production SMTP provider credential set (the transport is configurable but no vendor is selected).

@@ -12,6 +12,7 @@ import type { Database } from '../../db/client';
 import { membershipRoles, memberships, roles, users } from '../../db/schema';
 import type { RequestUser } from '../../common/context';
 import { AuditService } from './audit.service';
+import { EmailVerificationService } from '../auth/email-verification.service';
 import { InviteMemberDto, UpdateMemberDto } from './dto';
 import { InviteNewMemberDto, UpdateProfileDto } from './user-dto';
 
@@ -20,6 +21,7 @@ export class MembersService {
   constructor(
     @Inject(DRIZZLE) private readonly db: Database,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(EmailVerificationService) private readonly verification: EmailVerificationService,
   ) {}
 
   async list(organizationId: string) {
@@ -110,19 +112,26 @@ export class MembersService {
   async updateProfile(userId: string, dto: UpdateProfileDto) {
     const email = dto.email.trim().toLowerCase();
     const [existing] = await this.db
-      .select({ id: users.id })
+      .select({ id: users.id, email: users.email })
       .from(users)
       .where(and(eq(users.email, email), eq(users.id, userId)))
       .limit(1);
     if (!existing) {
-      const [taken] = await this.db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+      const [taken] = await this.db.select({ id: users.id, email: users.email }).from(users).where(eq(users.email, email)).limit(1);
       if (taken) throw new ConflictException('Email already in use');
     }
     const [updated] = await this.db
       .update(users)
-      .set({ email, fullName: dto.fullName.trim(), updatedAt: new Date() })
+      .set({ email, emailVerifiedAt: null, fullName: dto.fullName.trim(), updatedAt: new Date() })
       .where(eq(users.id, userId))
       .returning();
+    if (dto.email !== undefined && dto.email.trim().toLowerCase() !== existing?.email) {
+      await this.verification.issue(userId, email);
+      await this.db
+        .update((await import('../../db/schema')).sessions)
+        .set({ revokedAt: new Date() })
+        .where(eq((await import('../../db/schema')).sessions.userId, userId));
+    }
     return { userId: updated.id, email: updated.email, fullName: updated.fullName };
   }
 
@@ -140,6 +149,7 @@ export class MembersService {
           fullName: dto.fullName.trim(),
           passwordHash: await hashPassword(generateSessionToken()),
           mustChangePassword: true,
+          emailVerifiedAt: null,
         })
         .returning();
       const [membership] = await tx
@@ -149,6 +159,7 @@ export class MembersService {
       await tx
         .insert(membershipRoles)
         .values(dto.roleIds.map((roleId: string) => ({ membershipId: membership.id, roleId })));
+      await this.verification.issue(user.id, user.email, organizationId);
       return { userId: user.id, email: user.email, fullName: user.fullName, status: membership.status };
     });
   }

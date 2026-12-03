@@ -13,6 +13,7 @@ describe('email helpers', () => {
       text: 'Use this token to reset your password: abc',
     });
     expect(renderTemplate('invitation', { organization: 'Northstar' }).subject).toContain('Northstar');
+    expect(renderTemplate('email_verification', { token: 'verify-abc' }).text).toContain('verify-abc');
   });
 
   it('rejects unknown templates', () => {

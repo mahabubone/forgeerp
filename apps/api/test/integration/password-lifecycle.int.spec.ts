@@ -10,7 +10,7 @@ import { EmailService } from '../../src/modules/email/email.service';
 import { actorFor, resetDatabase } from '../helpers';
 
 const emailService = { send: async () => ({ id: 'delivery' }) } as unknown as EmailService;
-const service = new PasswordService(db, new AuditService(db), emailService);
+const service = new PasswordService(db, new AuditService(db), emailService, { isVerified: async () => true } as never);
 const orgService = new OrganizationsService(db, new AuditService(db));
 
 async function seed() {

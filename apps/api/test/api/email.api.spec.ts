@@ -76,6 +76,20 @@ describe('email API', () => {
     expect(Array.isArray(list.payload)).toBe(true);
   });
 
+  it('reports a redacted provider', async () => {
+    const res = await request(admin, 'GET', '/email/provider');
+    expect(res.status).toBe(200);
+    expect(res.payload.provider).toBe('local');
+    expect(JSON.stringify(res.payload)).not.toContain('password');
+  });
+
+  it('verifies the connection without exposing credentials', async () => {
+    const res = await request(admin, 'POST', '/email/verify-connection');
+    expect(res.status).toBe(200);
+    expect(res.payload.provider.host).toBe('localhost');
+    expect(JSON.stringify(res.payload)).not.toContain('secret');
+  });
+
   it('rejects an invalid test recipient', async () => {
     const res = await request(admin, 'POST', '/email/test', { to: 'not-an-email' });
     expect(res.status).toBe(400);
