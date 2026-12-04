@@ -139,6 +139,8 @@ The helper lives at `apps/web/scripts/capture-demo-screens.ts`.
 ## 7. Related documents
 
 - [`screens.md`](./screens.md) — annotated screen index with images.
+- [`video-showcase-proposal.md`](./video-showcase-proposal.md) — approved client-facing playlist proposal.
+- [`video-showcase/README.md`](./video-showcase/README.md) — production recording guide, runbooks, and tracker.
 - [`../product-blueprint.md`](../product-blueprint.md) — navigation and user journeys.
 - [`../operations/staging-guide.md`](../operations/staging-guide.md) — staging environment setup.
 - [`../operations/acceptance-walkthrough.md`](../operations/acceptance-walkthrough.md) — acceptance scenarios.
