@@ -44,7 +44,7 @@ Recommended execution order: N1 → N2 → N3, each verified before the next sta
 ## 6. Verification record
 
 - `pnpm lint`, `pnpm typecheck`, `pnpm build` — passed.
-- `pnpm test:all` — 440 tests passed (115 API unit, 80 web unit, 129 integration, 98 API, 18 E2E).
+- `pnpm test:all` — 441 tests passed (115 API unit, 81 web unit, 129 integration, 98 API, 18 E2E).
 - `pnpm test:coverage`, `pnpm test:contract` — passed.
 - `pnpm --filter @forgerp/web test:e2e` — 94 browser tests passed.
 - `pnpm email:check` — passed against local Mailpit; failed with non-zero exit and redacted output against an invalid host.

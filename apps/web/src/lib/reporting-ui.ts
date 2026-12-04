@@ -26,3 +26,10 @@ export function notificationLabel(type: string): string {
 export function reportFilename(title: string): string {
   return `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.csv`;
 }
+
+export function kpiScopeLabel(scope: string, organizationName?: string): string {
+  if (/^organization [0-9a-f-]{36}$/i.test(scope)) {
+    return organizationName ?? 'Current organization';
+  }
+  return scope;
+}
