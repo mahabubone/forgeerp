@@ -4,6 +4,52 @@ import { expect, test, type Page } from '@playwright/test';
 const email = process.env.DEMO_ADMIN_EMAIL ?? 'admin@forgerp.local';
 const password = process.env.DEMO_ADMIN_PASSWORD ?? 'change-me';
 
+const ROUTES = [
+  '/',
+  '/catalog/products',
+  '/catalog/categories',
+  '/partners/customers',
+  '/partners/suppliers',
+  '/inventory/stock',
+  '/inventory/movements',
+  '/inventory/reservations',
+  '/procurement/requisitions',
+  '/procurement/purchase-orders',
+  '/procurement/goods-receipts',
+  '/procurement/goods-issues',
+  '/procurement/supplier-bills',
+  '/procurement/supplier-returns',
+  '/manufacturing/boms',
+  '/manufacturing/work-orders',
+  '/manufacturing/material-issues',
+  '/manufacturing/outputs',
+  '/sales/quotations',
+  '/sales/orders',
+  '/sales/deliveries',
+  '/sales/returns',
+  '/finance/accounts',
+  '/finance/journals',
+  '/finance/documents',
+  '/finance/reports',
+  '/finance/cash-flow',
+  '/finance/reconciliations',
+  '/finance/exchange-rates',
+  '/notifications',
+  '/audit',
+  '/settings/organization',
+  '/settings/organizations/new',
+  '/settings/users',
+  '/settings/roles',
+  '/settings/units',
+  '/settings/warehouses',
+  '/settings/branches',
+  '/crm/customers',
+  '/hrm/employees',
+  '/assets/fixed-assets',
+  '/treasury/consolidation',
+  '/compliance/statutory',
+];
+
 async function scan(page: Page, label: string) {
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
@@ -16,10 +62,7 @@ async function scan(page: Page, label: string) {
         serious.map((v) => ({
           id: v.id,
           impact: v.impact,
-          nodes: v.nodes.slice(0, 10).map((n) => ({
-            target: n.target,
-            summary: n.failureSummary?.split('\n')[0],
-          })),
+          nodes: v.nodes.slice(0, 5).map((n) => ({ target: n.target })),
         })),
         null,
         2,
@@ -35,20 +78,16 @@ test('login page has no serious accessibility violations', async ({ page }) => {
   await scan(page, 'login');
 });
 
-test('authenticated list pages have no serious accessibility violations', async ({ page }) => {
-  await page.goto('/login');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill(password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/$/);
+for (const route of ROUTES) {
+  test(`${route} has no serious accessibility violations`, async ({ page }) => {
+    await page.goto('/login');
+    await page.getByLabel('Email').fill(email);
+    await page.getByLabel('Password').fill(password);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page).toHaveURL(/\/$/);
 
-  for (const [url, label] of [
-    ['/partners/customers', 'customers'],
-    ['/procurement/purchase-orders', 'purchase orders'],
-    ['/inventory/stock', 'stock overview'],
-  ]) {
-    await page.goto(url);
-    await expect(page.getByRole('table').first()).toBeVisible();
-    await scan(page, label);
-  }
-});
+    await page.goto(route);
+    await expect(page.locator('main').first()).toBeVisible();
+    await scan(page, route);
+  });
+}

@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api, ApiError, getErrorMessage } from './client';
 
+const CSRF_TOKEN = 'abcdefghijklmnop';
+
+
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -41,6 +44,18 @@ describe('api client', () => {
     expect(patchInit.method).toBe('PATCH');
   });
 
+  it('sends the CSRF token on unsafe methods but not on reads', async () => {
+    const postFetch = mockResponse(200, { ok: true });
+    await api.post('/auth/login', { email: 'a@b.com' });
+    const [, init] = postFetch.mock.calls[0] as [string, RequestInit];
+    expect((init.headers as Headers).get('X-CSRF-Token')).toBe(CSRF_TOKEN);
+
+    const getFetch = mockResponse(200, { ok: true });
+    await api.get('/auth/me');
+    const [, getInit] = getFetch.mock.calls[0] as [string, RequestInit];
+    expect((getInit.headers as Headers).get('X-CSRF-Token')).toBeNull();
+  });
+
   it('sends DELETE requests without a body', async () => {
     const fetchMock = mockResponse(204, null);
     await expect(api.delete('/units/conversions/c1')).resolves.toBeUndefined();
@@ -49,6 +64,26 @@ describe('api client', () => {
     expect(url).toBe('/api/v1/units/conversions/c1');
     expect(init.method).toBe('DELETE');
     expect(init.body).toBeUndefined();
+  });
+
+  it('deduplicates identical in-flight POSTs', async () => {
+    let resolveFetch: ((response: Response) => void) | undefined;
+    const fetchMock = vi.fn().mockImplementation(
+      () => new Promise<Response>((resolve) => { resolveFetch = resolve; }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const first = api.post('/purchase-orders', { quantity: '1' });
+    const second = api.post('/purchase-orders', { quantity: '1' });
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+
+    resolveFetch?.(new Response(JSON.stringify({ id: 'po-1' }), { status: 201 }));
+    await expect(Promise.all([first, second])).resolves.toEqual([{ id: 'po-1' }, { id: 'po-1' }]);
+
+    // After settlement a later identical POST is a new request.
+    const laterFetch = mockResponse(201, { id: 'po-2' });
+    await api.post('/purchase-orders', { quantity: '1' });
+    expect(laterFetch).toHaveBeenCalledTimes(1);
   });
 
   it('extracts a Nest-style error message and status', async () => {

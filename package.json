@@ -17,17 +17,24 @@
     "test:coverage": "pnpm --filter @forgerp/api test:unit --coverage && pnpm --filter @forgerp/web test --coverage",
     "test:contract": "pnpm --filter @forgerp/api exec tsx ../../scripts/check-contract.ts",
     "test:load": "node scripts/smoke-load.mjs",
+    "test:perf:ci": "tsx scripts/perf-ci.ts",
+    "test:load:scenario": "node scripts/load-scenario.mjs",
     "lint": "eslint .",
     "db:generate": "pnpm --filter @forgerp/api db:generate",
     "db:migrate": "pnpm --filter @forgerp/api db:migrate",
     "db:seed": "pnpm --filter @forgerp/api db:seed",
-    "worker": "pnpm --filter @forgerp/api worker"
+    "worker": "pnpm --filter @forgerp/api worker",
+    "backup:run": "tsx scripts/backup-run.ts",
+    "backup:verify": "tsx scripts/backup-verify.ts",
+    "email:check": "tsx scripts/email-check.ts",
+    "test:perf": "tsx scripts/perf-measure.ts"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
     "@vitest/coverage-v8": "3.2.7",
     "eslint": "9.39.5",
     "globals": "17.14.0",
+    "tsx": "^4.23.15",
     "turbo": "2.11.13",
     "typescript": "5.9.3",
     "typescript-eslint": "8.74.0"

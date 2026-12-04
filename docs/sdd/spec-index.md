@@ -127,6 +127,43 @@
 | -- | ------- | ------ | ------------- |
 | ASYNC-001 | Redis/BullMQ background jobs (A1) | Verified | [`ASYNC-001-background-jobs.md`](./specs/platform/ASYNC-001-background-jobs.md) |
 
+## Operational readiness (verified)
+
+| ID       | Feature                              | Status | Specification |
+| -------- | ------------------------------------ | ------ | ------------- |
+| AUTH-004 | Password lifecycle and recovery      | Verified  | [`AUTH-004-password-lifecycle.md`](./specs/auth/AUTH-004-password-lifecycle.md) |
+| AUTH-005 | Account onboarding and profile       | Verified  | [`AUTH-005-account-onboarding-and-profile.md`](./specs/auth/AUTH-005-account-onboarding-and-profile.md) |
+| AUTH-006 | Login hardening and session control  | Verified  | [`AUTH-006-login-hardening-and-session-control.md`](./specs/auth/AUTH-006-login-hardening-and-session-control.md) |
+| AUTH-007 | Multi-factor authentication          | Verified  | [`AUTH-007-multi-factor-authentication.md`](./specs/auth/AUTH-007-multi-factor-authentication.md) |
+| NOTIF-002 | Email delivery                      | Verified  | [`NOTIF-002-email-delivery.md`](./specs/notif/NOTIF-002-email-delivery.md) |
+| NOTIF-003 | Scheduled reports                   | Verified  | [`NOTIF-003-scheduled-reports.md`](./specs/notif/NOTIF-003-scheduled-reports.md) |
+| DOC-002  | PDF document export                  | Verified  | [`DOC-002-pdf-document-export.md`](./specs/rep/DOC-002-pdf-document-export.md) |
+| AUDIT-002 | Audit retention and immutability    | Verified  | [`AUDIT-002-retention-and-immutability.md`](./specs/audit/AUDIT-002-retention-and-immutability.md) |
+| OPS-001  | Observability and structured logging | Verified | [`OPS-001-observability.md`](./specs/platform/OPS-001-observability.md) |
+| OPS-002  | Configuration and secrets validation | Verified | [`OPS-002-configuration-and-secrets.md`](./specs/platform/OPS-002-configuration-and-secrets.md) |
+| FILE-001 | File attachments and uploads        | Verified  | [`FILE-001-file-attachments.md`](./specs/platform/FILE-001-file-attachments.md) |
+| OPS-003  | Backup automation and restore drill | Verified  | [`OPS-003-backup-automation.md`](./specs/ops/OPS-003-backup-automation.md) |
+| OPS-004  | Performance measurement              | Verified  | [`OPS-004-performance-measurement.md`](./specs/ops/OPS-004-performance-measurement.md) |
+| PRIV-001 | Personal data lifecycle              | Verified  | [`PRIV-001-personal-data-lifecycle.md`](./specs/privacy/PRIV-001-personal-data-lifecycle.md) |
+
+## Partials closure (drafted, awaiting confirmation)
+
+| ID       | Feature                              | Status | Specification |
+| -------- | ------------------------------------ | ------ | ------------- |
+| AUTH-008 | Login transport hardening            | Verified  | [`AUTH-008-transport-hardening.md`](./specs/auth/AUTH-008-transport-hardening.md) |
+| AUTH-009 | Email address verification           | Verified  | [`AUTH-009-email-address-verification.md`](./specs/auth/AUTH-009-email-address-verification.md) |
+| OPS-005  | Automated backup scheduling          | Verified  | [`OPS-005-backup-scheduling.md`](./specs/ops/OPS-005-backup-scheduling.md) |
+| OPS-006  | CI performance gate                  | Verified  | [`OPS-006-ci-performance-gate.md`](./specs/ops/OPS-006-ci-performance-gate.md) |
+| NOTIF-004 | Production email provider           | Verified  | [`NOTIF-004-production-email-provider.md`](./specs/notif/NOTIF-004-production-email-provider.md) |
+
+## Next slices (drafted, awaiting confirmation)
+
+| ID       | Feature                                  | Status | Specification |
+| -------- | ---------------------------------------- | ------ | ------------- |
+| AUTH-010 | Email verification browser flow          | Verified  | [`AUTH-010-email-verification-browser-flow.md`](./specs/auth/AUTH-010-email-verification-browser-flow.md) |
+| NOTIF-005 | Generic SMTP production validation       | Verified  | [`NOTIF-005-generic-smtp-validation.md`](./specs/notif/NOTIF-005-generic-smtp-validation.md) |
+| STAT-002 | Statutory draft review and evidence      | Verified  | [`STAT-002-statutory-draft-review-and-evidence.md`](./specs/stat/STAT-002-statutory-draft-review-and-evidence.md) |
+
 ## Notes
 
 1. This is an initial planning index, not a commitment that every item will be implemented in the first release.

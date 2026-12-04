@@ -6,10 +6,11 @@ import { db } from '../../src/db/client';
 import { memberships, organizations, sessions, users } from '../../src/db/schema';
 import { hashPassword, hashToken, verifyPassword } from '../../src/common/crypto';
 import { AuthService } from '../../src/modules/auth/auth.service';
+import { AuditService } from '../../src/modules/access/audit.service';
 import { SESSION_COOKIE, SESSION_TTL_SECONDS } from '../../src/common/context';
 import { actorFor, resetDatabase } from '../helpers';
 
-const auth = new AuthService(db);
+const auth = new AuthService(db, new AuditService(db), { isThrottled: async () => false, recordFailure: async () => {}, clear: async () => {} } as never);
 
 function fakeResponse() {
   const cookies: { name: string; value: string; options: Record<string, unknown> }[] = [];

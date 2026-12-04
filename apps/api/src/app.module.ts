@@ -1,4 +1,6 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { RequestIdMiddleware } from './common/request-id.middleware';
+import { CsrfMiddleware } from './common/csrf.middleware';
 import { DatabaseModule } from './db/database.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { AccessModule } from './modules/access/access.module';
@@ -17,6 +19,10 @@ import { AssetsModule } from './modules/assets/assets.module';
 import { ConsolidationModule } from './modules/tre/consolidation.module';
 import { StatutoryModule } from './modules/stat/statutory.module';
 import { HealthModule } from './modules/health/health.module';
+import { EmailModule } from './modules/email/email.module';
+import { DocumentsModule } from './modules/documents/documents.module';
+import { FilesModule } from './modules/files/files.module';
+import { PrivacyModule } from './modules/privacy/privacy.module';
 import { FinanceModule } from './modules/finance/finance.module';
 import { ReportingModule } from './modules/reporting/reporting.module';
 
@@ -42,6 +48,14 @@ import { ReportingModule } from './modules/reporting/reporting.module';
     ConsolidationModule,
     StatutoryModule,
     HealthModule,
+    EmailModule,
+    DocumentsModule,
+    FilesModule,
+    PrivacyModule,
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(RequestIdMiddleware, CsrfMiddleware).forRoutes('*');
+  }
+}

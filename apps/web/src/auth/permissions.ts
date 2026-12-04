@@ -42,6 +42,7 @@ export const PERMISSION = {
   consolManage: 'consol.manage',
   statView: 'stat.view',
   statManage: 'stat.manage',
+  statReview: 'stat.review',
 } as const;
 
 export type PermissionValue = (typeof PERMISSION)[keyof typeof PERMISSION];

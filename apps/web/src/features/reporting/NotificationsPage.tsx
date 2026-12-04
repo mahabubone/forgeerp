@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, Select } from '@forgerp/ui';
+import { Badge, Button, Card, CardContent, Label, Select } from '@forgerp/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
@@ -60,7 +60,8 @@ export function NotificationsPage() {
       <Card>
         <CardContent className="space-y-3">
           <div className="flex items-center gap-3">
-            <Select value={unreadOnly ? 'unread' : 'all'} onChange={(e) => setUnreadOnly(e.target.value === 'unread')}>
+            <Label htmlFor="notification-filter" className="sr-only">Filter notifications</Label>
+            <Select id="notification-filter" value={unreadOnly ? 'unread' : 'all'} onChange={(e) => setUnreadOnly(e.target.value === 'unread')}>
               <option value="all">All</option>
               <option value="unread">Unread</option>
             </Select>

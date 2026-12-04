@@ -4,7 +4,7 @@ import { cn } from './cn';
 export const Table = forwardRef<HTMLTableElement, TableHTMLAttributes<HTMLTableElement>>(
   function Table({ className, ...props }, ref) {
     return (
-      <div className="relative w-full overflow-auto">
+      <div className="relative w-full overflow-auto" tabIndex={0}>
         <table
           ref={ref}
           className={cn('w-full caption-bottom border-separate border-spacing-0 text-sm', className)}

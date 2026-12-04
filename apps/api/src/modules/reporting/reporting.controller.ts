@@ -1,4 +1,4 @@
-import { Controller, Get, Inject, Param, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Param, Post, Query, Res, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AuthGuard, PermissionGuard } from '../../common/guards';
 import { CurrentUser, RequirePermission } from '../../common/decorators';
@@ -71,6 +71,29 @@ export class AuditController {
       fromDate,
       toDate,
     });
+  }
+
+  @Get('policy')
+  @UseGuards(PermissionGuard)
+  @RequirePermission('audit.view')
+  policy(@CurrentUser() user: RequestUser) {
+    return this.service.policy(requireOrganizationId(user));
+  }
+
+  @Post('policy')
+  @UseGuards(PermissionGuard)
+  @RequirePermission('org.manage')
+  savePolicy(@Body() body: { retentionDays: number }, @CurrentUser() user: RequestUser) {
+    return this.service.savePolicy(requireOrganizationId(user), Number(body.retentionDays));
+  }
+
+  @Get('export')
+  @UseGuards(PermissionGuard)
+  @RequirePermission('audit.view')
+  export(@CurrentUser() user: RequestUser, @Res() response: import('express').Response) {
+    response.setHeader('Content-Type', 'text/csv');
+    response.setHeader('Content-Disposition', 'attachment; filename="audit.csv"');
+    response.send(this.service.exportCsv(requireOrganizationId(user)));
   }
 
   @Get('entities/:entityType/:entityId')

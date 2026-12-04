@@ -1,5 +1,9 @@
-import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { and, eq, inArray } from 'drizzle-orm';
+import { isLocked, lockoutUntil, shouldLock } from './login-hardening';
+import { AuditService } from '../access/audit.service';
+import { LoginThrottleService } from './login-throttle.service';
+import { hashIp } from '../../common/transport-security';
 import type { Response } from 'express';
 import { DRIZZLE } from '../../db/database.module';
 import type { Database } from '../../db/client';
@@ -10,16 +14,58 @@ import { LoginDto } from './dto';
 
 @Injectable()
 export class AuthService {
-  constructor(@Inject(DRIZZLE) private readonly db: Database) {}
+  constructor(
+    @Inject(DRIZZLE) private readonly db: Database,
+    @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(LoginThrottleService) private readonly throttle: LoginThrottleService,
+  ) {}
 
-  async login(dto: LoginDto, response: Response): Promise<{ ok: true }> {
+  async login(dto: LoginDto, response: Response, ip = '0.0.0.0'): Promise<{ ok: true }> {
     const email = dto.email.trim().toLowerCase();
+    const ipHash = hashIp(ip);
+    if (await this.throttle.isThrottled(ipHash)) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
     const [user] = await this.db.select().from(users).where(eq(users.email, email)).limit(1);
 
     const passwordValid = user ? await verifyPassword(dto.password, user.passwordHash) : false;
-    if (!user || !passwordValid || user.status !== 'active') {
+    if (user && isLocked(user.lockedUntil)) {
       throw new UnauthorizedException('Invalid credentials');
     }
+    if (!user || !passwordValid || user.status !== 'active') {
+      await this.throttle.recordFailure(ipHash);
+      if (user) {
+        const failed = user.failedLoginCount + 1;
+        await this.db
+          .update(users)
+          .set({
+            failedLoginCount: failed,
+            lockedUntil: shouldLock(failed) ? lockoutUntil() : null,
+          })
+          .where(eq(users.id, user.id));
+      }
+      await this.audit.record({
+        organizationId: null,
+        actorId: user?.id ?? null,
+        action: 'auth.login_failed',
+        entityType: 'user',
+        entityId: user?.id ?? null,
+        summary: 'Failed login',
+      });
+      throw new UnauthorizedException('Invalid credentials');
+    }
+    await this.db
+      .update(users)
+      .set({ failedLoginCount: 0, lockedUntil: null })
+      .where(eq(users.id, user.id));
+    await this.audit.record({
+      organizationId: null,
+      actorId: user.id,
+      action: 'auth.login_succeeded',
+      entityType: 'user',
+      entityId: user.id,
+      summary: 'Login succeeded',
+    });
 
     const [firstMembership] = await this.db
       .select()
@@ -52,9 +98,74 @@ export class AuthService {
       .update(sessions)
       .set({ revokedAt: new Date() })
       .where(eq(sessions.id, user.sessionId));
+    await this.audit.record({
+      organizationId: user.activeOrganizationId,
+      actorId: user.userId,
+      action: 'auth.logout',
+      entityType: 'user',
+      entityId: user.userId,
+      summary: 'Logout',
+    });
 
     response.clearCookie(SESSION_COOKIE, { path: '/' });
     return { ok: true };
+  }
+
+  async listSessions(userId: string) {
+    const rows = await this.db
+      .select({
+        id: sessions.id,
+        activeOrganizationId: sessions.activeOrganizationId,
+        expiresAt: sessions.expiresAt,
+        createdAt: sessions.createdAt,
+        revokedAt: sessions.revokedAt,
+      })
+      .from(sessions)
+      .where(eq(sessions.userId, userId));
+    return rows.map((row) => ({ ...row, current: false }));
+  }
+
+  async revokeSession(userId: string, sessionId: string) {
+    const [session] = await this.db
+      .select()
+      .from(sessions)
+      .where(and(eq(sessions.id, sessionId), eq(sessions.userId, userId)))
+      .limit(1);
+    if (!session) throw new NotFoundException('Session not found');
+    await this.db.update(sessions).set({ revokedAt: new Date() }).where(eq(sessions.id, sessionId));
+    return { ok: true as const };
+  }
+
+  async revokeAllSessions(userId: string, _currentSessionId: string) {
+    await this.db
+      .update(sessions)
+      .set({ revokedAt: new Date() })
+      .where(eq(sessions.userId, userId));
+    await this.audit.record({
+      organizationId: null,
+      actorId: userId,
+      action: 'auth.sessions_revoked',
+      entityType: 'user',
+      entityId: userId,
+      summary: 'All other sessions revoked',
+    });
+    return { ok: true as const };
+  }
+
+  async unlock(userId: string, actorId: string) {
+    await this.db
+      .update(users)
+      .set({ failedLoginCount: 0, lockedUntil: null })
+      .where(eq(users.id, userId));
+    await this.audit.record({
+      organizationId: null,
+      actorId,
+      action: 'auth.account_unlocked',
+      entityType: 'user',
+      entityId: userId,
+      summary: 'Account unlocked',
+    });
+    return { ok: true as const };
   }
 
   async me(user: RequestUser) {
@@ -84,6 +195,7 @@ export class AuthService {
         id: account?.id ?? user.userId,
         email: account?.email ?? user.email,
         fullName: account?.fullName ?? '',
+        emailVerified: Boolean(account?.emailVerifiedAt),
       },
       activeOrganizationId: user.activeOrganizationId,
       organizations: availableOrganizations,

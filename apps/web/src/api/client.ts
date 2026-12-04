@@ -2,6 +2,52 @@ export const API_BASE = '/api/v1';
 
 const DEFAULT_ERROR_MESSAGE = 'Something went wrong. Please try again.';
 
+// Cookie-authenticated state changes use a double-submit CSRF token. The token
+// is readable from the cookie set by GET /auth/csrf; if the app has not fetched
+// it yet, obtain it lazily before the first unsafe request.
+const CSRF_COOKIE = 'forgerp_csrf';
+const CSRF_HEADER = 'X-CSRF-Token';
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+let csrfInFlight: Promise<string | null> | null = null;
+
+function readCsrfCookie(): string | null {
+  if (typeof document === 'undefined') return null;
+  for (const part of document.cookie.split(';')) {
+    const [key, ...rest] = part.trim().split('=');
+    if (key === CSRF_COOKIE) return decodeURIComponent(rest.join('='));
+  }
+  return null;
+}
+
+export function ensureCsrfToken(): Promise<string | null> {
+  const fromCookie = readCsrfCookie();
+  if (fromCookie) return Promise.resolve(fromCookie);
+  if (!csrfInFlight) {
+    csrfInFlight = (async () => {
+      try {
+        const response = await fetch(`${API_BASE}/auth/csrf`, { credentials: 'include' });
+        if (!response.ok) return null;
+        const body = (await response.json()) as { token?: string };
+        return body.token ?? null;
+      } catch {
+        return null;
+      }
+    })().finally(() => {
+      csrfInFlight = null;
+    });
+  }
+  return csrfInFlight;
+}
+
+// In-flight POST dedupe: rapid double submissions of the same request share one
+// promise. Entries are removed when the request settles, so later retries work.
+const inFlightPosts = new Map<string, Promise<unknown>>();
+
+function postKey(path: string, body: unknown): string {
+  return `${path}:${body === undefined ? '' : JSON.stringify(body)}`;
+}
+
+
 export class ApiError extends Error {
   readonly status: number;
   readonly payload: unknown;
@@ -44,7 +90,7 @@ async function parseBody(response: Response): Promise<unknown> {
   }
 }
 
-export async function apiRequest<T>(
+async function performRequest<T>(
   method: string,
   path: string,
   body?: unknown,
@@ -54,6 +100,10 @@ export async function apiRequest<T>(
   headers.set('Accept', 'application/json');
   if (body !== undefined && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
+  }
+  if (!SAFE_METHODS.has(method)) {
+    const token = await ensureCsrfToken();
+    if (token && !headers.has(CSRF_HEADER)) headers.set(CSRF_HEADER, token);
   }
 
   const response = await fetch(`${API_BASE}${path}`, {
@@ -71,6 +121,27 @@ export async function apiRequest<T>(
   }
 
   return payload as T;
+}
+
+export function apiRequest<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+  options: ApiRequestOptions = {},
+): Promise<T> {
+  if (method !== 'POST') return performRequest<T>(method, path, body, options);
+
+  const key = postKey(path, body);
+  const pending = inFlightPosts.get(key);
+  if (pending) return pending as Promise<T>;
+
+  const request = performRequest<T>(method, path, body, options);
+  inFlightPosts.set(key, request);
+  void request.then(
+    () => inFlightPosts.delete(key),
+    () => inFlightPosts.delete(key),
+  );
+  return request;
 }
 
 export const api = {

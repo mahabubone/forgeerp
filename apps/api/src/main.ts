@@ -3,8 +3,12 @@ import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
+import { validateConfig, redactedConfig } from './common/config-validation';
+import { log } from './common/logging';
 
 async function bootstrap() {
+  const config = validateConfig(process.env);
+  log('info', 'configuration validated', redactedConfig(config));
   const app = await NestFactory.create(AppModule);
 
   app.setGlobalPrefix('api/v1');

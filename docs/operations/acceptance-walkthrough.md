@@ -1,7 +1,7 @@
 # ForgeERP — Product Acceptance Walkthrough
 
 > **Updated:** 2026-12-02  
-> **Automated evidence (2026-12-03):** `pnpm test:all` — 321 tests passing (73 API unit, 68 web unit, 93 integration, 70 API, 17 E2E). `pnpm --filter @forgerp/web test:e2e` — 23 Playwright tests passing (9 failure-path, 10 smoke/page-load, 2 full-cycle, 2 accessibility). `pnpm lint`, `pnpm typecheck`, `pnpm build` pass.
+> **Automated evidence (2026-12-03):** `pnpm test:all` — 393 tests passing (73 API unit, 76 web unit, 93 integration, 70 API, 17 E2E). `pnpm --filter @forgerp/web test:e2e` — 91 Playwright tests passing (9 failure-path, 10 smoke/page-load, 2 full-cycle, 44 accessibility, 7 module failures, 13 list failures, 3 visual). `pnpm lint`, `pnpm typecheck`, `pnpm build` pass.
 
 ---
 
@@ -39,7 +39,7 @@ Each item below is backed by automated tests. **Human UAT sign-off is still pend
 | E2E-10 | Accounting integrity | S7 API/E2E suites | Pass |
 | E2E-11 | Auditability | S8 API/E2E suites + ActivityPanel | Pass |
 | E2E-12 | Reporting | S7/S8 API/E2E suites + incoming/low-stock | Pass |
-| Browser | Failures, smoke/page-load, full cycle, accessibility | 23 Playwright tests | Pass |
+| Browser | Failures, smoke/page-load, full cycle, accessibility, form/list failures, visual | 91 Playwright tests | Pass |
 
 ## 3. How to reproduce
 
@@ -73,7 +73,7 @@ The seeded organization is **Northstar Furniture Works**. Sign in as `admin@forg
 - Foreign-currency receipts and payments must be unallocated; second-currency allocations are rejected to keep allocation math correct.
 - Document printing uses browser print/save-as-PDF; server-side PDF generation is deferred.
 - Branch scoping assigns one branch per membership; separate legal-entity sub-ledgers are out of scope.
-- Browser E2E is 9 failure-path, 10 smoke/page-load, 2 full business-cycle (with failure injections), and 2 accessibility tests; it is not an exhaustive UI suite for every module.
+- Browser E2E is 9 failure-path, 10 smoke/page-load, 2 full business-cycle, 44 accessibility, 7 module-failure, 13 list-failure, and 3 visual tests; it is not an exhaustive UI suite for every form.
 
 ## 6. Related audits
 

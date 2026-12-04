@@ -1229,7 +1229,7 @@ These are defaults, not hard-coded product limitations.
 
 ### 20.3 Compliance boundary
 
-A configurable tax field or tax calculation does not establish legal or statutory compliance. Bangladesh VAT, tax, payroll, and regulatory reporting requirements must be separately researched and reviewed before the product claims compliance or generates statutory returns.
+A configurable tax field or tax calculation does not establish legal or statutory compliance. Bangladesh VAT, tax, payroll, and regulatory reporting requirements must be separately researched and reviewed before the product claims compliance or generates statutory returns. Draft summaries may carry an internal reviewer decision and source-journal evidence; these remain working papers and do not authorize or submit a filing.
 
 ---
 

@@ -127,6 +127,76 @@
       "when": 1796194840684,
       "tag": "0017_bumpy_thunderbird",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796302178245,
+      "tag": "0018_pink_captain_cross",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796302861450,
+      "tag": "0019_massive_true_believers",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796303719411,
+      "tag": "0020_empty_red_wolf",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796304352378,
+      "tag": "0021_noisy_mimic",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796304616253,
+      "tag": "0022_spooky_anthem",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796305156328,
+      "tag": "0023_cultured_lockheed",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796306014710,
+      "tag": "0024_elite_piledriver",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796322275139,
+      "tag": "0025_melted_talon",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796322859820,
+      "tag": "0026_broad_phantom_reporter",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796362487927,
+      "tag": "0027_colossal_grim_reaper",
+      "breakpoints": true
     }
   ]
 }

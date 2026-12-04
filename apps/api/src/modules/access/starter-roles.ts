@@ -10,6 +10,7 @@ export const ALL_PERMISSIONS = [
   'finance.reverse',
   'finance.manage',
   'audit.view',
+  'notif.view',
   'product.view',
   'product.manage',
   'partner.view',
@@ -43,9 +44,11 @@ export const ALL_PERMISSIONS = [
   'consol.manage',
   'stat.view',
   'stat.manage',
+  'stat.review',
 ] as const;
 
 export const STARTER_ROLES: Record<string, string[]> = {
+  'Tax Reviewer': ['stat.view', 'stat.review'],
   'Organization Owner': [...ALL_PERMISSIONS],
   Administrator: [...ALL_PERMISSIONS],
   Sales: [
@@ -107,5 +110,6 @@ export const STARTER_ROLES: Record<string, string[]> = {
     'production.view',
     'finance.view',
     'partner.view',
+    'notif.view',
   ],
 };

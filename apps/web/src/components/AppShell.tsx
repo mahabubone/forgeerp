@@ -375,6 +375,17 @@ const NAV_GROUPS: NavGroup[] = [
         icon: Building2,
         permission: ['org.view', 'org.manage'],
       },
+      {
+        label: 'Security',
+        to: '/settings/security',
+        icon: ShieldCheck,
+      },
+      {
+        label: 'Email Settings',
+        to: '/settings/email',
+        icon: ReceiptText,
+        permission: ['org.view', 'org.manage'],
+      },
     ],
   },
 ];
