@@ -61,6 +61,7 @@ With the API and web running and `pnpm db:seed` completed:
 4. Open Notifications and Audit History to see events and traceability.
 5. Follow [`docs/operations/acceptance-walkthrough.md`](./docs/operations/acceptance-walkthrough.md) for the full acceptance checklist.
 6. Use [`docs/demo/README.md`](./docs/demo/README.md) and [`docs/demo/screens.md`](./docs/demo/screens.md) for demo deployment, presenter scripts, and the screen pack.
+7. Use [`docs/demo/video-showcase/README.md`](./docs/demo/video-showcase/README.md) for the client-facing YouTube demo playlist, runbooks, and recording tracker.
 
 Backup and restore steps are in [`docs/operations/backup-restore.md`](./docs/operations/backup-restore.md).
 
