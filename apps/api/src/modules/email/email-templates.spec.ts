@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isValidEmail, renderTemplate } from './email-templates';
+import { isValidEmail, renderTemplate, verificationLink } from './email-templates';
 
 describe('email helpers', () => {
   it('validates addresses', () => {
@@ -13,7 +13,9 @@ describe('email helpers', () => {
       text: 'Use this token to reset your password: abc',
     });
     expect(renderTemplate('invitation', { organization: 'Northstar' }).subject).toContain('Northstar');
-    expect(renderTemplate('email_verification', { token: 'verify-abc' }).text).toContain('verify-abc');
+    expect(renderTemplate('email_verification', { link: 'https://app.test/verify-email?token=verify-abc' }).text)
+      .toContain('https://app.test/verify-email?token=verify-abc');
+    expect(verificationLink('verify-abc', 'https://app.test/')).toBe('https://app.test/verify-email?token=verify-abc');
   });
 
   it('rejects unknown templates', () => {

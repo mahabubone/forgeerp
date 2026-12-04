@@ -26,6 +26,7 @@
     "worker": "pnpm --filter @forgerp/api worker",
     "backup:run": "tsx scripts/backup-run.ts",
     "backup:verify": "tsx scripts/backup-verify.ts",
+    "email:check": "tsx scripts/email-check.ts",
     "test:perf": "tsx scripts/perf-measure.ts"
   },
   "devDependencies": {

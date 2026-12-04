@@ -1,0 +1,2 @@
+ALTER TABLE "statutory_filings" DROP CONSTRAINT "statutory_filings_status_check";--> statement-breakpoint
+ALTER TABLE "statutory_filings" ADD CONSTRAINT "statutory_filings_status_check" CHECK ("statutory_filings"."status" in ('DRAFT', 'REVIEWED'));

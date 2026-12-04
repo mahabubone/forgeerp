@@ -9,6 +9,7 @@ import { RequireAuth } from './components/RequireAuth';
 import { LoginPage } from './features/auth/LoginPage';
 import { ForgotPasswordPage } from './features/auth/ForgotPasswordPage';
 import { ResetPasswordPage } from './features/auth/ResetPasswordPage';
+import { VerifyEmailPage } from './features/auth/VerifyEmailPage';
 import { SecurityPage } from './features/auth/SecurityPage';
 import { EmailSettingsPage } from './features/settings/EmailSettingsPage';
 import { CategoriesPage } from './features/catalog/CategoriesPage';
@@ -78,6 +79,12 @@ const resetPasswordRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/reset-password',
   component: ResetPasswordPage,
+});
+
+const verifyEmailRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/verify-email',
+  component: VerifyEmailPage,
 });
 
 const authenticatedRoute = createRoute({
@@ -390,6 +397,7 @@ const routeTree = rootRoute.addChildren([
   loginRoute,
   forgotPasswordRoute,
   resetPasswordRoute,
+  verifyEmailRoute,
   authenticatedRoute.addChildren([
     indexRoute,
     securityRoute,

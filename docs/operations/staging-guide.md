@@ -26,6 +26,16 @@ Create `.env` from `.env.example` and set **real** values:
 | `EMAIL_PROVIDER` | `local` or `smtp` | `smtp` outside development/test |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE` | SMTP transport | Required for `smtp` |
 | `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | SMTP auth/sender | Secrets from environment only |
+
+### SMTP validation
+
+Set `EMAIL_PROVIDER=smtp` with `SMTP_HOST`, `SMTP_PORT` (587 for STARTTLS, 465 for TLS), `SMTP_SECURE`, and optional auth/sender values. `SMTP_USER`/`SMTP_PASSWORD` stay in the deployment environment; never put them in `.env` in source control. Validate before launch:
+
+```bash
+pnpm email:check
+```
+
+The command prints redacted provider settings and exits non-zero on a failed connection. The same check is available to an administrator at `POST /api/v1/email/verify-connection`; settings are visible (without secrets) at `GET /api/v1/email/provider`. `local` is rejected outside development/test.
 | `BACKUP_MODE` | `host` or `docker` | `host` with `postgresql-client` installed; `docker` for local Compose |
 | `BACKUP_DIR`, `BACKUP_RETENTION_DAYS` | Backup location and retention | Outside git, e.g. `backups`, 14 days |
 | `BACKUP_SCHEDULE`, `BACKUP_VERIFY_SCHEDULE` | Worker cron patterns | Daily backup, weekly restore drill |
@@ -74,7 +84,7 @@ Swagger UI is at `/api/docs`; API base is `/api/v1`.
 
 ## 6. Known limitations (state these to pilot users)
 
-- Statutory filings produce draft summaries only; no compliance claim and no submission.
+- Statutory filings produce draft working papers only; internal review and evidence do not authorize or submit a filing.
 - Bank feeds, cash pooling, and advanced treasury are deferred; manual statement import is available.
 - Foreign-currency receipts/payments must be unallocated.
 - The CI performance gate asserts §22.2 p95 targets against seeded data; see `pnpm test:perf:ci`.

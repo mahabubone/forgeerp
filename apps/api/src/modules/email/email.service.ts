@@ -5,7 +5,7 @@ import { DRIZZLE } from '../../db/database.module';
 import type { Database } from '../../db/client';
 import { emailDeliveries, emailSettings } from '../../db/schema';
 import { isValidEmail, renderTemplate } from './email-templates';
-import { redactedProvider, resolveEmailProvider } from './email-provider';
+import { redactedProvider, resolveEmailProvider, verifySmtpConnection } from './email-provider';
 
 export interface SendEmailInput {
   to: string;
@@ -109,23 +109,10 @@ export class EmailService {
   }
 
   async verifyConnection(transport?: nodemailer.Transporter) {
-    const provider = resolveEmailProvider();
-    const activeTransport =
-      transport ??
-      nodemailer.createTransport({
-        host: provider.host,
-        port: provider.port,
-        secure: provider.secure,
-        ...(provider.user && provider.password
-          ? { auth: { user: provider.user, pass: provider.password } }
-          : {}),
-      });
-    try {
-      await activeTransport.verify();
-      return { ok: true as const, provider: redactedProvider(provider) };
-    } catch {
-      return { ok: false as const, provider: redactedProvider(provider) };
-    }
+    return verifySmtpConnection(
+      resolveEmailProvider(),
+      transport ? () => transport.verify() : undefined,
+    );
   }
 
   listDeliveries(organizationId: string) {

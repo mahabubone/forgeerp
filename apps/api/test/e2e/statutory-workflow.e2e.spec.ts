@@ -13,8 +13,22 @@ import { CookieJar, createTestApp } from '../api/helpers';
 let app: INestApplication;
 let base: string;
 const jar = new CookieJar();
+const reviewerJar = new CookieJar();
 
 async function request(method: string, path: string, body?: unknown) {
+  const headers: Record<string, string> = { ...jar.header() };
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const response = await fetch(`${base}${path}`, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  jar.capture(response);
+  const text = await response.text();
+  return { status: response.status, payload: text ? JSON.parse(text) : undefined };
+}
+
+async function requestAs(jar: CookieJar, method: string, path: string, body?: unknown) {
   const headers: Record<string, string> = { ...jar.header() };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const response = await fetch(`${base}${path}`, {
@@ -60,7 +74,22 @@ beforeAll(async () => {
     await accountsService.create(organization.id, { code, name: code, accountType: type }, actor);
   }
 
+  const [reviewer] = await db
+    .insert(users)
+    .values({ email: 'reviewer@stat-e2e.test', passwordHash: await hashPassword('e2e-pass'), fullName: 'Tax Reviewer' })
+    .returning();
+  const [reviewerMembership] = await db
+    .insert(memberships)
+    .values({ organizationId: organization.id, userId: reviewer.id, status: 'active' })
+    .returning();
+  const [reviewerRole] = await db
+    .insert(roles)
+    .values({ organizationId: organization.id, name: 'Tax Reviewer', permissions: ['stat.view', 'stat.review'] })
+    .returning();
+  await db.insert(membershipRoles).values({ membershipId: reviewerMembership.id, roleId: reviewerRole.id });
+
   expect((await request('POST', '/auth/login', { email: 'admin@stat-e2e.test', password: 'e2e-pass' })).status).toBe(200);
+  expect((await requestAs(reviewerJar, 'POST', '/auth/login', { email: 'reviewer@stat-e2e.test', password: 'e2e-pass' })).status).toBe(200);
 });
 
 afterAll(async () => {
@@ -77,5 +106,24 @@ describe('R5 statutory draft end-to-end workflow', () => {
 
     const list = await request('GET', '/statutory-filings');
     expect(list.payload).toHaveLength(1);
+  });
+});
+describe('STAT-002 statutory review end-to-end workflow', () => {
+  it('reviews a draft as a different user and verifies reconciled evidence', async () => {
+    const generated = await request('POST', '/statutory-filings/generate', { type: 'vat', period: '2026-11' });
+    expect(generated.status).toBe(201);
+    const id = generated.payload.id as string;
+
+    const reviewed = await requestAs(reviewerJar, 'POST', `/statutory-filings/${id}/review`, {
+      decision: 'REVIEWED',
+      note: 'Reviewed working paper',
+    });
+    expect(reviewed.status).toBe(200);
+    expect(reviewed.payload.status).toBe('REVIEWED');
+    expect(reviewed.payload.summary.note).toContain('no statutory compliance claim');
+
+    const evidence = await requestAs(reviewerJar, 'GET', `/statutory-filings/${id}/evidence`);
+    expect(evidence.status).toBe(200);
+    expect(evidence.payload.reconciles).toBe(true);
   });
 });

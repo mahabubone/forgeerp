@@ -20,6 +20,10 @@ async function seed() {
     .insert(users)
     .values({ email: 'stat@tenant.test', passwordHash: 'test', fullName: 'Accountant' })
     .returning();
+  const [reviewer] = await db
+    .insert(users)
+    .values({ email: 'reviewer@tenant.test', passwordHash: 'test', fullName: 'Tax Reviewer' })
+    .returning();
   const org = await orgService.create(
     { name: 'Stat Org', businessIdentifier: 'STAT-ORG', baseCurrency: 'BDT', timezone: 'Asia/Dhaka' },
     actorFor(user.id, null),
@@ -33,7 +37,8 @@ async function seed() {
     const account = await accountsService.create(org.id, { code, name: code, accountType: type }, actor);
     accountMap[code] = account.id;
   }
-  return { org, actor, accountMap };
+  const reviewerActor = actorFor(reviewer.id, org.id, ['stat.view', 'stat.review']);
+  return { org, actor, reviewerActor, accountMap };
 }
 
 describe('statutory draft summaries (integration)', () => {
@@ -71,5 +76,53 @@ describe('statutory draft summaries (integration)', () => {
     await expect(
       statutory.generateDraft(ctx.org.id, { type: 'vat', period: '2026-13' }, ctx.actor),
     ).rejects.toBeInstanceOf(BadRequestException);
+  });
+});
+describe('statutory review and evidence (integration)', () => {
+  beforeEach(resetDatabase);
+
+  it('requires a different reviewer and makes reviewed drafts immutable', async () => {
+    const ctx = await seed();
+    const journal = await journals.create(ctx.org.id, {
+      postingDate: '2026-11-15',
+      description: 'Tax collected',
+      lines: [
+        { accountId: ctx.accountMap.CASH, debit: '115', credit: '0' },
+        { accountId: ctx.accountMap.REV, debit: '0', credit: '100' },
+        { accountId: ctx.accountMap.TAX, debit: '0', credit: '15' },
+      ],
+    }, ctx.actor);
+    await journals.post(ctx.org.id, journal.id, ctx.actor);
+    const draft = await statutory.generateDraft(ctx.org.id, { type: 'vat', period: '2026-11' }, ctx.actor);
+
+    await expect(statutory.review(ctx.org.id, draft.id, { decision: 'REVIEWED' }, ctx.actor))
+      .rejects.toBeInstanceOf(BadRequestException);
+    const reviewed = await statutory.review(ctx.org.id, draft.id, { decision: 'REVIEWED' }, ctx.reviewerActor);
+    expect(reviewed.status).toBe('REVIEWED');
+    expect(reviewed.summary.reviewer).toBe(ctx.reviewerActor.userId);
+    await expect(statutory.generateDraft(ctx.org.id, { type: 'vat', period: '2026-11' }, ctx.actor))
+      .rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('returns reconciled evidence and a labelled CSV working paper', async () => {
+    const ctx = await seed();
+    const journal = await journals.create(ctx.org.id, {
+      postingDate: '2026-11-15',
+      description: 'Tax collected',
+      lines: [
+        { accountId: ctx.accountMap.CASH, debit: '115', credit: '0' },
+        { accountId: ctx.accountMap.REV, debit: '0', credit: '100' },
+        { accountId: ctx.accountMap.TAX, debit: '0', credit: '15' },
+      ],
+    }, ctx.actor);
+    await journals.post(ctx.org.id, journal.id, ctx.actor);
+    const draft = await statutory.generateDraft(ctx.org.id, { type: 'vat', period: '2026-11' }, ctx.actor);
+
+    const evidence = await statutory.evidence(ctx.org.id, draft.id);
+    expect(evidence.reconciles).toBe(true);
+    expect(evidence.lines).toHaveLength(1);
+    const csv = await statutory.exportCsv(ctx.org.id, draft.id);
+    expect(csv).toContain('NOT A STATUTORY RETURN');
+    expect(csv).toContain(journal.id);
   });
 });

@@ -1,5 +1,9 @@
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+export function verificationLink(token: string, webOrigin: string): string {
+  return `${webOrigin.replace(/\/$/, '')}/verify-email?token=${encodeURIComponent(token)}`;
+}
+
 export function isValidEmail(value: string): boolean {
   return EMAIL.test(value.trim());
 }
@@ -16,7 +20,7 @@ export function renderTemplate(name: string, values: Record<string, string>): { 
     },
     email_verification: {
       subject: 'Verify your ForgeERP email address',
-      body: 'Use this token to verify your email address: {{token}}',
+      body: 'Verify your email address: {{link}}',
     },
     notification_digest: {
       subject: 'ForgeERP notifications',

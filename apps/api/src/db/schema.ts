@@ -1796,7 +1796,7 @@ export const statutoryFilings = pgTable(
     type: text('type').notNull(),
     period: text('period').notNull(),
     status: text('status').notNull().default('DRAFT'),
-    summary: jsonb('summary').$type<Record<string, string>>().notNull().default(sql`'{}'::jsonb`),
+    summary: jsonb('summary').$type<Record<string, unknown>>().notNull().default(sql`'{}'::jsonb`),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -1807,7 +1807,7 @@ export const statutoryFilings = pgTable(
       table.period,
     ),
     check('statutory_filings_type_check', sql`${table.type} in ('vat', 'tds')`),
-    check('statutory_filings_status_check', sql`${table.status} in ('DRAFT')`),
+    check('statutory_filings_status_check', sql`${table.status} in ('DRAFT', 'REVIEWED')`),
   ],
 );
 

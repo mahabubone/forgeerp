@@ -195,6 +195,7 @@ export class AuthService {
         id: account?.id ?? user.userId,
         email: account?.email ?? user.email,
         fullName: account?.fullName ?? '',
+        emailVerified: Boolean(account?.emailVerifiedAt),
       },
       activeOrganizationId: user.activeOrganizationId,
       organizations: availableOrganizations,

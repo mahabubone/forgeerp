@@ -6,6 +6,7 @@ import { emailVerificationTokens, sessions, users } from '../../db/schema';
 import { generateSessionToken, hashToken } from '../../common/crypto';
 import { AuditService } from '../access/audit.service';
 import { EmailService } from '../email/email.service';
+import { verificationLink } from '../email/email-templates';
 import { isExpired, normalizedEmail, VERIFICATION_TTL_MS } from './email-verification-math';
 
 @Injectable()
@@ -30,7 +31,10 @@ export class EmailVerificationService {
         await this.email.send(mailOrgId, {
           to: normalized,
           template: 'email_verification',
-          values: { token },
+          values: {
+            token,
+            link: verificationLink(token, process.env.WEB_ORIGIN ?? 'http://localhost:5173'),
+          },
         });
       } catch {
         // Generic response; token remains valid for resend.

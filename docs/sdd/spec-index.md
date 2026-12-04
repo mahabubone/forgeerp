@@ -156,6 +156,14 @@
 | OPS-006  | CI performance gate                  | Verified  | [`OPS-006-ci-performance-gate.md`](./specs/ops/OPS-006-ci-performance-gate.md) |
 | NOTIF-004 | Production email provider           | Verified  | [`NOTIF-004-production-email-provider.md`](./specs/notif/NOTIF-004-production-email-provider.md) |
 
+## Next slices (drafted, awaiting confirmation)
+
+| ID       | Feature                                  | Status | Specification |
+| -------- | ---------------------------------------- | ------ | ------------- |
+| AUTH-010 | Email verification browser flow          | Verified  | [`AUTH-010-email-verification-browser-flow.md`](./specs/auth/AUTH-010-email-verification-browser-flow.md) |
+| NOTIF-005 | Generic SMTP production validation       | Verified  | [`NOTIF-005-generic-smtp-validation.md`](./specs/notif/NOTIF-005-generic-smtp-validation.md) |
+| STAT-002 | Statutory draft review and evidence      | Verified  | [`STAT-002-statutory-draft-review-and-evidence.md`](./specs/stat/STAT-002-statutory-draft-review-and-evidence.md) |
+
 ## Notes
 
 1. This is an initial planning index, not a commitment that every item will be implemented in the first release.

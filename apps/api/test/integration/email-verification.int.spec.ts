@@ -51,6 +51,7 @@ describe('email verification (integration)', () => {
     expect(sent).toHaveLength(1);
     expect(sent[0].template).toBe('email_verification');
     expect(sent[0].values.token).toMatch(/^[A-Za-z0-9_-]{16,}$/);
+    expect(sent[0].values.link).toContain('/verify-email?token=');
   });
 
   it('revokes sessions when a verified email change occurs', async () => {

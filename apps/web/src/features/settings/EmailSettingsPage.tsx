@@ -2,6 +2,7 @@ import { Alert, Button, Card, CardContent, Input, Label, Table, TableBody, Table
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, getErrorMessage } from '../../api/client';
+import { useAuth } from '../../auth/AuthProvider';
 import { PageHeader } from '../../components/StateViews';
 
 interface EmailSettings { host: string; port: number; fromAddress: string; secure: boolean }
@@ -10,6 +11,7 @@ interface Delivery { id: string; toAddress: string; subject: string; status: str
 
 export function EmailSettingsPage() {
   const queryClient = useQueryClient();
+  const { me } = useAuth();
   const [host, setHost] = useState('localhost');
   const [port, setPort] = useState('1025');
   const [fromAddress, setFromAddress] = useState('no-reply@forgerp.local');
@@ -37,6 +39,14 @@ export function EmailSettingsPage() {
       setError(null);
       setMessage('Email settings saved.');
       await queryClient.invalidateQueries({ queryKey: ['email'] });
+    },
+    onError: (err) => setError(getErrorMessage(err)),
+  });
+  const resend = useMutation({
+    mutationFn: () => api.post('/auth/email/resend', { email: me?.user.email ?? '' }),
+    onSuccess: () => {
+      setError(null);
+      setMessage('If the address needs verification, a new link has been sent.');
     },
     onError: (err) => setError(getErrorMessage(err)),
   });
@@ -77,6 +87,13 @@ export function EmailSettingsPage() {
             <div className="flex-1"><Label htmlFor="mail-test">Test recipient</Label><Input id="mail-test" value={testTo} onChange={(e) => setTestTo(e.target.value)} /></div>
             <Button variant="outline" disabled={!testTo.trim()} onClick={() => test.mutate()}>Send test</Button>
           </div>
+          {me?.user.emailVerified === false && (
+            <div className="md:col-span-4">
+              <Button variant="outline" disabled={resend.isPending} onClick={() => resend.mutate()}>
+                Resend verification link
+              </Button>
+            </div>
+          )}
           {settings.data && <p className="text-xs text-muted-foreground md:col-span-4">Configured: {settings.data.host}:{settings.data.port}</p>}
         </CardContent>
       </Card>

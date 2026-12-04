@@ -1,3 +1,5 @@
+import nodemailer from 'nodemailer';
+
 export interface EmailProviderConfig {
   provider: 'local' | 'smtp';
   host: string;
@@ -53,4 +55,28 @@ export function redactedProvider(config: EmailProviderConfig) {
     from: config.from ?? '[redacted]',
     auth: config.user ? '[configured]' : '[none]',
   };
+}
+
+export async function verifySmtpConnection(
+  config: EmailProviderConfig,
+  verify?: () => Promise<unknown>,
+): Promise<{ ok: boolean; provider: ReturnType<typeof redactedProvider> }> {
+  try {
+    if (verify) {
+      await verify();
+    } else {
+      const transporter = nodemailer.createTransport({
+        host: config.host,
+        port: config.port,
+        secure: config.secure,
+        ...(config.user && config.password
+          ? { auth: { user: config.user, pass: config.password } }
+          : {}),
+      });
+      await transporter.verify();
+    }
+    return { ok: true, provider: redactedProvider(config) };
+  } catch {
+    return { ok: false, provider: redactedProvider(config) };
+  }
 }

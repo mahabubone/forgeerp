@@ -41,6 +41,12 @@ afterAll(async () => {
 });
 
 describe('email verification API', () => {
+  it('exposes email verification status in /auth/me', async () => {
+    const res = await request('GET', '/auth/me');
+    expect(res.status).toBe(200);
+    expect(res.payload.user.emailVerified).toBe(true);
+  });
+
   it('rejects an invalid verification token', async () => {
     const res = await request('POST', '/auth/email/verify', { token: 'bad' });
     expect(res.status).toBe(400);
