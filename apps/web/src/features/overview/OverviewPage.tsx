@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { api, getErrorMessage } from '../../api/client';
 import type { DashboardOverview } from '../../api/types';
-import { formatKpiValue } from '../../lib/reporting-ui';
+import { formatKpiValue, kpiScopeLabel } from '../../lib/reporting-ui';
 import {
   ArrowUpRight,
   Building2,
@@ -112,7 +112,7 @@ export function OverviewPage() {
                     <div className="text-lg font-semibold">
                       {kpi.empty ? '—' : formatKpiValue({ key: kpi.key, value: kpi.value })}
                     </div>
-                    <div className="text-xs text-muted-foreground">{kpi.scope}</div>
+                    <div className="text-xs text-muted-foreground">{kpiScopeLabel(kpi.scope, activeOrganization?.name)}</div>
                   </CardContent>
                 </Card>
               </Link>
