@@ -27,7 +27,6 @@
     "backup:run": "tsx scripts/backup-run.ts",
     "backup:verify": "tsx scripts/backup-verify.ts",
     "email:check": "tsx scripts/email-check.ts",
-    "demo:screens": "pnpm --filter @forgerp/web exec tsx scripts/capture-demo-screens.ts",
     "test:perf": "tsx scripts/perf-measure.ts"
   },
   "devDependencies": {

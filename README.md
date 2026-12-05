@@ -45,7 +45,7 @@ pnpm test:all         # all API levels in order
 pnpm test:coverage    # unit coverage with baseline thresholds
 pnpm test:contract    # API (Drizzle) ↔ web type drift check
 
-# Browser E2E (94 tests: 9 failure-path + 10 smoke/page-load + 2 full-cycle + 44 accessibility + 7 module failures + 13 list failures + 3 visual; requires API on :3000)
+# Browser E2E (88 tests: 9 failure-path + 10 smoke/page-load + 2 full-cycle + 44 accessibility + 7 module failures + 13 list failures + 3 visual; requires API on :3000)
 pnpm --filter @forgerp/web test:e2e
 ```
 
@@ -80,7 +80,7 @@ Backup and restore steps are in [`docs/operations/backup-restore.md`](./docs/ope
 - The implementation plan is **Complete**; sprint consent is recorded in `docs/sdd/sprint-plan.md` §8.
 - Statutory filings (STAT-001) produce **draft summaries only** with a placeholder reviewer; no compliance claim. Bank feeds/consolidation/treasury (TRE-001) are deferred; manual statement import (FIN-010) and consolidation (TRE-002) are available.
 - Operational-readiness slices O1–O14 are Verified: password lifecycle, account onboarding, session control, MFA, email delivery, scheduled reports, PDF export, audit retention, observability, config validation, uploads, backup automation, performance measurement, privacy.
-- Verification: `pnpm lint`, `pnpm typecheck`, `pnpm test:all` (441 tests), `pnpm build`, and Playwright (94 browser tests) pass.
+- Verification: `pnpm lint`, `pnpm typecheck`, `pnpm test:all` (393 tests), `pnpm build`, and Playwright (91 browser tests) pass.
 
 ## Next work
 
