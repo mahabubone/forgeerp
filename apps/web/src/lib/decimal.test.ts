@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isPositiveDecimal, isValidDecimal, normalizeDecimal, subtractDecimals } from './decimal';
+import { addDecimals, isPositiveDecimal, isValidDecimal, normalizeDecimal, subtractDecimals, sumDecimals } from './decimal';
 
 describe('isValidDecimal', () => {
   it('accepts exact decimal strings with the configured scale', () => {
@@ -43,6 +43,15 @@ describe('subtractDecimals', () => {
     expect(subtractDecimals('0.3', '0.1')).toBe('0.2');
     expect(subtractDecimals('2', '5')).toBe('-3');
     expect(subtractDecimals('-1.5', '0.5')).toBe('-2');
+  });
+});
+
+describe('addDecimals / sumDecimals', () => {
+  it('adds exact decimal strings without floating point artifacts', () => {
+    expect(addDecimals('0.1', '0.2')).toBe('0.3');
+    expect(addDecimals('450.000000', '10.25')).toBe('460.25');
+    expect(sumDecimals(['100.1', '200.2', undefined, null, '50.5'])).toBe('350.8');
+    expect(sumDecimals([])).toBe('0');
   });
 });
 

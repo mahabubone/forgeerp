@@ -55,3 +55,11 @@ export function weightedAverageCost(
   const totalCostScaled = (onHand * average + quantity * unitCost) / FACTOR;
   return fromScaled((totalCostScaled * FACTOR) / totalQuantity);
 }
+
+/** Decimal-safe non-negative division rounded to 6 decimal places. */
+export function divideDecimal(numerator: string, denominator: string): string {
+  const divisor = toScaled(denominator);
+  if (divisor === 0n) throw new Error('Division by zero');
+  const dividend = toScaled(numerator) * FACTOR;
+  return fromScaled((dividend + divisor / 2n) / divisor);
+}

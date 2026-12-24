@@ -2,6 +2,7 @@ import { Body, Controller, HttpCode, Inject, Param, Post, UseGuards } from '@nes
 import { ApiTags } from '@nestjs/swagger';
 import { AuthGuard, PermissionGuard } from '../../common/guards';
 import { CurrentUser, RequirePermission } from '../../common/decorators';
+import { requireOrganizationId } from '../../common/org';
 import type { RequestUser } from '../../common/context';
 import { PasswordService } from './password.service';
 import { AdminResetPasswordDto, ChangePasswordDto, ForgotPasswordDto, ResetPasswordDto } from './password-dto';
@@ -39,6 +40,12 @@ export class PasswordController {
     @Param('userId') userId: string,
     @CurrentUser() user: RequestUser,
   ) {
-    return this.service.adminReset(userId, dto.newPassword, dto.mustChangePassword, user.userId);
+    return this.service.adminReset(
+      userId,
+      dto.newPassword,
+      dto.mustChangePassword,
+      user.userId,
+      requireOrganizationId(user),
+    );
   }
 }

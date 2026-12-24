@@ -50,8 +50,10 @@ export class EmailService {
   async send(organizationId: string, input: SendEmailInput, transport?: nodemailer.Transporter) {
     if (!isValidEmail(input.to)) throw new BadRequestException('Invalid recipient address');
     const rendered = renderTemplate(input.template, input.values);
+    const provider = resolveEmailProvider();
     const settings = await this.getSettings(organizationId);
-    if (!settings || settings.status !== 'active') {
+    const usesGlobalProvider = provider.provider === 'smtp' || provider.provider === 'demo';
+    if (!usesGlobalProvider && (!settings || settings.status !== 'active')) {
       throw new BadRequestException('Email is not configured for this organization');
     }
 
@@ -66,7 +68,20 @@ export class EmailService {
       })
       .returning();
 
-    const provider = resolveEmailProvider();
+    // Demo workspace identities must never trigger real outbound mail.
+    const simulatedRecipient = /@(demo\.invalid|invalid\.local)$/i.test(delivery.toAddress);
+    if ((provider.provider === 'demo' || simulatedRecipient) && !transport) {
+      // Simulated delivery: record the event without contacting any external service.
+      await this.db
+        .update(emailDeliveries)
+        .set({
+          status: 'SENT',
+          attempts: 0,
+          lastError: 'Simulated delivery — no external message sent',
+        })
+        .where(eq(emailDeliveries.id, delivery.id));
+      return this.getDelivery(organizationId, delivery.id);
+    }
     const activeTransport =
       transport ??
       nodemailer.createTransport({
@@ -77,7 +92,7 @@ export class EmailService {
           ? { auth: { user: provider.user, pass: provider.password } }
           : {}),
       });
-    const from = provider.from ?? settings.fromAddress;
+    const from = provider.from ?? provider.user ?? settings?.fromAddress ?? 'no-reply@forgerp.local';
 
     try {
       await activeTransport.sendMail({

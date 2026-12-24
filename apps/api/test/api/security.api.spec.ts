@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { INestApplication } from '@nestjs/common';
+import { eq } from 'drizzle-orm';
 import { db } from '../../src/db/client';
 import { branches, customers, memberships, membershipRoles, organizations, roles, users } from '../../src/db/schema';
 import { hashPassword } from '../../src/common/crypto';
@@ -94,5 +95,13 @@ describe('API security', () => {
     const res = await request('GET', `/customers?organizationId=${orgB}`);
     expect(res.status).toBe(200);
     expect(res.payload.some((c: { organizationId?: string }) => c.organizationId === orgB)).toBe(false);
+  });
+
+  it('does not allow user administration across organizations and validates confirmation', async () => {
+    await request('POST', '/auth/login', { email: 'admin@seca.test', password: 'security-pass' });
+    const [otherUser] = await db.select().from(users).where(eq(users.email, 'admin@secb.test')).limit(1);
+    expect((await request('GET', `/users/${otherUser.id}/export`)).status).toBe(404);
+    expect((await request('POST', `/users/${otherUser.id}/delete`, { confirm: false })).status).toBe(400);
+    expect((await request('POST', `/users/${otherUser.id}/delete`, { confirm: true })).status).toBe(404);
   });
 });

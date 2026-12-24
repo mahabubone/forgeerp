@@ -29,6 +29,7 @@ import {
   ScrollText,
   Warehouse,
   ArrowLeftRight,
+  PlugZap,
   type LucideIcon,
 } from 'lucide-react';
 import { useEffect, useState, type ChangeEvent, type ReactNode } from 'react';
@@ -328,6 +329,12 @@ const NAV_GROUPS: NavGroup[] = [
         icon: ScrollText,
         permission: PERMISSION.auditView,
       },
+      {
+        label: 'Integration Lab',
+        to: '/integrations',
+        icon: PlugZap,
+        permission: PERMISSION.financeView,
+      },
     ],
   },
   {
@@ -524,6 +531,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [feedback, setFeedback] = useState<{ kind: 'error' | 'success'; message: string } | null>(
     null,
   );
+  const isDemoIdentity = me?.user.email.endsWith('@demo.invalid') ?? false;
+  const demoSession = useQuery<{ role: string; expiresAt: string; notice: string } | null>({
+    queryKey: ['demo', 'session'],
+    queryFn: () => api.get('/demo/session'),
+    enabled: isDemoIdentity,
+    retry: false,
+    refetchInterval: 60_000,
+  });
+  const demoMinutesLeft = demoSession.data
+    ? Math.max(0, Math.ceil((new Date(demoSession.data.expiresAt).getTime() - Date.now()) / 60000))
+    : null;
 
   useEffect(() => {
     if (!feedback || feedback.kind !== 'success') return;
@@ -676,6 +694,23 @@ export function AppShell({ children }: { children: ReactNode }) {
             </p>
           ) : null}
         </div>
+
+        {demoSession.data ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-warning/40 bg-warning/10 px-4 py-2 text-xs text-foreground lg:px-6">
+            <span>
+              <strong>Portfolio demo</strong> — fictional data; no real transactions or messages. Role:{' '}
+              <strong>{demoSession.data.role}</strong> ·{' '}
+              {demoMinutesLeft !== null && demoMinutesLeft <= 5 ? (
+                <strong className="text-destructive">Expires in {demoMinutesLeft} min</strong>
+              ) : (
+                <>Expires {new Date(demoSession.data.expiresAt).toLocaleTimeString()}</>
+              )}
+            </span>
+            <Link to="/demo" className="font-medium text-primary hover:underline">
+              Switch role / manage demo
+            </Link>
+          </div>
+        ) : null}
 
         <main className="min-w-0 flex-1 px-4 py-5 lg:px-6">{children}</main>
       </div>

@@ -26,6 +26,11 @@ Create `.env` from `.env.example` and set **real** values:
 | `EMAIL_PROVIDER` | `local` or `smtp` | `smtp` outside development/test |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE` | SMTP transport | Required for `smtp` |
 | `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | SMTP auth/sender | Secrets from environment only |
+| `DEMO_MODE`, `WEBHOOK_SIGNING_SECRET`, `TRUST_PROXY`, `SWAGGER_ENABLED` | Public demo safety controls | `DEMO_MODE=true` required in production; see `docs/portfolio/deployment.md` |
+| `BACKUP_MODE` | `host` or `docker` | `host` with `postgresql-client` installed; `docker` for local Compose |
+| `BACKUP_DIR`, `BACKUP_RETENTION_DAYS` | Backup location and retention | Outside git, e.g. `backups`, 14 days |
+| `BACKUP_SCHEDULE`, `BACKUP_VERIFY_SCHEDULE` | Worker cron patterns | Daily backup, weekly restore drill |
+| `PERF_LIST_P95_MS`, `PERF_CREATE_P95_MS`, `PERF_DASHBOARD_P95_MS` | CI p95 thresholds | Defaults 300/500/1500 ms |
 
 ### SMTP validation
 
@@ -35,11 +40,7 @@ Set `EMAIL_PROVIDER=smtp` with `SMTP_HOST`, `SMTP_PORT` (587 for STARTTLS, 465 f
 pnpm email:check
 ```
 
-The command prints redacted provider settings and exits non-zero on a failed connection. The same check is available to an administrator at `POST /api/v1/email/verify-connection`; settings are visible (without secrets) at `GET /api/v1/email/provider`. `local` is rejected outside development/test.
-| `BACKUP_MODE` | `host` or `docker` | `host` with `postgresql-client` installed; `docker` for local Compose |
-| `BACKUP_DIR`, `BACKUP_RETENTION_DAYS` | Backup location and retention | Outside git, e.g. `backups`, 14 days |
-| `BACKUP_SCHEDULE`, `BACKUP_VERIFY_SCHEDULE` | Worker cron patterns | Daily backup, weekly restore drill |
-| `PERF_LIST_P95_MS`, `PERF_CREATE_P95_MS`, `PERF_DASHBOARD_P95_MS` | CI p95 thresholds | Defaults 300/500/1500 ms |
+The command prints redacted provider settings and exits non-zero on a failed connection. The same check is available to an administrator at `POST /api/v1/email/verify-connection`; settings are visible (without secrets) at `GET /api/v1/email/provider`. `local` is rejected outside development/test. In `DEMO_MODE=true`, email delivery is simulated in-process and no real SMTP provider may be configured.
 
 The seed refuses to run with the default password when `NODE_ENV=production`.
 
@@ -67,7 +68,7 @@ pnpm worker                       # BullMQ worker (session cleanup)
 curl -sS http://localhost:3000/api/v1/health
 # {"status":"ok","database":"ok","uptimeSeconds":...,"timestamp":"..."}
 
-pnpm test:all                       # 329 automated tests
+pnpm test:all                       # 417 automated tests (502 including web unit)
 pnpm test:contract                  # API/web type drift
 pnpm test:coverage                  # baseline coverage thresholds
 pnpm --filter @forgerp/web test:e2e # browser suite (API must be running)

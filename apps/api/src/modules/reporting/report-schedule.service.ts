@@ -2,7 +2,7 @@ import { BadRequestException, Inject, Injectable, NotFoundException } from '@nes
 import { and, eq } from 'drizzle-orm';
 import { DRIZZLE } from '../../db/database.module';
 import type { Database } from '../../db/client';
-import { reportSubscriptions } from '../../db/schema';
+import { organizations, reportSubscriptions, salesInvoices, stockBalances } from '../../db/schema';
 import type { RequestUser } from '../../common/context';
 import { isValidFrequency } from '../reporting/schedule-math';
 import { EmailService } from '../email/email.service';
@@ -61,11 +61,22 @@ export class ReportScheduleService {
       .where(eq(reportSubscriptions.status, 'active'));
     for (const subscription of subscriptions) {
       if (!isDueValue(subscription.lastRunAt, now, subscription.frequency)) continue;
+      const [organization] = await this.db
+        .select({ name: organizations.name })
+        .from(organizations)
+        .where(eq(organizations.id, subscription.organizationId))
+        .limit(1);
+      const summary = await this.summarize(subscription.organizationId, subscription.report);
       for (const recipient of subscription.recipients) {
         await this.email.send(subscription.organizationId, {
           to: recipient,
-          template: 'notification_digest',
-          values: { count: subscription.report },
+          template: 'report_summary',
+          values: {
+            report: subscription.report,
+            organization: organization?.name ?? 'your organization',
+            summary,
+            generatedAt: now.toISOString(),
+          },
         });
       }
       await this.db
@@ -74,6 +85,26 @@ export class ReportScheduleService {
         .where(eq(reportSubscriptions.id, subscription.id));
     }
     return subscriptions.length;
+  }
+
+  /** Concise, truthful content for the scheduled report email (full data stays in CSV exports). */
+  private async summarize(organizationId: string, report: string): Promise<string> {
+    if (report === 'stock') {
+      const rows = await this.db
+        .select({ id: stockBalances.id })
+        .from(stockBalances)
+        .where(eq(stockBalances.organizationId, organizationId));
+      return `${rows.length} stock balance record(s) are available in Stock Overview.`;
+    }
+    if (report === 'sales') {
+      const rows = await this.db
+        .select({ id: salesInvoices.id, status: salesInvoices.status })
+        .from(salesInvoices)
+        .where(eq(salesInvoices.organizationId, organizationId));
+      const posted = rows.filter((row) => row.status === 'POSTED').length;
+      return `${rows.length} sales invoice(s), ${posted} posted.`;
+    }
+    return `Report "${report}" is available in Reports.`;
   }
 }
 

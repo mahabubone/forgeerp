@@ -1,6 +1,6 @@
 # ForgeERP Feature Specification Index
 
-> Central index of detailed feature specifications. Sprints 1–8 and the P0 gap-closure specs (INV-006, CONFIG-001, FIN-007, REP-002) are **Verified**. Post-P0 specs: ORG-002, SALES-006, PROC-005, FIN-008 are **Verified** (P1/P2/P3). Remaining-work specs: DOC-001, FIN-009, CRM-001, HRM-001, AST-001, FIN-010, TRE-002, STAT-001 are **Verified** (R1–R4, R6a, R6b, R5 draft-only); TRE-001 is deferred.
+> Central index of detailed feature specifications. Portfolio-program specs INTEG-001 and DEMO-001 are verified alongside the P0 and post-P0 slices. Sprints 1–8 and the P0 gap-closure specs (INV-006, CONFIG-001, FIN-007, REP-002) are **Verified**. Post-P0 specs: ORG-002, SALES-006, PROC-005, FIN-008 are **Verified** (P1/P2/P3). Remaining-work specs: DOC-001, FIN-009, CRM-001, HRM-001, AST-001, FIN-010, TRE-002, STAT-001 are **Verified** (R1–R4, R6a, R6b, R5 draft-only); TRE-001 is deferred.
 
 ## How to use this index
 
@@ -98,6 +98,7 @@
 | FIN-006 | Profit and Loss and Balance Sheet        | Verified  | [`FIN-006-financial-statements.md`](./specs/fin/FIN-006-financial-statements.md) |
 | FIN-007 | Cash and bank accounts                   | Verified | [`FIN-007-cash-bank-accounts.md`](./specs/fin/FIN-007-cash-bank-accounts.md) |
 | FIN-008 | Cash flow and bank reconciliation        | Verified    | [`FIN-008-cash-flow-reconciliation.md`](./specs/fin/FIN-008-cash-flow-reconciliation.md) |
+| FIN-010 | Manual bank statement import             | Verified    | [`FIN-010-bank-statement-import.md`](./specs/fin/FIN-010-bank-statement-import.md) |
 | REP-001 | Operational dashboards and reports       | Verified  | [`REP-001-dashboards-reports.md`](./specs/rep/REP-001-dashboards-reports.md) |
 | REP-002 | Incoming, notifications, activity, print | Verified | [`REP-002-incoming-notifications-activity-print.md`](./specs/rep/REP-002-incoming-notifications-activity-print.md) |
 
@@ -106,9 +107,10 @@
 | ID        | Feature                                      | Status  | Specification |
 | --------- | -------------------------------------------- | ------- | ------------- |
 | AUDIT-001 | Audit history for important business actions | Verified  | [`AUDIT-001-activity-history.md`](./specs/audit/AUDIT-001-activity-history.md) |
+| CONFIG-001 | Business configuration (terms, tax, numbering) | Verified | [`CONFIG-001-business-configuration.md`](./specs/org/CONFIG-001-business-configuration.md) |
 | NOTIF-001 | In-app notifications                         | Verified  | [`NOTIF-001-in-app-notifications.md`](./specs/notif/NOTIF-001-in-app-notifications.md) |
 
-## Remaining post-P0 (drafted, awaiting confirmation)
+## Remaining post-P0 (verified)
 
 | ID       | Feature                              | Status   | Specification |
 | -------- | ------------------------------------ | -------- | ------------- |
@@ -146,7 +148,7 @@
 | OPS-004  | Performance measurement              | Verified  | [`OPS-004-performance-measurement.md`](./specs/ops/OPS-004-performance-measurement.md) |
 | PRIV-001 | Personal data lifecycle              | Verified  | [`PRIV-001-personal-data-lifecycle.md`](./specs/privacy/PRIV-001-personal-data-lifecycle.md) |
 
-## Partials closure (drafted, awaiting confirmation)
+## Partials closure (verified)
 
 | ID       | Feature                              | Status | Specification |
 | -------- | ------------------------------------ | ------ | ------------- |
@@ -156,7 +158,7 @@
 | OPS-006  | CI performance gate                  | Verified  | [`OPS-006-ci-performance-gate.md`](./specs/ops/OPS-006-ci-performance-gate.md) |
 | NOTIF-004 | Production email provider           | Verified  | [`NOTIF-004-production-email-provider.md`](./specs/notif/NOTIF-004-production-email-provider.md) |
 
-## Next slices (drafted, awaiting confirmation)
+## Next slices (verified)
 
 | ID       | Feature                                  | Status | Specification |
 | -------- | ---------------------------------------- | ------ | ------------- |
@@ -164,8 +166,16 @@
 | NOTIF-005 | Generic SMTP production validation       | Verified  | [`NOTIF-005-generic-smtp-validation.md`](./specs/notif/NOTIF-005-generic-smtp-validation.md) |
 | STAT-002 | Statutory draft review and evidence      | Verified  | [`STAT-002-statutory-draft-review-and-evidence.md`](./specs/stat/STAT-002-statutory-draft-review-and-evidence.md) |
 
+## Portfolio program
+
+| ID       | Feature                                     | Status   | Specification |
+| -------- | ------------------------------------------- | -------- | ------------- |
+| INTEG-001 | Mock payment simulator and Integration Lab  | Verified | [`INTEG-001-mock-payment-simulator.md`](./specs/integ/INTEG-001-mock-payment-simulator.md) |
+| INTEG-002 | ESS cloud simulators (PayStation + GotiSMS) | Implemented — tests pass; live smoke pending deploy | [`INTEG-002-ess-cloud-simulators.md`](./specs/integ/INTEG-002-ess-cloud-simulators.md) |
+| DEMO-001 | Isolated demo sessions and role presets      | Verified | [`DEMO-001-isolated-demo-sessions.md`](./specs/demo/DEMO-001-isolated-demo-sessions.md) |
+
 ## Notes
 
-1. This is an initial planning index, not a commitment that every item will be implemented in the first release.
+1. Historical planning index; current implementation status is recorded per row and reconciled in `docs/portfolio/audit-report.md`.
 2. Confirm exact scope and release priority against `docs/product-specs.md` before approving a feature.
 3. Combine or split entries if discovery shows a more useful implementation slice. Preserve IDs once they have been referenced by code, tests, or other documentation; mark retired IDs as superseded rather than reusing them.

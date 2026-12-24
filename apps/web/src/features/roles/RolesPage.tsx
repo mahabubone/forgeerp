@@ -7,6 +7,7 @@ import {
   Dialog,
   Input,
   Label,
+  Switch,
   Table,
   TableBody,
   TableCell,
@@ -294,23 +295,23 @@ export function RolesPage() {
                     const checked = form.permissions.includes(permission.value);
                     const selectable = ownPermissionSet.has(permission.value);
                     return (
-                      <label
+                      <div
                         key={permission.value}
                         className={`flex items-start gap-2 text-sm ${selectable ? '' : 'opacity-60'}`}
                       >
-                        <input
-                          type="checkbox"
-                          className="mt-0.5 h-4 w-4 rounded border-input accent-primary"
+                        <Switch
+                          aria-label={permission.label}
                           checked={checked}
                           disabled={!selectable || saveMutation.isPending}
-                          onChange={(event) =>
+                          onCheckedChange={(nextChecked) =>
                             setForm({
                               ...form,
-                              permissions: event.target.checked
+                              permissions: nextChecked
                                 ? [...form.permissions, permission.value]
                                 : form.permissions.filter((value) => value !== permission.value),
                             })
                           }
+                          className="mt-0.5"
                         />
                         <span>
                           <span className="block font-medium">{permission.label}</span>
@@ -325,7 +326,7 @@ export function RolesPage() {
                             </span>
                           ) : null}
                         </span>
-                      </label>
+                      </div>
                     );
                   })}
                 </fieldset>

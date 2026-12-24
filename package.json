@@ -27,7 +27,8 @@
     "backup:run": "tsx scripts/backup-run.ts",
     "backup:verify": "tsx scripts/backup-verify.ts",
     "email:check": "tsx scripts/email-check.ts",
-    "test:perf": "tsx scripts/perf-measure.ts"
+    "test:perf": "tsx scripts/perf-measure.ts",
+    "demo:screens": "tsx apps/web/scripts/capture-demo-screens.ts"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",

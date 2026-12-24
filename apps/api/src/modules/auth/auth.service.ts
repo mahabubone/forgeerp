@@ -1,4 +1,4 @@
-import { Inject, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, Inject, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { and, eq, inArray } from 'drizzle-orm';
 import { isLocked, lockoutUntil, shouldLock } from './login-hardening';
 import { AuditService } from '../access/audit.service';
@@ -11,6 +11,7 @@ import { memberships, organizations, sessions, users } from '../../db/schema';
 import { generateSessionToken, hashToken, verifyPassword } from '../../common/crypto';
 import { RequestUser, SESSION_COOKIE, SESSION_TTL_SECONDS } from '../../common/context';
 import { LoginDto } from './dto';
+import { MfaService } from './mfa.service';
 
 @Injectable()
 export class AuthService {
@@ -18,6 +19,7 @@ export class AuthService {
     @Inject(DRIZZLE) private readonly db: Database,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(LoginThrottleService) private readonly throttle: LoginThrottleService,
+    @Inject(MfaService) private readonly mfa: MfaService,
   ) {}
 
   async login(dto: LoginDto, response: Response, ip = '0.0.0.0'): Promise<{ ok: true }> {
@@ -54,6 +56,27 @@ export class AuthService {
       });
       throw new UnauthorizedException('Invalid credentials');
     }
+    const { enabled: mfaEnabled } = await this.mfa.status(user.id);
+    if (mfaEnabled) {
+      if (!dto.mfaCode) {
+        throw new ForbiddenException({ message: 'MFA code required', code: 'MFA_REQUIRED' });
+      }
+      try {
+        await this.mfa.verifySignIn(user.id, dto.mfaCode);
+      } catch {
+        await this.throttle.recordFailure(ipHash);
+        await this.audit.record({
+          organizationId: null,
+          actorId: user.id,
+          action: 'auth.login_failed',
+          entityType: 'user',
+          entityId: user.id,
+          summary: 'Failed MFA verification',
+        });
+        throw new UnauthorizedException('Invalid credentials');
+      }
+    }
+
     await this.db
       .update(users)
       .set({ failedLoginCount: 0, lockedUntil: null })
@@ -111,7 +134,7 @@ export class AuthService {
     return { ok: true };
   }
 
-  async listSessions(userId: string) {
+  async listSessions(userId: string, currentSessionId: string) {
     const rows = await this.db
       .select({
         id: sessions.id,
@@ -122,7 +145,7 @@ export class AuthService {
       })
       .from(sessions)
       .where(eq(sessions.userId, userId));
-    return rows.map((row) => ({ ...row, current: false }));
+    return rows.map((row) => ({ ...row, current: row.id === currentSessionId }));
   }
 
   async revokeSession(userId: string, sessionId: string) {

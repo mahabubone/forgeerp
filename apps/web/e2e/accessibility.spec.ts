@@ -4,8 +4,14 @@ import { expect, test, type Page } from '@playwright/test';
 const email = process.env.DEMO_ADMIN_EMAIL ?? 'admin@forgerp.local';
 const password = process.env.DEMO_ADMIN_PASSWORD ?? 'change-me';
 
+const PUBLIC_ROUTES = ['/', '/features', '/architecture', '/demo'];
+
 const ROUTES = [
   '/',
+  '/features',
+  '/architecture',
+  '/demo',
+  '/integrations',
   '/catalog/products',
   '/catalog/categories',
   '/partners/customers',
@@ -77,6 +83,14 @@ test('login page has no serious accessibility violations', async ({ page }) => {
   await expect(page.getByText('Sign in to ForgeERP')).toBeVisible();
   await scan(page, 'login');
 });
+
+for (const route of PUBLIC_ROUTES) {
+  test(`anonymous ${route} has no serious accessibility violations`, async ({ page }) => {
+    await page.goto(route);
+    await expect(page.getByRole('banner')).toBeVisible();
+    await scan(page, `anonymous ${route}`);
+  });
+}
 
 for (const route of ROUTES) {
   test(`${route} has no serious accessibility violations`, async ({ page }) => {

@@ -1,6 +1,8 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { RequestIdMiddleware } from './common/request-id.middleware';
 import { CsrfMiddleware } from './common/csrf.middleware';
+import { SecurityHeadersMiddleware } from './common/security-headers.middleware';
+import { RateLimitMiddleware } from './common/rate-limit.middleware';
 import { DatabaseModule } from './db/database.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { AccessModule } from './modules/access/access.module';
@@ -25,6 +27,8 @@ import { FilesModule } from './modules/files/files.module';
 import { PrivacyModule } from './modules/privacy/privacy.module';
 import { FinanceModule } from './modules/finance/finance.module';
 import { ReportingModule } from './modules/reporting/reporting.module';
+import { IntegrationsModule } from './modules/integrations/integrations.module';
+import { DemoModule } from './modules/demo/demo.module';
 
 @Module({
   imports: [
@@ -40,6 +44,8 @@ import { ReportingModule } from './modules/reporting/reporting.module';
     SalesModule,
     FinanceModule,
     ReportingModule,
+    IntegrationsModule,
+    DemoModule,
     ConfigModule,
     BranchesModule,
     CrmModule,
@@ -56,6 +62,8 @@ import { ReportingModule } from './modules/reporting/reporting.module';
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(RequestIdMiddleware, CsrfMiddleware).forRoutes('*');
+    consumer
+      .apply(RequestIdMiddleware, SecurityHeadersMiddleware, RateLimitMiddleware, CsrfMiddleware)
+      .forRoutes('*');
   }
 }

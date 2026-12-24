@@ -58,6 +58,13 @@ import { ConsolidationPage } from './features/treasury/ConsolidationPage';
 import { StatutoryFilingsPage } from './features/stat/StatutoryFilingsPage';
 import { NotificationsPage } from './features/reporting/NotificationsPage';
 import { AuditPage } from './features/reporting/AuditPage';
+import { LandingPage } from './features/public/LandingPage';
+import { useAuth } from './auth/AuthProvider';
+import { Spinner } from '@forgerp/ui';
+import { FeaturesPage } from './features/public/FeaturesPage';
+import { ArchitecturePage } from './features/public/ArchitecturePage';
+import { DemoPage } from './features/public/DemoPage';
+import { IntegrationLabPage } from './features/integrations/IntegrationLabPage';
 
 const rootRoute = createRootRoute({
   component: () => <Outlet />,
@@ -111,10 +118,60 @@ const emailSettingsRoute = createRoute({
   component: EmailSettingsPage,
 });
 
+/** `/` shows the public landing page to anonymous visitors and the ERP overview once signed in. */
+function HomeRoute() {
+  const { isLoading, isAuthenticated } = useAuth();
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center gap-2 text-sm text-muted-foreground">
+        <Spinner label="Loading" /> Loading…
+      </div>
+    );
+  }
+  if (!isAuthenticated) return <LandingPage />;
+  return (
+    <RequireAuth>
+      <AppShell>
+        <OverviewPage />
+      </AppShell>
+    </RequireAuth>
+  );
+}
+
 const indexRoute = createRoute({
-  getParentRoute: () => authenticatedRoute,
+  getParentRoute: () => rootRoute,
   path: '/',
+  component: HomeRoute,
+});
+
+const appRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/app',
   component: OverviewPage,
+});
+
+const featuresRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/features',
+  component: FeaturesPage,
+});
+
+const architectureRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/architecture',
+  component: ArchitecturePage,
+});
+
+const demoRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/demo',
+  component: DemoPage,
+});
+
+const integrationsRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/integrations',
+  component: IntegrationLabPage,
 });
 
 const productsRoute = createRoute({
@@ -394,12 +451,16 @@ const rolesRoute = createRoute({
 });
 
 const routeTree = rootRoute.addChildren([
+  indexRoute,
+  featuresRoute,
+  architectureRoute,
+  demoRoute,
   loginRoute,
   forgotPasswordRoute,
   resetPasswordRoute,
   verifyEmailRoute,
   authenticatedRoute.addChildren([
-    indexRoute,
+    appRoute,
     securityRoute,
     emailSettingsRoute,
     productsRoute,
@@ -447,6 +508,7 @@ const routeTree = rootRoute.addChildren([
     printDocumentRoute,
     notificationsRoute,
     auditRoute,
+    integrationsRoute,
   ]),
 ]);
 

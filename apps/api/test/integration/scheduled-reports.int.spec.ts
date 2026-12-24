@@ -50,6 +50,11 @@ describe('scheduled reports (integration)', () => {
     const count = await service.runDue();
     expect(count).toBe(1);
     expect(sent).toHaveLength(1);
+    const message = sent[0] as { input: { template: string; values: Record<string, string> } };
+    expect(message.input.template).toBe('report_summary');
+    expect(message.input.values.report).toBe('stock');
+    expect(message.input.values.summary).toContain('stock balance');
+    expect(message.input.values.generatedAt).toBeTruthy();
     const [subscription] = await db.select().from(reportSubscriptions);
     expect(subscription.lastRunAt).not.toBeNull();
   });

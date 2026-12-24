@@ -1,6 +1,6 @@
-import { Alert, Button, Card, CardContent, Input, Label, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@forgerp/ui';
+import { Alert, Button, Card, CardContent, Input, Label, Switch, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@forgerp/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api, getErrorMessage } from '../../api/client';
 import { useAuth } from '../../auth/AuthProvider';
 import { PageHeader } from '../../components/StateViews';
@@ -32,6 +32,15 @@ export function EmailSettingsPage() {
     queryKey: ['email', 'deliveries'],
     queryFn: () => api.get<Delivery[]>('/email/deliveries'),
   });
+
+  useEffect(() => {
+    if (settings.data) {
+      setHost(settings.data.host);
+      setPort(String(settings.data.port));
+      setFromAddress(settings.data.fromAddress);
+      setSecure(settings.data.secure);
+    }
+  }, [settings.data]);
 
   const save = useMutation({
     mutationFn: () => api.post('/email/settings', { host, port: Number(port), fromAddress, secure }),
@@ -65,7 +74,9 @@ export function EmailSettingsPage() {
       <PageHeader title="Email Settings" description="Transactional email provider and delivery history." />
       {provider.data && (
         <Alert variant="info">
-          Provider: {provider.data.provider} ({provider.data.host}:{provider.data.port}), auth {provider.data.auth}
+          {provider.data.provider === 'demo'
+            ? 'Simulated email provider — no external messages are sent in this demo.'
+            : `Provider: ${provider.data.provider} (${provider.data.host}:${provider.data.port}), auth ${provider.data.auth}`}
         </Alert>
       )}
       {error && <Alert variant="error">{error}</Alert>}
@@ -78,10 +89,10 @@ export function EmailSettingsPage() {
           <div className="md:col-span-2"><Label htmlFor="mail-from">From address</Label><Input id="mail-from" value={fromAddress} onChange={(e) => setFromAddress(e.target.value)} /></div>
           <div className="flex items-end gap-2 md:col-span-2">
             <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={secure} onChange={(e) => setSecure(e.target.checked)} />
+              <Switch checked={secure} onCheckedChange={setSecure} aria-label="Use TLS" />
               Use TLS
             </label>
-            <Button onClick={() => save.mutate()}>Save settings</Button>
+            <Button disabled={save.isPending} onClick={() => save.mutate()}>Save settings</Button>
           </div>
           <div className="flex items-end gap-2 md:col-span-2">
             <div className="flex-1"><Label htmlFor="mail-test">Test recipient</Label><Input id="mail-test" value={testTo} onChange={(e) => setTestTo(e.target.value)} /></div>

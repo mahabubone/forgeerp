@@ -1,4 +1,5 @@
-import { Alert, Badge, Button, Card, CardContent, Input, Label, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@forgerp/ui';
+import { Alert, Badge, Button, Card, CardContent, Input, Label, Select, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@forgerp/ui';
+import { formatMoney } from '../../lib/catalog';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, getErrorMessage } from '../../api/client';
@@ -88,10 +89,10 @@ export function StatutoryFilingsPage() {
           <CardContent className="grid gap-3 md:grid-cols-4">
             <div>
               <Label htmlFor="stat-type">Type</Label>
-              <select id="stat-type" value={type} onChange={(e) => setType(e.target.value)} className="w-full rounded-md border bg-background p-2 text-sm">
+              <Select id="stat-type" value={type} onChange={(e) => setType(e.target.value)}>
                 <option value="vat">VAT</option>
                 <option value="tds">TDS</option>
-              </select>
+              </Select>
             </div>
             <div><Label htmlFor="stat-period">Period (YYYY-MM)</Label><Input id="stat-period" value={period} onChange={(e) => setPeriod(e.target.value)} /></div>
             <div className="flex items-end"><Button onClick={() => generate.mutate()}>Generate draft</Button></div>
@@ -105,13 +106,15 @@ export function StatutoryFilingsPage() {
             <EmptyState title="No drafts" description="Generate a VAT or TDS draft summary to get started." />
           ) : (
             <Table>
-              <TableHeader><TableRow><TableHead>Type</TableHead><TableHead>Period</TableHead><TableHead className="text-right">Total (BDT)</TableHead><TableHead>Reviewer</TableHead><TableHead>Status</TableHead><TableHead>Action</TableHead></TableRow></TableHeader>
+              <TableHeader><TableRow><TableHead>Type</TableHead><TableHead>Period</TableHead><TableHead className="text-right">Total</TableHead><TableHead>Reviewer</TableHead><TableHead>Status</TableHead><TableHead>Action</TableHead></TableRow></TableHeader>
               <TableBody>
                 {list.data.map((filing) => (
                   <TableRow key={filing.id}>
                     <TableCell className="font-medium uppercase">{filing.type}</TableCell>
                     <TableCell>{filing.period}</TableCell>
-                    <TableCell className="text-right font-mono text-xs">{filing.summary.total}</TableCell>
+                    <TableCell className="text-right font-mono text-xs">
+                      {formatMoney(filing.summary.total, filing.summary.currency)}
+                    </TableCell>
                     <TableCell>{filing.summary.reviewer}</TableCell>
                     <TableCell><Badge variant="outline">{filing.status}</Badge></TableCell>
                     <TableCell className="space-x-2">

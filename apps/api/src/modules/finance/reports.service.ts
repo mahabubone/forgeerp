@@ -2,8 +2,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, eq, gte, lte } from 'drizzle-orm';
 import { DRIZZLE } from '../../db/database.module';
 import type { Database } from '../../db/client';
-import { accounts, journalLines, journals, products, stockBalances } from '../../db/schema';
-import { addQuantities, subtractQuantities } from '../inventory/inventory-math';
+import { accounts, journalLines, journals, products, stockBalances, stockMovements } from '../../db/schema';
+import { addQuantities, subtractQuantities, weightedAverageCost } from '../inventory/inventory-math';
 import {
   balanceSheetTotals,
   inventoryValue,
@@ -123,23 +123,77 @@ export class FinanceReportsService {
   }
 
   async inventoryValuation(organizationId: string, asOf?: string) {
-    const rows = await this.db
+    if (!asOf) {
+      const rows = await this.db
+        .select({
+          productId: stockBalances.productId,
+          warehouseId: stockBalances.warehouseId,
+          onHand: stockBalances.onHand,
+          averageCost: stockBalances.averageCost,
+          sku: products.sku,
+          name: products.name,
+        })
+        .from(stockBalances)
+        .innerJoin(products, eq(stockBalances.productId, products.id))
+        .where(eq(stockBalances.organizationId, organizationId));
+      const lines = rows.map((row) => ({
+        ...row,
+        value: inventoryValue(row.onHand, row.averageCost),
+      }));
+      const total = lines.reduce((sum, line) => addQuantities(sum, line.value), '0');
+      return { asOf: new Date().toISOString(), basis: 'current' as const, lines, total };
+    }
+
+    const cutoff = new Date(asOf.length === 10 ? `${asOf}T23:59:59.999Z` : asOf);
+    const movements = await this.db
       .select({
-        productId: stockBalances.productId,
-        warehouseId: stockBalances.warehouseId,
-        onHand: stockBalances.onHand,
-        averageCost: stockBalances.averageCost,
+        productId: stockMovements.productId,
+        warehouseId: stockMovements.warehouseId,
+        direction: stockMovements.direction,
+        quantity: stockMovements.quantity,
+        unitCost: stockMovements.unitCost,
+        movementDate: stockMovements.movementDate,
+        createdAt: stockMovements.createdAt,
         sku: products.sku,
         name: products.name,
       })
-      .from(stockBalances)
-      .innerJoin(products, eq(stockBalances.productId, products.id))
-      .where(eq(stockBalances.organizationId, organizationId));
-    const lines = rows.map((row) => ({
+      .from(stockMovements)
+      .innerJoin(products, eq(stockMovements.productId, products.id))
+      .where(and(eq(stockMovements.organizationId, organizationId), lte(stockMovements.movementDate, cutoff)))
+      .orderBy(stockMovements.movementDate, stockMovements.createdAt);
+
+    const balances = new Map<
+      string,
+      { productId: string; warehouseId: string; sku: string; name: string; onHand: string; averageCost: string }
+    >();
+    for (const movement of movements) {
+      const key = `${movement.productId}:${movement.warehouseId}`;
+      const current = balances.get(key) ?? {
+        productId: movement.productId,
+        warehouseId: movement.warehouseId,
+        sku: movement.sku,
+        name: movement.name,
+        onHand: '0',
+        averageCost: '0',
+      };
+      if (movement.direction === 'in') {
+        current.averageCost = weightedAverageCost(
+          current.onHand,
+          current.averageCost,
+          movement.quantity,
+          movement.unitCost ?? '0',
+        );
+        current.onHand = addQuantities(current.onHand, movement.quantity);
+      } else {
+        current.onHand = subtractQuantities(current.onHand, movement.quantity);
+      }
+      balances.set(key, current);
+    }
+    const lines = [...balances.values()].map((row) => ({
       ...row,
       value: inventoryValue(row.onHand, row.averageCost),
     }));
     const total = lines.reduce((sum, line) => addQuantities(sum, line.value), '0');
-    return { asOf: asOf ?? new Date().toISOString(), lines, total };
+    return { asOf: cutoff.toISOString(), basis: 'historical' as const, lines, total };
   }
 }

@@ -4,11 +4,17 @@ import { db } from '../../src/db/client';
 import { sessions, users } from '../../src/db/schema';
 import { hashPassword, generateSessionToken, hashToken } from '../../src/common/crypto';
 import { AuditService } from '../../src/modules/access/audit.service';
+import { MfaService } from '../../src/modules/auth/mfa.service';
 import { AuthService } from '../../src/modules/auth/auth.service';
 import { resetDatabase } from '../helpers';
 
 const audit = new AuditService(db);
-const auth = new AuthService(db, audit, { isThrottled: async () => false, recordFailure: async () => {}, clear: async () => {} } as never);
+const auth = new AuthService(
+  db,
+  audit,
+  { isThrottled: async () => false, recordFailure: async () => {}, clear: async () => {} } as never,
+  new MfaService(db, audit),
+);
 
 function fakeResponse() {
   return { cookie: () => {}, clearCookie: () => {} } as never;
@@ -45,7 +51,7 @@ describe('login hardening (integration)', () => {
       { userId: user.id, tokenHash: hashToken(generateSessionToken()), expiresAt: new Date(Date.now() + 60000) },
       { userId: user.id, tokenHash: hashToken(generateSessionToken()), expiresAt: new Date(Date.now() + 60000) },
     ]);
-    const list = await auth.listSessions(user.id);
+    const list = await auth.listSessions(user.id, '');
     expect(list).toHaveLength(2);
     await auth.revokeSession(user.id, list[0].id);
     const [revoked] = await db.select().from(sessions).where(eq(sessions.id, list[0].id));

@@ -1,4 +1,4 @@
-import { Alert, Badge, Button, Card, CardContent, Input, Label, Select, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@forgerp/ui';
+import { Alert, Badge, Button, Card, CardContent, Input, Label, Select, Switch, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@forgerp/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, getErrorMessage } from '../../api/client';
@@ -188,10 +188,14 @@ export function SupplierBillsPage() {
             {canPost && selected.status === 'DRAFT' && (
               <div className="flex flex-wrap items-center gap-3">
                 {matching.data.hasVariance && (
-                  <label className="flex items-center gap-2 text-sm">
-                    <input type="checkbox" checked={acknowledge} onChange={(e) => setAcknowledge(e.target.checked)} />
-                    Acknowledge variances
-                  </label>
+                  <div className="flex items-center gap-2 text-sm">
+                    <Switch
+                      checked={acknowledge}
+                      onCheckedChange={setAcknowledge}
+                      aria-label="Acknowledge variances"
+                    />
+                    <span>Acknowledge variances</span>
+                  </div>
                 )}
                 <Button
                   disabled={matching.data.hasVariance && !acknowledge}

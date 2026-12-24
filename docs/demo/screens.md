@@ -6,6 +6,16 @@
 
 ---
 
+## Public showcase
+
+### 0. Public landing page
+
+![Public landing page](screenshots/27-public-landing.png)
+
+**Open:** `http://localhost:5173/` while signed out  
+**Show:** Product positioning, connected workflow, real app captures, engineering highlights, integration simulation and demo safety notice.
+**Next:** Follow “Explore live demo” to `/demo` to start an isolated workspace (or `/features` and `/architecture` for the portfolio pages).
+
 ## Sign-in & overview
 
 ### 1. Login
@@ -22,7 +32,7 @@
 
 **Open:** Overview  
 **Say:** “Business KPIs come from posted records: sales value, inventory valuation, receivables, and open orders. Each card links to its report.”  
-**Highlight:** 12 open sales orders, 38 open purchase orders, 12 active work orders.
+**Highlight:** 2 sales orders, 1 purchase order, 1 work order, and 2 posted invoices (one open for simulated payment); counts come from seeded records and change as the demo is used.
 
 ## Catalog & partners
 

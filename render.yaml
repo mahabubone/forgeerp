@@ -1,0 +1,85 @@
+services:
+  - type: web
+    name: forgerp-api
+    runtime: node
+    plan: free
+    region: singapore
+    autoDeploy: false
+    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm --filter @forgerp/api build
+    startCommand: cd apps/api && node dist/db/migrate.js && node dist/main.js
+    healthCheckPath: /api/v1/health/live
+    envVars:
+      - key: NODE_VERSION
+        value: "24.16.0"
+      - key: NODE_ENV
+        value: production
+      - key: DEMO_MODE
+        value: "true"
+      - key: WEB_ORIGIN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: DATABASE_POOL_MAX
+        value: "5"
+      - key: WORKER_ENABLED
+        value: "true"
+      - key: WORKER_EMBEDDED
+        value: "true"
+      - key: IN_PROCESS_MAINTENANCE
+        value: "false"
+      - key: BACKUP_ENABLED
+        value: "false"
+      - key: TRUST_PROXY_HOPS
+        value: "2"
+      - key: BOOTSTRAP_ADMIN_EMAIL
+        value: admin@forgerp.example
+      - key: BOOTSTRAP_ADMIN_PASSWORD
+        sync: false
+      - key: WEBHOOK_SIGNING_SECRET
+        generateValue: true
+      - key: IP_HASH_SALT
+        generateValue: true
+      - key: SWAGGER_ENABLED
+        value: "false"
+      - key: EMAIL_PROVIDER
+        value: smtp
+      - key: SMTP_HOST
+        value: smtp-relay.brevo.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SECURE
+        value: "false"
+      - key: SMTP_USER
+        value: ca8cbf001@smtp-brevo.com
+      - key: SMTP_FROM
+        value: ca8cbf001@smtp-brevo.com
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: PAYMENT_PROVIDER
+        value: paystation_sim
+      - key: PAYSTATION_BASE_URL
+        value: https://ess.mrmeaow.workers.dev/paystation
+      - key: PAYSTATION_MERCHANT_ID
+        sync: false
+      - key: PAYSTATION_PASSWORD
+        sync: false
+      - key: SMS_PROVIDER
+        value: gotisms_sim
+      - key: GOTISMS_BASE_URL
+        value: https://ess.mrmeaow.workers.dev/gotisms
+      - key: GOTISMS_API_KEY
+        sync: false
+      - key: GOTISMS_SENDER_ID
+        value: GOTITEST
+      - key: DEMO_SMS_RECIPIENT
+        value: "01700000123"
+      - key: PUBLIC_API_URL
+        sync: false
+      - key: DEMO_TTL_MINUTES
+        value: "45"
+      - key: DEMO_MAX_ACTIVE_SESSIONS
+        value: "5"
+      - key: DEMO_MAX_ACTIVE_PER_IP
+        value: "2"

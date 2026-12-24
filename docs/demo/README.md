@@ -10,7 +10,31 @@
 
 ForgeERP covers the complete order-to-cash and procure-to-pay cycle in one multi-tenant application: organization/access, catalog, partners, inventory, procurement, manufacturing, sales, finance, reporting, notifications, audit, and compliance working papers.
 
-The seeded organization is **Northstar Furniture Works** (currency BDT, timezone Asia/Dhaka). Demo data includes products, warehouses, customers, suppliers, purchase orders, work orders, sales orders, posted invoices, and journal entries.
+The seeded organization is **Northstar Furniture Works** (currency BDT, timezone Asia/Dhaka). Demo data includes products, warehouses, customers, suppliers, purchase orders, work orders, sales orders, posted invoices (including one open posted invoice for simulated payment), and journal entries.
+
+### Portfolio showcase routes
+
+For a public-facing review, open the SPA root and use the new routes:
+
+| Route | Purpose |
+|---|---|
+| `/` | Public landing page for anonymous visitors; Overview once signed in |
+| `/features` | Module and business-workflow overview |
+| `/architecture` | Architecture, request path and integrity rules |
+| `/demo` | Start an isolated, time-limited demo workspace or switch role presets |
+| `/integrations` | Integration Lab (requires `finance.view`; controls require `finance.post`) |
+
+`POST /api/v1/demo/start` provisions a fresh seeded Northstar workspace with no shared password. Each demo session expires (default 60 minutes), respects global (`DEMO_MAX_ACTIVE_SESSIONS`) and per-IP (`DEMO_MAX_ACTIVE_PER_IP`) caps, and tears down its workspace when ended (`POST /api/v1/demo/end`) or expired. Active sessions see a persistent “Portfolio demo — fictional data…” banner; the Integration Lab shows “SIMULATED PAYMENT — NO REAL MONEY MOVES”.
+
+### Cloud free-tier demo profile
+
+For the public free-tier deployment (Render API + Neon PostgreSQL + Netlify SPA + ESS simulators + Brevo SMTP), follow [`../portfolio/cloud-deployment.md`](../portfolio/cloud-deployment.md). In that mode:
+
+- each visitor still uses `/demo` to provision an isolated time-limited workspace;
+- payment uses the external **PayStation simulator** hosted checkout (`PAYMENT_PROVIDER=paystation_sim`);
+- receipt SMS uses the external **GotiSMS simulator** (`SMS_PROVIDER=gotisms_sim`);
+- **Brevo SMTP** is configured only through deployment secrets; `@demo.invalid` recipients remain simulated and never receive real email;
+- local `pnpm dev` keeps the in-process mock payment flow and Mailpit unless env overrides are set.
 
 ## 2. Demo deployment (local machine)
 
@@ -52,7 +76,16 @@ Open `http://localhost:5173`. Swagger is at `http://localhost:3000/api/docs`.
 
 ### Clean reset before a booked demo
 
-`pnpm db:seed` is idempotent but does not remove demo changes made during a session. For a clean slate:
+For interactive presentations, the safest reset is to use the isolated workspace flow at `/demo`: each visitor receives a fresh workspace and can end it from the demo page. Expired workspaces are cleaned up by the worker.
+
+`pnpm db:seed` is idempotent but does not remove changes made to the development organization during a local-account session. For a clean local slate:
+
+```bash
+# recommended: start the worker so expired demo workspaces are cleaned up
+pnpm worker
+```
+
+To fully reset the local development database (destructive; local only), recreate the Compose volume/container and re-run migrate + seed:
 
 ```bash
 docker compose down postgres

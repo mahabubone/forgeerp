@@ -461,7 +461,7 @@ export function CustomersPage() {
                       }
                     />
                     <p className="text-xs text-muted-foreground">
-                      Display and warning only; no enforcement in this release.
+                      Stored for reference; not enforced during order confirmation in this release.
                     </p>
                   </div>
                 ) : null}

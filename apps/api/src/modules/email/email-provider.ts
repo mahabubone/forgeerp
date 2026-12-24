@@ -1,7 +1,7 @@
 import nodemailer from 'nodemailer';
 
 export interface EmailProviderConfig {
-  provider: 'local' | 'smtp';
+  provider: 'local' | 'smtp' | 'demo';
   host: string;
   port: number;
   secure: boolean;
@@ -14,17 +14,24 @@ export function resolveEmailProvider(
   env: Record<string, string | undefined> = process.env,
 ): EmailProviderConfig {
   const nodeEnv = env.NODE_ENV ?? 'development';
+  const demoMode = env.DEMO_MODE === 'true';
   const localAllowed = nodeEnv === 'development' || nodeEnv === 'test';
-  const provider = (env.EMAIL_PROVIDER ?? (localAllowed ? 'local' : 'smtp')).toLowerCase();
-  if (provider !== 'local' && provider !== 'smtp') {
-    throw new Error('EMAIL_PROVIDER must be local or smtp');
+  const configured = env.EMAIL_PROVIDER?.trim().toLowerCase();
+
+  if (!configured) {
+    if (demoMode) return { provider: 'demo', host: 'simulated', port: 0, secure: false };
+    return resolveEmailProvider({ ...env, EMAIL_PROVIDER: localAllowed ? 'local' : 'smtp' });
   }
-  if (provider === 'local' && !localAllowed) {
+  if (configured === 'demo') return { provider: 'demo', host: 'simulated', port: 0, secure: false };
+  if (configured !== 'local' && configured !== 'smtp') {
+    throw new Error('EMAIL_PROVIDER must be local, smtp or demo');
+  }
+  if (configured === 'local' && !localAllowed) {
     throw new Error('local mail catcher is not allowed outside development');
   }
-  if (provider === 'local') {
+  if (configured === 'local') {
     return {
-      provider,
+      provider: 'local',
       host: env.MAIL_HOST ?? 'localhost',
       port: Number(env.MAIL_PORT ?? 1025),
       secure: false,
@@ -35,8 +42,11 @@ export function resolveEmailProvider(
   if (!host) throw new Error('SMTP_HOST is required for the smtp provider');
   const port = Number(env.SMTP_PORT ?? 587);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('SMTP_PORT must be a valid port');
+  if (nodeEnv === 'production' && (!env.SMTP_USER || !env.SMTP_PASSWORD)) {
+    throw new Error('SMTP_USER and SMTP_PASSWORD are required for the smtp provider in production');
+  }
   return {
-    provider,
+    provider: 'smtp',
     host,
     port,
     secure: (env.SMTP_SECURE ?? 'false').toLowerCase() === 'true',
@@ -61,6 +71,9 @@ export async function verifySmtpConnection(
   config: EmailProviderConfig,
   verify?: () => Promise<unknown>,
 ): Promise<{ ok: boolean; provider: ReturnType<typeof redactedProvider> }> {
+  if (config.provider === 'demo') {
+    return { ok: true, provider: redactedProvider(config) };
+  }
   try {
     if (verify) {
       await verify();

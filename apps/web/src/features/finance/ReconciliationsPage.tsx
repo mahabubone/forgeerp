@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, Input, Label, Select, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@forgerp/ui';
+import { Badge, Button, Card, CardContent, Input, Label, Select, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea } from '@forgerp/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, getErrorMessage } from '../../api/client';
@@ -182,12 +182,12 @@ export function ReconciliationsPage() {
             {canManage && detail.data.status !== 'RECONCILED' && (
               <div className="space-y-2">
                 <Label htmlFor="rec-import">Import statement (CSV: date,description,amount)</Label>
-                <textarea
+                <Textarea
                   id="rec-import"
                   value={importText}
                   onChange={(e) => setImportText(e.target.value)}
                   rows={4}
-                  className="w-full rounded-md border bg-background p-2 font-mono text-xs"
+                  className="font-mono text-xs"
                   placeholder={'date,description,amount\n2026-11-01,Receipt,600'}
                 />
                 <div className="flex items-center gap-2">

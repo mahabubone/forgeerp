@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, eq } from 'drizzle-orm';
 import { DRIZZLE } from '../../db/database.module';
 import type { Database } from '../../db/client';
@@ -19,7 +19,7 @@ export class PrivacyService {
       .innerJoin(memberships, eq(memberships.userId, users.id))
       .where(and(eq(users.id, userId), eq(memberships.organizationId, organizationId)))
       .limit(1);
-    if (!user) throw new Error('User not found in organization');
+    if (!user) throw new NotFoundException('User not found in organization');
     const members = await this.db
       .select({ organizationId: memberships.organizationId, status: memberships.status })
       .from(memberships)
@@ -33,6 +33,12 @@ export class PrivacyService {
   }
 
   async anonymize(organizationId: string, userId: string, actorId: string) {
+    const [member] = await this.db
+      .select({ id: memberships.id })
+      .from(memberships)
+      .where(and(eq(memberships.organizationId, organizationId), eq(memberships.userId, userId)))
+      .limit(1);
+    if (!member) throw new NotFoundException('User not found in organization');
     await this.db.transaction(async (tx) => {
       await tx.update(users).set({
         email: `deleted-${userId}@invalid.local`,

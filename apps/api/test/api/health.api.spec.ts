@@ -28,6 +28,15 @@ describe('health API', () => {
     expect(payload.uptimeSeconds).toBeGreaterThanOrEqual(0);
   });
 
+  it('sets baseline security headers and removes framework disclosure', async () => {
+    const response = await fetch(`${base}/health`);
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(response.headers.get('x-frame-options')).toBe('DENY');
+    expect(response.headers.get('content-security-policy')).toContain("default-src 'self'");
+    expect(response.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
+    expect(response.headers.get('x-powered-by')).toBeNull();
+  });
+
   it('is not affected by session cookies', async () => {
     const jar = new CookieJar();
     void jar;

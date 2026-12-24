@@ -13,7 +13,7 @@ import {
 import type { RequestUser } from '../../common/context';
 import { AuditService } from '../access/audit.service';
 import { StockService } from '../inventory/stock.service';
-import { addQuantities } from '../inventory/inventory-math';
+import { addQuantities, divideDecimal } from '../inventory/inventory-math';
 import { canRecordOutput, remainingOutput, totalMaterialCost } from './manufacturing-math';
 import { CreateOutputDto } from './dto';
 
@@ -88,11 +88,23 @@ export class ProductionOutputsService {
         })
         .returning();
 
+      // Capitalize issued material cost into the finished good at planned-unit cost.
+      const issuedLines = await tx
+        .select({ quantity: materialIssueLines.quantity, unitCost: materialIssueLines.unitCost })
+        .from(materialIssueLines)
+        .innerJoin(materialIssues, eq(materialIssueLines.issueId, materialIssues.id))
+        .where(eq(materialIssues.workOrderId, workOrderId));
+      const materialCost = totalMaterialCost(
+        issuedLines.map((line) => ({ quantity: line.quantity, unitCost: line.unitCost ?? '0' })),
+      );
+      const unitCost = divideDecimal(materialCost, workOrder.plannedQuantity);
+
       const movement = await this.stock.applyInboundTx(tx, {
         organizationId,
         productId: workOrder.productId,
         warehouseId: workOrder.outputWarehouseId,
         quantity: dto.quantity,
+        unitCost,
         movementType: 'production_receipt',
         movementDate: new Date(dto.outputDate),
         sourceType: 'production_output',

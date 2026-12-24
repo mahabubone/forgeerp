@@ -5,6 +5,8 @@ allowBuilds:
   '@scarf/scarf': true
   esbuild: true
   msgpackr-extract: true
+minimumReleaseAgeExclude:
+  - bullmq@6.9.1
 permissions:
   '@swc/core':
     build: true

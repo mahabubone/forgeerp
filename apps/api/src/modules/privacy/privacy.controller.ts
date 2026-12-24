@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Inject, Param, Post, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Inject, Param, Post, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AuthGuard, PermissionGuard } from '../../common/guards';
 import { CurrentUser, RequirePermission } from '../../common/decorators';
@@ -23,7 +23,7 @@ export class PrivacyController {
   @UseGuards(PermissionGuard)
   @RequirePermission('user.manage')
   delete(@Param('id') id: string, @Body() body: { confirm: boolean }, @CurrentUser() user: RequestUser) {
-    if (body.confirm !== true) throw new Error('Confirmation required');
+    if (body.confirm !== true) throw new BadRequestException('Confirmation required');
     return this.service.anonymize(requireOrganizationId(user), id, user.userId);
   }
 }

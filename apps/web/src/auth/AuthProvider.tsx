@@ -8,6 +8,7 @@ import { hasPermission as checkPermission } from './permissions';
 interface LoginCredentials {
   email: string;
   password: string;
+  mfaCode?: string;
 }
 
 interface AuthContextValue {
@@ -84,6 +85,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await loginMutation.mutateAsync(credentials);
       },
       logout: async () => {
+        // Clear the cached identity before navigation so public auth screens
+        // never observe a stale authenticated state.
+        queryClient.setQueryData<AuthMe | null>(authKeys.me, null);
         await logoutMutation.mutateAsync();
       },
       activateOrganization: async (organizationId) => {

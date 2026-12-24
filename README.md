@@ -1,87 +1,139 @@
 # ForgeERP
 
-ForgeERP is a manufacturing-first ERP and business operations platform. This repository implements the **complete P0 scope (Sprints 1–8) plus the P0 gap-closure slices**: organization/access, catalog and partners, inventory (including transfers, adjustments, and stock counts), procurement, manufacturing, sales, finance (including cash/bank accounts), and reporting/audit/notifications with demo data.
+**Manufacturing & Business Operations Platform** — a full-stack ERP portfolio project connecting procurement, inventory, production, sales and finance in one practical modular monolith.
 
-## Source-of-truth documents
+The interactive demo uses **Northstar Furniture Works**, a fictional Bangladeshi furniture manufacturer (BDT · Asia/Dhaka). Every visitor gets an isolated, time-limited demo workspace with fictional data and simulated external integrations.
 
-- [`AGENTS.md`](./AGENTS.md) — repository-wide agent instructions and the non-negotiable architecture baseline.
-- [`docs/product-specs.md`](./docs/product-specs.md) — product scope, business rules, acceptance criteria, release plan, and end-to-end scenarios.
-- [`docs/product-blueprint.md`](./docs/product-blueprint.md) — navigation, journeys, shared page patterns, and the demo scenario.
-- [`docs/technical-arch-v1.1.md`](./docs/technical-arch-v1.1.md) — approved technology stack and architecture decisions.
-- [`docs/sdd/README.md`](./docs/sdd/README.md) — specification-driven development process; planned features are listed in [`docs/sdd/spec-index.md`](./docs/sdd/spec-index.md).
-- [`docs/sdd/sprint-plan.md`](./docs/sdd/sprint-plan.md) — major implementation plan and consent record. Each sprint is SDD-first: specs are written and confirmed by the user before implementation; consent is slice-scoped and required again for the next sprint.
+> **Portfolio/demo release:** This is a portfolio engineering showcase, **not** a commercial ERP product and **not** certified, legally compliant or production-ready for paying customers. No real money, real messages, real payment credentials or real customer data are used in the public demo.
+
+![ForgeERP public landing page](./docs/demo/screenshots/27-public-landing.png)
+
+## What you can do in the demo
+
+1. Visit `/` for the public product overview, or `/features`, `/architecture` and `/demo`.
+2. Start an isolated demo session at `/demo` (no account, no shared password).
+3. Follow the connected business narrative:
+   **Purchase raw materials → receive stock → plan production → consume materials → receive finished goods → sell and deliver → invoice → simulated payment → inspect reports and audit history**.
+4. Open the **Integration Lab** (`/integrations`) to trigger and inspect simulated payment scenarios (success, pending, failure, timeout, duplicate callback, invalid signature).
+5. Switch between least-privilege role presets: Executive / Viewer, Warehouse, Production, Sales and Demo Administrator.
+
+![Business overview](./docs/demo/screenshots/02-overview.png)
+
+## Architecture
+
+```text
+Browser ──HTTPS──> Reverse proxy ──> React + Vite SPA (TanStack Router / Query / Table / Form)
+                              └──/api──> NestJS REST API (/api/v1)
+                                           ├─ Controller → Feature service → Drizzle ORM
+                                           ├─ AuthGuard · RBAC · CSRF · Rate limits · Request IDs
+                                           └─ PostgreSQL (one database, tenant scoped)
+                                       Redis + BullMQ worker (private: cleanup, reports, backups)
+```
+
+- **One modular NestJS backend, one React SPA, one PostgreSQL database, one shared shadcn-style UI package** (`packages/ui`).
+- **ERP integrity:** `numeric(18, 6)` money/quantities with scaled BigInt math, explicit currency, transactional `FOR UPDATE` stock locking, traceable `stock_movements`, immutable balanced double-entry journals with documented reversals, explicit document states, idempotency keys/unique constraints and append-only `audit_logs` enforced by database triggers.
+- **Security:** session cookies (httpOnly, SameSite, secure in production), scrypt password hashing, double-submit CSRF, MFA enforcement at login, login throttle + account lockout, security headers, tenant scoping derived from the session and server-enforced RBAC.
+- **Demo safety:** no public self-registration, active-session cap, per-IP throttling, 60-minute expiry, orphan-free tenant cleanup, and fail-closed production config requiring `DEMO_MODE=true`, an explicit https `WEB_ORIGIN` and a strong `WEBHOOK_SIGNING_SECRET`.
+
+Detailed diagrams and data-flow notes: [`docs/portfolio/architecture.md`](./docs/portfolio/architecture.md), [`docs/portfolio/core-workflows.md`](./docs/portfolio/core-workflows.md).
+
+## Free-tier cloud deployment profile
+
+The public showcase is prepared for an all-free-tier cloud path:
+
+- **Web:** Netlify static build + `/api/*` proxy to Render (`netlify.toml`, `_headers`)
+- **API + embedded BullMQ worker:** Render free Web Service (`render.yaml`), migrations run at start
+- **Database:** Neon free PostgreSQL (`sslmode=require`), migrate only — no shared seed accounts in public cloud
+- **Queue:** external free Redis over TLS (`rediss://`) with embedded worker (`WORKER_EMBEDDED=true`)
+- **Integration simulators:** ESS PayStation hosted checkout + GotiSMS receipt SMS (`https://ess.mrmeaow.workers.dev`) with status-v2 verification, callback tokens, idempotency and SMS delivery log
+- **SMTP:** Brevo relay `smtp-relay.brevo.com:587` with login `ca8cbf001@smtp-brevo.com` and password supplied only via deployment secret env; demo/invalid recipients stay simulated
+
+Full owner setup, secret checklist and post-deploy smoke steps: [`docs/portfolio/cloud-deployment.md`](./docs/portfolio/cloud-deployment.md).
+
+## Technology stack (verified in source)
+
+| Area | Stack |
+|---|---|
+| Backend | NestJS 11 · TypeScript · REST `/api/v1` · Swagger |
+| Frontend | React 19 · Vite 7 · TanStack Router / Query / Table / Form |
+| UI | Tailwind CSS 3 · Customized shadcn-style tokens and primitives in `packages/ui` |
+| Database | PostgreSQL 16 · Drizzle ORM · 34 reviewed SQL migrations |
+| Jobs & Mail | Redis + BullMQ worker · Nodemailer (simulated in demo mode) |
+| Tooling & Tests | pnpm 12 · Turborepo · TypeScript · Vitest · Playwright |
 
 ## Local development
 
-Prerequisites: Node.js 24+, pnpm 12+, Docker (for local PostgreSQL only).
+Prerequisites: Node.js 24+, pnpm 12+, Docker (for local PostgreSQL, Redis and Mailpit only).
 
 ```bash
 cp .env.example .env
-docker compose up -d postgres redis
-pnpm install
+docker compose up -d postgres redis mailpit
+pnpm install --frozen-lockfile
 pnpm db:migrate
 pnpm db:seed
 pnpm dev
 ```
 
-- API: `http://localhost:3000/api/v1` (Swagger: `http://localhost:3000/api/docs`)
+- Web: `http://localhost:5173` (proxies `/api` to the API; `/` shows the public landing page, signed-in users see the ERP overview)
+- API: `http://localhost:3000/api/v1` (Swagger in development: `http://localhost:3000/api/docs`; disabled by default in production)
 - Worker: `pnpm worker` (BullMQ background jobs; requires Redis)
-- Web: `http://localhost:5173` (proxies `/api` to the API)
-- Seed logins (password from `.env`, default `change-me`): `admin@forgerp.local`, `warehouse@forgerp.local`, `viewer@forgerp.local`
+- **Local-only seed logins** (password from `.env`, default `change-me` — never use these on a public deployment): `admin@forgerp.local`, `warehouse@forgerp.local`, `viewer@forgerp.local`
+- Refresh the 27 demo screenshots from the running app with `pnpm demo:screens`.
 
-`pnpm db:generate` creates a new migration after a schema change; review the generated SQL before applying it.
+`pnpm db:generate` creates a migration after a schema change; review the generated SQL before applying it. Tests use a dedicated `forgerp_test` database prepared automatically by `pnpm test:db:prepare` — never point tests at the development or demo database.
 
-## Tests
-
-Follow progressive test-driven development (`docs/sdd/testing-strategy.md`): unit → integration → API → E2E.
+## Tests and verification
 
 ```bash
 pnpm lint             # ESLint across the workspace
-pnpm test:unit        # business rules, validation, web helpers (no database)
+pnpm typecheck        # TypeScript across all packages
+pnpm test:unit        # API unit + web unit (no database)
 pnpm test:integration # Drizzle/PostgreSQL constraints, transactions, tenant isolation
-pnpm test:api         # in-process REST API validation, authorization, response shape
-pnpm test:e2e         # API workflow E2E
-pnpm test:all         # all API levels in order
-pnpm test:coverage    # unit coverage with baseline thresholds
+pnpm test:api         # In-process REST API validation, authorization, response shapes
+pnpm test:e2e         # API workflow E2E (procure → manufacture → sell → simulated payment → reports)
+pnpm test:all         # All API-level suites in order
+pnpm test:coverage    # Unit coverage with thresholds
 pnpm test:contract    # API (Drizzle) ↔ web type drift check
-
-# Browser E2E (88 tests: 9 failure-path + 10 smoke/page-load + 2 full-cycle + 44 accessibility + 7 module failures + 13 list failures + 3 visual; requires API on :3000)
-pnpm --filter @forgerp/web test:e2e
+pnpm --filter @forgerp/web test:e2e  # Playwright browser E2E (requires API on :3000)
+pnpm build            # Production build
 ```
 
-Integration, API, and E2E suites use a dedicated `forgerp_test` database (`TEST_DATABASE_URL`); `pnpm test:db:prepare` creates and migrates it automatically.
+**Verified results (2026-12-24, baseline commit `6f7ac4e686a0` plus portfolio program changes):**
 
-## Demo walkthrough
+| Command | Result |
+|---|---|
+| `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm test:contract` | Pass |
+| `pnpm test:unit` | 141 API unit + 85 web unit = **226** |
+| `pnpm test:integration` | **137** |
+| `pnpm test:api` | **120** |
+| `pnpm test:e2e` (API workflows) | **19** |
+| `pnpm test:all` | **417** (502 including web unit tests) |
+| `pnpm test:coverage` | Pass: API 18.55% lines / 62.77% branches; Web 85.11% lines / 79.53% branches / 91.2% functions |
+| `pnpm --filter @forgerp/web test:e2e` | **104** browser tests (including 48 accessibility checks, isolated demo → simulated payment, and Integration Lab failure/pending/read-only role scenarios) |
+| `pnpm test:perf:ci` | Pass: p95 list 10.7 ms, create 13.7 ms, dashboard 21.8 ms |
+| `pnpm audit --prod` | No known vulnerabilities |
 
-With the API and web running and `pnpm db:seed` completed:
+Exact commands, feature matrix, workflow traces and security findings are recorded in [`docs/portfolio/audit-report.md`](./docs/portfolio/audit-report.md).
 
-1. Sign in as `admin@forgerp.local` (password from `.env`, default `change-me`).
-2. Open Overview to see KPIs from the seeded Northstar Furniture Works data.
-3. Inspect Catalog, Inventory, Procurement, Manufacturing, Sales, and Finance records.
-4. Open Notifications and Audit History to see events and traceability.
-5. Follow [`docs/operations/acceptance-walkthrough.md`](./docs/operations/acceptance-walkthrough.md) for the full acceptance checklist.
-6. Use [`docs/demo/README.md`](./docs/demo/README.md) and [`docs/demo/screens.md`](./docs/demo/screens.md) for demo deployment, presenter scripts, and the screen pack.
-7. Use [`docs/demo/video-showcase/README.md`](./docs/demo/video-showcase/README.md) for the client-facing YouTube demo playlist, runbooks, and recording tracker.
+## Documentation map
 
-Backup and restore steps are in [`docs/operations/backup-restore.md`](./docs/operations/backup-restore.md).
+- [`docs/portfolio/MAKEOVER-AND-SHIP-PLAN.md`](./docs/portfolio/MAKEOVER-AND-SHIP-PLAN.md) — portfolio program plan and gates
+- [`docs/portfolio/audit-report.md`](./docs/portfolio/audit-report.md) — Phase 0 source and runtime audit
+- [`docs/portfolio/task-status.md`](./docs/portfolio/task-status.md) — task board and evidence
+- [`docs/portfolio/integration-simulator-spec.md`](./docs/portfolio/integration-simulator-spec.md) — mock payment contract, state machine and tests
+- [`docs/portfolio/cloud-deployment.md`](./docs/portfolio/cloud-deployment.md) — free-tier Render/Neon/Netlify/ESS/Brevo deployment runbook and smoke checklist
+- [`docs/architecture/adr/0005-free-tier-cloud-topology.md`](./docs/architecture/adr/0005-free-tier-cloud-topology.md) — cloud free-tier topology decision
+- [`docs/portfolio/architecture.md`](./docs/portfolio/architecture.md) · [`core-workflows.md`](./docs/portfolio/core-workflows.md) · [`integrations.md`](./docs/portfolio/integrations.md) · [`security-and-demo-safety.md`](./docs/portfolio/security-and-demo-safety.md) · [`deployment.md`](./docs/portfolio/deployment.md) · [`release-checklist.md`](./docs/portfolio/release-checklist.md) · [`known-limitations.md`](./docs/portfolio/known-limitations.md)
+- Source-of-truth product and SDD docs: [`AGENTS.md`](./AGENTS.md), [`docs/product-specs.md`](./docs/product-specs.md), [`docs/product-blueprint.md`](./docs/product-blueprint.md), [`docs/technical-arch-v1.1.md`](./docs/technical-arch-v1.1.md), [`docs/sdd/README.md`](./docs/sdd/README.md), [`docs/sdd/spec-index.md`](./docs/sdd/spec-index.md), [`docs/sdd/sprint-plan.md`](./docs/sdd/sprint-plan.md)
+- Demo and operations: [`docs/demo/README.md`](./docs/demo/README.md), [`docs/demo/screens.md`](./docs/demo/screens.md), [`docs/operations/backup-restore.md`](./docs/operations/backup-restore.md)
 
-## Workspace
+## Scope boundaries and known limitations
 
-- `apps/api` — NestJS REST API, Drizzle ORM, PostgreSQL.
-- `apps/web` — React/Vite SPA with TanStack Router, Query, Table, and Form.
-- `packages/ui` — shared customized shadcn-style design system.
+- Payment and SMS are always simulated providers (`mock_payment`/`paystation_sim`, `none`/`mock`/`gotisms_sim`); real provider names are rejected in demo mode. Brevo SMTP is real outbound email and is explicit in cloud mode; `@demo.invalid`/`invalid.local` recipients never leave the app.
+- Statutory filings produce draft working papers only with no compliance claim; bank feeds/consolidation/treasury (TRE-001) and payroll are deferred.
+- In-memory API rate limiting is suited to a single-instance demo; a multi-replica deployment needs shared rate-limit storage.
+- Cloud free-tier limits: Render free services sleep after inactivity (cold start), embedded worker pauses while asleep, Render disk is ephemeral and Neon/Redis free tiers have usage limits; see [`docs/portfolio/cloud-deployment.md`](./docs/portfolio/cloud-deployment.md).
 
-## Current status
+## License
 
-- All P0 specs (Sprints 1–8) are **Verified** under `docs/sdd/specs/`; progressive test-driven development was followed and results are recorded in each spec.
-- The P0 gap-closure specs (INV-006, CONFIG-001, FIN-007, REP-002) are **Verified**; see `docs/sdd/gap-closure-plan.md`.
-- Post-P0 slices are **Verified**: P1 branches (ORG-002), P2 returns/credit notes (SALES-006, PROC-005), P3 finance depth (FIN-008); see `docs/sdd/post-p0-plan.md`.
-- Remaining-work slices are **Verified**: R1 print/PDF (DOC-001), R2 browser E2E, R3 multi-currency (FIN-009), R4 CRM/HRM/fixed assets (CRM-001, HRM-001, AST-001); see `docs/sdd/remaining-plan.md`.
-- The implementation plan is **Complete**; sprint consent is recorded in `docs/sdd/sprint-plan.md` §8.
-- Statutory filings (STAT-001) produce **draft summaries only** with a placeholder reviewer; no compliance claim. Bank feeds/consolidation/treasury (TRE-001) are deferred; manual statement import (FIN-010) and consolidation (TRE-002) are available.
-- Operational-readiness slices O1–O14 are Verified: password lifecycle, account onboarding, session control, MFA, email delivery, scheduled reports, PDF export, audit retention, observability, config validation, uploads, backup automation, performance measurement, privacy.
-- Verification: `pnpm lint`, `pnpm typecheck`, `pnpm test:all` (393 tests), `pnpm build`, and Playwright (91 browser tests) pass.
-
-## Next work
-
-See `docs/audits/operational-readiness-gaps-audit.md` for operational gaps and `docs/sdd/operational-readiness-plan.md` for the verified slices. Follow the release sequence in `docs/product-specs.md` §24 and the specification-first workflow in `docs/sdd/workflow.md`. For each sprint, write the feature specs, obtain user confirmation and implementation consent, then implement and verify before requesting consent for the next sprint. Statutory work requires jurisdiction-specific legal/tax review before any compliance claim. See `docs/audits/` for release-readiness and test-hardening audits.
+Repository source is provided for portfolio review; no third-party customer data or credentials are included.

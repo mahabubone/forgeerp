@@ -33,6 +33,16 @@ describe('personal data lifecycle (integration)', () => {
     expect(result.memberships).toHaveLength(1);
   });
 
+  it('rejects export for a user outside the active organization with a 404', async () => {
+    await expect(service.export('00000000-0000-4000-8000-000000000000', '00000000-0000-4000-8000-000000000001')).rejects.toThrow('User not found in organization');
+  });
+
+  it('rejects anonymizing a user outside the active organization with a 404', async () => {
+    await expect(
+      service.anonymize('00000000-0000-4000-8000-000000000000', '00000000-0000-4000-8000-000000000001', 'actor'),
+    ).rejects.toThrow('User not found in organization');
+  });
+
   it('anonymizes personal data but preserves membership history', async () => {
     const { user, organization } = await seed();
     await service.anonymize(organization.id, user.id, user.id);

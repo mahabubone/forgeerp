@@ -65,16 +65,32 @@ describe('password lifecycle (integration)', () => {
   });
 
   it('admin reset sets forced-change and revokes sessions', async () => {
+    const { user, org } = await seed();
+    await db.insert(sessions).values({
+      userId: user.id,
+      tokenHash: hashToken(generateSessionToken()),
+      expiresAt: new Date(Date.now() + 60000),
+    });
+    await service.adminReset(user.id, 'AdminPassword!123', true, user.id, org.id);
+    const [updated] = await db.select().from(users).where(eq(users.id, user.id));
+    expect(updated.mustChangePassword).toBe(true);
+    const [session] = await db.select().from(sessions);
+    expect(session.revokedAt).not.toBeNull();
+  });
+
+  it('rejects an admin reset for a user outside the active organization', async () => {
     const { user } = await seed();
     await db.insert(sessions).values({
       userId: user.id,
       tokenHash: hashToken(generateSessionToken()),
       expiresAt: new Date(Date.now() + 60000),
     });
-    await service.adminReset(user.id, 'AdminPassword!123', true, user.id);
-    const [updated] = await db.select().from(users).where(eq(users.id, user.id));
-    expect(updated.mustChangePassword).toBe(true);
+    await expect(
+      service.adminReset(user.id, 'AdminPassword!123', true, user.id, '00000000-0000-4000-8000-000000000000'),
+    ).rejects.toThrow('User not found');
+    const [unchanged] = await db.select().from(users).where(eq(users.id, user.id));
+    expect(unchanged.mustChangePassword).toBe(false);
     const [session] = await db.select().from(sessions);
-    expect(session.revokedAt).not.toBeNull();
+    expect(session.revokedAt).toBeNull();
   });
 });

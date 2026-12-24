@@ -13,6 +13,7 @@ import {
   timestamp,
   uniqueIndex,
   uuid,
+  varchar,
 } from 'drizzle-orm/pg-core';
 
 export const users = pgTable(
@@ -1907,6 +1908,152 @@ export const emailDeliveries = pgTable('email_deliveries', {
   lastError: text('last_error'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const paymentRequests = pgTable(
+  'payment_requests',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    invoiceId: uuid('invoice_id')
+      .notNull()
+      .references(() => salesInvoices.id, { onDelete: 'cascade' }),
+    amount: numeric('amount', { precision: 18, scale: 6 }).notNull(),
+    currency: varchar('currency', { length: 3 }).notNull(),
+    status: text('status').notNull().default('PENDING'),
+    scenario: text('scenario').notNull().default('success'),
+    provider: text('provider').notNull().default('mock_payment'),
+    providerReference: text('provider_reference').notNull().unique(),
+    providerTrxId: text('provider_trx_id'),
+    checkoutUrl: text('checkout_url'),
+    callbackTokenHash: text('callback_token_hash'),
+    idempotencyKey: text('idempotency_key').notNull(),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    receiptId: uuid('receipt_id'),
+    journalId: uuid('journal_id'),
+    meta: jsonb('meta').$type<Record<string, string>>().notNull().default({}),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+    succeededAt: timestamp('succeeded_at', { withTimezone: true }),
+    failedAt: timestamp('failed_at', { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex('payment_requests_org_idempotency_unique').on(table.organizationId, table.idempotencyKey),
+    index('payment_requests_org_created_idx').on(table.organizationId, table.createdAt),
+    index('payment_requests_callback_token_idx').on(table.callbackTokenHash),
+    check(
+      'payment_requests_status_check',
+      sql`${table.status} in ('PENDING', 'AWAITING_CONFIRMATION', 'SUCCEEDED', 'FAILED', 'TIMED_OUT')`,
+    ),
+    check(
+      'payment_requests_scenario_check',
+      sql`${table.scenario} in ('success', 'pending', 'failure', 'timeout', 'hosted')`,
+    ),
+    check(
+      'payment_requests_provider_check',
+      sql`${table.provider} in ('mock_payment', 'paystation_sim')`,
+    ),
+  ],
+);
+
+export const integrationEvents = pgTable(
+  'integration_events',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    eventId: text('event_id').notNull().unique(),
+    provider: text('provider').notNull().default('mock_payment'),
+    providerReference: text('provider_reference').notNull(),
+    eventType: text('event_type').notNull(),
+    signatureValid: boolean('signature_valid').notNull().default(false),
+    processingStatus: text('processing_status').notNull(),
+    attempts: integer('attempts').notNull().default(0),
+    payload: jsonb('payload').$type<Record<string, string>>().notNull().default({}),
+    result: text('result').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    processedAt: timestamp('processed_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('integration_events_org_created_idx').on(table.organizationId, table.createdAt),
+    check(
+      'integration_events_status_check',
+      sql`${table.processingStatus} in ('ACCEPTED', 'DUPLICATE_IGNORED', 'REJECTED_INVALID_SIGNATURE', 'REJECTED_UNKNOWN_REFERENCE', 'REJECTED_STATE', 'REJECTED_MISMATCH')`,
+    ),
+  ],
+);
+
+export const smsDeliveries = pgTable(
+  'sms_deliveries',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    provider: text('provider').notNull().default('none'),
+    invoiceId: uuid('invoice_id').references(() => salesInvoices.id, { onDelete: 'set null' }),
+    paymentRequestId: uuid('payment_request_id').references(() => paymentRequests.id, { onDelete: 'set null' }),
+    recipient: text('recipient').notNull(),
+    template: text('template').notNull(),
+    message: text('message').notNull(),
+    status: text('status').notNull().default('PENDING'),
+    providerReference: text('provider_reference'),
+    idempotencyKey: text('idempotency_key').notNull(),
+    attempts: integer('attempts').notNull().default(0),
+    lastError: text('last_error'),
+    responseMeta: jsonb('response_meta').$type<Record<string, string>>().notNull().default({}),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('sms_deliveries_org_idempotency_unique').on(table.organizationId, table.idempotencyKey),
+    index('sms_deliveries_org_created_idx').on(table.organizationId, table.createdAt),
+    check(
+      'sms_deliveries_status_check',
+      sql`${table.status} in ('PENDING', 'SENT', 'FAILED', 'SKIPPED')`,
+    ),
+  ],
+);
+
+export const demoWorkspaces = pgTable(
+  'demo_workspaces',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    organizationId: uuid('organization_id')
+      .notNull()
+      .unique()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    status: text('status').notNull().default('ACTIVE'),
+    createdIpHash: text('created_ip_hash').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    cleanedAt: timestamp('cleaned_at', { withTimezone: true }),
+  },
+  (table) => [
+    check('demo_workspaces_status_check', sql`${table.status} in ('ACTIVE', 'EXPIRED', 'CLEANED')`),
+  ],
+);
+
+export const demoSessions = pgTable(
+  'demo_sessions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => demoWorkspaces.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    rolePreset: text('role_preset').notNull(),
+    sessionTokenHash: text('session_token_hash').notNull().unique(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  },
+  (table) => [index('demo_sessions_workspace_idx').on(table.workspaceId)],
+);
 
 export type UserRecord = typeof users.$inferSelect;
 export type OrganizationRecord = typeof organizations.$inferSelect;

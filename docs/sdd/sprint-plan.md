@@ -22,6 +22,8 @@ This document is the **major implementation plan** for ForgeERP. It turns the re
 
 This plan does **not** authorize implementation by itself. Every sprint requires its own confirmation and consent as described in §2 and recorded in §8.
 
+> **Portfolio Program exception (2026-12-24):** The owner's explicit instruction to execute the named Portfolio Makeover, Completion & Public Showcase program in [`../portfolio/MAKEOVER-AND-SHIP-PLAN.md`](../portfolio/MAKEOVER-AND-SHIP-PLAN.md) authorizes that bounded program as one execution unit under the narrow exception recorded in `AGENTS.md` rule 9. It does not retroactively alter S1–S8 consent records, authorize new ERP scope, or waive owner approval for public ingress, production secrets or destructive operations.
+
 ## 2. Mandatory confirmation and consent gate
 
 No implementation work may begin for a sprint until **all** of the following are true:
@@ -81,7 +83,7 @@ Rationale:
 
 Notes:
 
-- ORG-002 (legal entity and branch setup) remains **deferred**; early slices use one organization with multiple warehouses, per `product-specs.md` §26.2.
+- ORG-002 (legal entity and branch setup) was subsequently implemented and **Verified**; see `specs/org/ORG-002-branches.md`.
 - Configuration such as document numbering, fiscal periods, tax and payment terms is delivered inside the slice that first needs it. Create a standalone spec if it becomes substantial.
 - Preserve spec IDs once referenced by code, tests, or documentation. Retire rather than reuse an ID.
 
@@ -288,4 +290,4 @@ Tests were written first at each level, run RED, then implemented to GREEN:
 | S7 | Confirmed | Approved | Granted | 2026-11-30 | User confirmed S7 slice, approved all seven specs, accepted open-question defaults as non-blocking, and consented to test-first implementation of S7 only. Implemented and Verified; record in §7 |
 | S8 | Confirmed | Approved | Granted | 2026-12-01 | User confirmed S8 slice, approved all three specs, accepted open-question defaults as non-blocking, and consented to test-first implementation of S8 only. Implemented and Verified; record in §7 |
 
-Only the sprint with a `Granted` consent row is authorized. All other rows remain `Awaiting`.
+All sprint rows in §8 are `Confirmed/Approved/Granted`; this historical statement applied during S1 and is superseded by §8.

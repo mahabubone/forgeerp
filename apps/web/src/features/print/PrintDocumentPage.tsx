@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { api, getErrorMessage } from '../../api/client';
+import type { Customer, Product, Supplier } from '../../api/types';
 import { ErrorState, LoadingState } from '../../components/StateViews';
+import { sumDecimals } from '../../lib/decimal';
 
 interface PrintLine {
   productId: string;
@@ -21,6 +23,7 @@ interface PrintDoc {
   customerId?: string;
   supplierId?: string;
   total?: string;
+  currency?: string;
   reason?: string;
   lines?: PrintLine[];
 }
@@ -58,16 +61,36 @@ export function PrintDocumentPage({ docType, id }: { docType: string; id: string
     queryFn: () => api.get<PrintDoc>(`${endpoint}/${id}`),
     enabled: Boolean(endpoint),
   });
+  const customers = useQuery({
+    queryKey: ['print', 'customers'],
+    queryFn: () => api.get<Customer[]>('/customers'),
+    enabled: Boolean(endpoint && docType !== 'supplier_bill' && docType !== 'goods_receipt'),
+  });
+  const suppliers = useQuery({
+    queryKey: ['print', 'suppliers'],
+    queryFn: () => api.get<Supplier[]>('/suppliers'),
+    enabled: Boolean(endpoint && (docType === 'supplier_bill' || docType === 'goods_receipt')),
+  });
+  const products = useQuery({
+    queryKey: ['print', 'products'],
+    queryFn: () => api.get<Product[]>('/products'),
+    enabled: Boolean(endpoint),
+  });
 
   if (!endpoint) return <ErrorState message="Unknown document type." />;
   if (query.isPending) return <LoadingState label="Loading document" />;
   if (query.error) return <ErrorState message={getErrorMessage(query.error)} />;
 
   const doc = query.data;
-  const party = doc.customerId ?? doc.supplierId ?? '—';
-  const total = Number(
-    doc.total ?? doc.lines?.reduce((acc, line) => acc + Number(line.lineTotal ?? 0), 0) ?? 0,
-  );
+  const customerName = customers.data?.find((customer) => customer.id === doc.customerId)?.name;
+  const supplierName = suppliers.data?.find((supplier) => supplier.id === doc.supplierId)?.name;
+  const party = customerName ?? supplierName ?? doc.customerId ?? doc.supplierId ?? '—';
+  const currency = doc.currency ? ` ${doc.currency}` : '';
+  const lines = doc.lines ?? [];
+  const total =
+    doc.total ?? (lines.length > 0 ? sumDecimals(lines.map((line) => line.lineTotal)) : '0');
+  const productName = (productId: string) =>
+    products.data?.find((product) => product.id === productId)?.name ?? productId;
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 bg-white p-8 text-black print:p-0">
@@ -90,7 +113,7 @@ export function PrintDocumentPage({ docType, id }: { docType: string; id: string
         </div>
         <div>
           <p className="font-semibold uppercase text-gray-500">Reference</p>
-          <p>{doc.id}</p>
+          <p className="font-mono text-xs">{doc.id}</p>
         </div>
         {doc.reason ? (
           <div className="col-span-2">
@@ -110,12 +133,12 @@ export function PrintDocumentPage({ docType, id }: { docType: string; id: string
           </tr>
         </thead>
         <tbody>
-          {(doc.lines ?? []).map((line, index) => (
+          {lines.map((line, index) => (
             <tr key={`${line.productId}-${index}`} className="border-b">
-              <td className="py-2">{line.productId}</td>
-              <td className="py-2 text-right">{line.quantity}</td>
-              <td className="py-2 text-right">{line.unitPrice ?? '—'}</td>
-              <td className="py-2 text-right">{line.lineTotal ?? '—'}</td>
+              <td className="py-2">{productName(line.productId)}</td>
+              <td className="py-2 text-right font-mono text-xs">{line.quantity}</td>
+              <td className="py-2 text-right font-mono text-xs">{line.unitPrice ?? '—'}</td>
+              <td className="py-2 text-right font-mono text-xs">{line.lineTotal ?? '—'}</td>
             </tr>
           ))}
         </tbody>
@@ -124,7 +147,10 @@ export function PrintDocumentPage({ docType, id }: { docType: string; id: string
       <footer className="flex justify-end border-t pt-4 text-sm">
         <div className="text-right">
           <p className="font-semibold uppercase text-gray-500">Total</p>
-          <p className="text-lg font-bold">{total.toFixed(2)}</p>
+          <p className="font-mono text-lg font-bold">
+            {total}
+            {currency}
+          </p>
         </div>
       </footer>
     </div>

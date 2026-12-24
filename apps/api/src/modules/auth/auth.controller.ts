@@ -42,7 +42,7 @@ export class AuthController {
   @Get('sessions')
   @UseGuards(AuthGuard)
   sessions(@CurrentUser() user: RequestUser) {
-    return this.authService.listSessions(user.userId);
+    return this.authService.listSessions(user.userId, user.sessionId);
   }
 
   @Post('sessions/:id/revoke')

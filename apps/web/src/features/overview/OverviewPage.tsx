@@ -13,8 +13,22 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useAuth } from '../../auth/AuthProvider';
-import { EmptyState, PageHeader } from '../../components/StateViews';
+import { EmptyState, ErrorState, LoadingState, PageHeader } from '../../components/StateViews';
 import type { AppRoutePath } from '../../routes';
+
+const KPI_LINKS: Record<string, AppRoutePath> = {
+  sales_value: '/sales/orders',
+  purchase_value: '/procurement/purchase-orders',
+  receivables: '/finance/reports',
+  payables: '/procurement/supplier-bills',
+  inventory_valuation: '/inventory/stock',
+  open_sales_orders: '/sales/orders',
+  open_purchase_orders: '/procurement/purchase-orders',
+  active_work_orders: '/manufacturing/work-orders',
+  low_stock: '/inventory/stock',
+  pending_approvals: '/procurement/requisitions',
+};
+
 
 interface AreaCard {
   title: string;
@@ -66,13 +80,30 @@ export function OverviewPage() {
   const activeOrganization = me?.organizations.find(
     (organization) => organization.id === me.activeOrganizationId,
   );
+  const isDemoVisitor = me?.user.email.endsWith('@demo.invalid') ?? false;
 
   return (
     <div>
       <PageHeader
         title="Overview"
-        description={`Welcome back${me?.user.fullName ? `, ${me.user.fullName}` : ''}. This is your starting point ForgeERP can configure today.`}
+        description={`Welcome back${me?.user.fullName ? `, ${me.user.fullName}` : ''}. Review live operational KPIs and jump into a workflow.`}
       />
+
+      {isDemoVisitor ? (
+        <Card className="mb-5 border-brand/30 bg-brand-soft/40">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm">Start here: demo scenario guide</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-2 text-xs text-muted-foreground sm:grid-cols-2 lg:grid-cols-3">
+            <Link to="/procurement/purchase-orders" className="hover:text-foreground hover:underline">1. Procurement → create/approve a purchase order</Link>
+            <Link to="/procurement/goods-receipts" className="hover:text-foreground hover:underline">2. Receive stock and check Stock Overview</Link>
+            <Link to="/manufacturing/work-orders" className="hover:text-foreground hover:underline">3. Manufacturing → issue materials and record output</Link>
+            <Link to="/sales/orders" className="hover:text-foreground hover:underline">4. Sales → confirm, deliver and invoice</Link>
+            <Link to="/integrations" className="hover:text-foreground hover:underline">5. Integration Lab → run a simulated payment</Link>
+            <Link to="/finance/reports" className="hover:text-foreground hover:underline">6. Finance → inspect reports and Audit History</Link>
+          </CardContent>
+        </Card>
+      ) : null}
 
       {!activeOrganization ? (
         <div className="mb-5">
@@ -97,32 +128,43 @@ export function OverviewPage() {
         </div>
       ) : null}
 
-      {overview.data && (
-        <div className="mb-5">
-          <div className="mb-3 flex items-center gap-2">
-            <h2 className="text-sm font-semibold">Business overview</h2>
-            <Badge variant="secondary">{overview.data.period}</Badge>
-          </div>
+      <div className="mb-5">
+        <div className="mb-3 flex items-center gap-2">
+          <h2 className="text-sm font-semibold">Business overview</h2>
+          {overview.data ? <Badge variant="secondary">{overview.data.period}</Badge> : null}
+        </div>
+        {overview.isPending ? (
+          <LoadingState label="Loading KPIs" />
+        ) : overview.error ? (
+          <ErrorState
+            message={getErrorMessage(overview.error)}
+            onRetry={() => void overview.refetch()}
+          />
+        ) : overview.data ? (
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
             {overview.data.kpis.map((kpi) => (
-              <Link key={kpi.key} to="/finance/reports" className="group block">
+              <Link key={kpi.key} to={KPI_LINKS[kpi.key] ?? '/finance/reports'} className="group block">
                 <Card className="h-full transition-colors group-hover:border-primary/50 group-hover:bg-accent/30">
                   <CardContent className="space-y-1">
                     <div className="text-xs text-muted-foreground">{kpi.label}</div>
                     <div className="text-lg font-semibold">
-                      {kpi.empty ? '—' : formatKpiValue({ key: kpi.key, value: kpi.value })}
+                      {kpi.empty
+                        ? '—'
+                        : formatKpiValue(
+                            { key: kpi.key, value: kpi.value },
+                            activeOrganization?.baseCurrency ?? 'BDT',
+                          )}
                     </div>
-                    <div className="text-xs text-muted-foreground">{kpiScopeLabel(kpi.scope, activeOrganization?.name)}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {kpiScopeLabel(kpi.scope, activeOrganization?.name)}
+                    </div>
                   </CardContent>
                 </Card>
               </Link>
             ))}
           </div>
-          {overview.error && (
-            <p className="mt-2 text-sm text-destructive">{getErrorMessage(overview.error)}</p>
-          )}
-        </div>
-      )}
+        ) : null}
+      </div>
 
       <div className="mb-3 flex items-center gap-2">
         <h2 className="text-sm font-semibold">Available work areas</h2>

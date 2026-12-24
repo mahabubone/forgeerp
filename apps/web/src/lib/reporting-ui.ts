@@ -6,8 +6,11 @@ const MONEY_KPIS = new Set([
   'inventory_valuation',
 ]);
 
-export function formatKpiValue(kpi: { key: string; value: string }): string {
-  return MONEY_KPIS.has(kpi.key) ? `${kpi.value} BDT` : kpi.value;
+export function formatKpiValue(
+  kpi: { key: string; value: string },
+  currency = 'BDT',
+): string {
+  return MONEY_KPIS.has(kpi.key) ? `${kpi.value} ${currency}` : kpi.value;
 }
 
 const NOTIFICATION_LABELS: Record<string, string> = {

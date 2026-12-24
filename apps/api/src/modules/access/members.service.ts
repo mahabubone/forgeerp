@@ -141,7 +141,7 @@ export class MembersService {
     if (existingUser) throw new ConflictException('A user with that email already exists');
     await this.assertRolesBelongToOrganization(organizationId, dto.roleIds);
 
-    return this.db.transaction(async (tx) => {
+    const created = await this.db.transaction(async (tx) => {
       const [user] = await tx
         .insert(users)
         .values({
@@ -159,26 +159,60 @@ export class MembersService {
       await tx
         .insert(membershipRoles)
         .values(dto.roleIds.map((roleId: string) => ({ membershipId: membership.id, roleId })));
-      await this.verification.issue(user.id, user.email, organizationId);
-      return { userId: user.id, email: user.email, fullName: user.fullName, status: membership.status };
+      return { user, membership };
     });
+    // Network/SMTP call must not hold an open database transaction.
+    await this.verification.issue(created.user.id, created.user.email, organizationId);
+    return {
+      userId: created.user.id,
+      email: created.user.email,
+      fullName: created.user.fullName,
+      status: created.membership.status,
+    };
   }
 
   async deactivateUser(organizationId: string, targetUserId: string, actor: RequestUser) {
     await this.assertNotLastAdmin(organizationId, targetUserId);
+    const [targetMembership] = await this.db
+      .select({ id: memberships.id })
+      .from(memberships)
+      .where(and(eq(memberships.organizationId, organizationId), eq(memberships.userId, targetUserId)))
+      .limit(1);
+    if (!targetMembership) throw new NotFoundException('Member not found');
+
+    const otherActive = await this.db
+      .select({ id: memberships.id })
+      .from(memberships)
+      .where(and(eq(memberships.userId, targetUserId), eq(memberships.status, 'active')))
+      .limit(2);
+    const hasOtherOrganization = otherActive.some((row) => row.id !== targetMembership.id);
+
     await this.db.transaction(async (tx) => {
       await tx
         .update(memberships)
         .set({ status: 'inactive', updatedAt: new Date() })
         .where(and(eq(memberships.organizationId, organizationId), eq(memberships.userId, targetUserId)));
-      await tx
-        .update(users)
-        .set({ status: 'inactive', updatedAt: new Date() })
-        .where(eq(users.id, targetUserId));
-      await tx
-        .update((await import('../../db/schema')).sessions)
-        .set({ revokedAt: new Date() })
-        .where(eq((await import('../../db/schema')).sessions.userId, targetUserId));
+      if (!hasOtherOrganization) {
+        await tx
+          .update(users)
+          .set({ status: 'inactive', updatedAt: new Date() })
+          .where(eq(users.id, targetUserId));
+        await tx
+          .update((await import('../../db/schema')).sessions)
+          .set({ revokedAt: new Date() })
+          .where(eq((await import('../../db/schema')).sessions.userId, targetUserId));
+      } else {
+        // Do not lock out a user's other organizations; revoke only sessions for this org.
+        await tx
+          .update((await import('../../db/schema')).sessions)
+          .set({ revokedAt: new Date() })
+          .where(
+            and(
+              eq((await import('../../db/schema')).sessions.userId, targetUserId),
+              eq((await import('../../db/schema')).sessions.activeOrganizationId, organizationId),
+            ),
+          );
+      }
     });
     await this.audit.record({
       organizationId,

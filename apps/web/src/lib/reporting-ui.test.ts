@@ -7,8 +7,9 @@ import {
 } from './reporting-ui';
 
 describe('reporting UI helpers', () => {
-  it('formats KPI values with units', () => {
+  it('formats KPI values with the organization currency', () => {
     expect(formatKpiValue({ key: 'sales_value', value: '100.000000' })).toBe('100.000000 BDT');
+    expect(formatKpiValue({ key: 'sales_value', value: '100.000000' }, 'USD')).toBe('100.000000 USD');
     expect(formatKpiValue({ key: 'open_sales_orders', value: '3' })).toBe('3');
   });
 

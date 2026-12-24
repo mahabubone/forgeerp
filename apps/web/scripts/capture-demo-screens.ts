@@ -3,10 +3,11 @@
 // Usage: pnpm demo:screens
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 
 const base = process.env.WEB_BASE_URL ?? 'http://localhost:5173';
-const dir = join(process.cwd(), '../../docs/demo/screenshots');
+const dir = fileURLToPath(new URL('../../../docs/demo/screenshots', import.meta.url));
 const email = process.env.DEMO_ADMIN_EMAIL ?? 'admin@forgerp.local';
 const password = process.env.DEMO_ADMIN_PASSWORD ?? 'change-me';
 

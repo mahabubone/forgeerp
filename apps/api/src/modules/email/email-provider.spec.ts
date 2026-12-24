@@ -45,6 +45,44 @@ describe('email provider configuration', () => {
       SMTP_PORT: 'bad',
     })).toThrow('SMTP_PORT');
   });
+
+  it('defaults to simulated email in demo mode but allows explicit SMTP (Brevo) when configured', () => {
+    const demo = resolveEmailProvider({ ...base, NODE_ENV: 'production', DEMO_MODE: 'true' });
+    expect(demo.provider).toBe('demo');
+    const smtp = resolveEmailProvider({
+      ...base,
+      NODE_ENV: 'production',
+      DEMO_MODE: 'true',
+      EMAIL_PROVIDER: 'smtp',
+      SMTP_HOST: 'smtp-relay.brevo.com',
+      SMTP_PORT: '587',
+      SMTP_USER: 'ca8cbf001@smtp-brevo.com',
+      SMTP_FROM: 'ca8cbf001@smtp-brevo.com',
+      SMTP_PASSWORD: 'secret',
+    });
+    expect(smtp.provider).toBe('smtp');
+    expect(smtp.host).toBe('smtp-relay.brevo.com');
+    expect(smtp.port).toBe(587);
+    expect(smtp.secure).toBe(false);
+    expect(smtp.from).toBe('ca8cbf001@smtp-brevo.com');
+    expect(() =>
+      resolveEmailProvider({
+        ...base,
+        NODE_ENV: 'production',
+        DEMO_MODE: 'true',
+        EMAIL_PROVIDER: 'smtp',
+        SMTP_HOST: 'smtp-relay.brevo.com',
+      }),
+    ).toThrow('SMTP_USER and SMTP_PASSWORD');
+    expect(() =>
+      resolveEmailProvider({
+        ...base,
+        NODE_ENV: 'production',
+        DEMO_MODE: 'true',
+        EMAIL_PROVIDER: 'sendgrid',
+      }),
+    ).toThrow('EMAIL_PROVIDER');
+  });
 });
 
 describe('smtp connection validation', () => {

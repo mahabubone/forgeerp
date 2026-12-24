@@ -1,10 +1,15 @@
 /** Static routes known to the application. Used by navigation links and breadcrumbs. */
 export type AppRoutePath =
   | '/'
+  | '/app'
   | '/login'
   | '/forgot-password'
   | '/reset-password'
   | '/verify-email'
+  | '/features'
+  | '/architecture'
+  | '/demo'
+  | '/integrations'
   | '/settings/security'
   | '/settings/email'
   | '/settings/organization'

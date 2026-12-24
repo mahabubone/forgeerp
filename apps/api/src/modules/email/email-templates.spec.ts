@@ -16,6 +16,14 @@ describe('email helpers', () => {
     expect(renderTemplate('email_verification', { link: 'https://app.test/verify-email?token=verify-abc' }).text)
       .toContain('https://app.test/verify-email?token=verify-abc');
     expect(verificationLink('verify-abc', 'https://app.test/')).toBe('https://app.test/verify-email?token=verify-abc');
+    const summary = renderTemplate('report_summary', {
+      report: 'stock',
+      organization: 'Northstar',
+      summary: '4 stock balances',
+      generatedAt: '2026-12-24T00:00:00.000Z',
+    });
+    expect(summary.subject).toContain('stock');
+    expect(summary.text).toContain('4 stock balances');
   });
 
   it('rejects unknown templates', () => {

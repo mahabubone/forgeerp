@@ -8,6 +8,7 @@ import {
   Input,
   Label,
   Spinner,
+  Switch,
   Table,
   TableBody,
   TableCell,
@@ -41,18 +42,19 @@ function RoleCheckboxList({
     <fieldset disabled={disabled} className="max-h-64 space-y-2 overflow-y-auto rounded-md border p-3">
       <legend className="sr-only">Roles</legend>
       {roles.map((role) => (
-        <label key={role.id} className="flex items-start gap-2 text-sm">
-          <input
-            type="checkbox"
-            className="mt-0.5 h-4 w-4 rounded border-input accent-primary"
+        <div key={role.id} className="flex items-start gap-2 text-sm">
+          <Switch
+            aria-label={role.name}
             checked={selected.includes(role.id)}
-            onChange={(event) =>
+            disabled={disabled}
+            onCheckedChange={(checked) =>
               onChange(
-                event.target.checked
+                checked
                   ? [...selected, role.id]
                   : selected.filter((id) => id !== role.id),
               )
             }
+            className="mt-0.5"
           />
           <span>
             <span className="block font-medium">{role.name}</span>
@@ -60,7 +62,7 @@ function RoleCheckboxList({
               <span className="block text-xs text-muted-foreground">{role.description}</span>
             ) : null}
           </span>
-        </label>
+        </div>
       ))}
     </fieldset>
   );

@@ -1,5 +1,5 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { DRIZZLE } from '../../db/database.module';
 import type { Database } from '../../db/client';
 import { memberships, passwordResetTokens, sessions, users } from '../../db/schema';
@@ -107,10 +107,20 @@ export class PasswordService {
     return { ok: true as const };
   }
 
-  async adminReset(userId: string, newPassword: string, mustChangePassword: boolean, actorId: string) {
+  async adminReset(
+    userId: string,
+    newPassword: string,
+    mustChangePassword: boolean,
+    actorId: string,
+    organizationId: string,
+  ) {
     if (!isStrongPassword(newPassword)) throw new BadRequestException('Password does not meet the policy');
-    const [user] = await this.db.select().from(users).where(eq(users.id, userId)).limit(1);
-    if (!user) throw new NotFoundException('User not found');
+    const [member] = await this.db
+      .select({ id: memberships.id })
+      .from(memberships)
+      .where(and(eq(memberships.userId, userId), eq(memberships.organizationId, organizationId)))
+      .limit(1);
+    if (!member) throw new NotFoundException('User not found');
     await this.db.transaction(async (tx) => {
       await tx
         .update(users)
@@ -119,7 +129,7 @@ export class PasswordService {
       await tx.update(sessions).set({ revokedAt: new Date() }).where(eq(sessions.userId, userId));
     });
     await this.audit.record({
-      organizationId: null,
+      organizationId,
       actorId,
       action: 'auth.password_reset_by_admin',
       entityType: 'user',

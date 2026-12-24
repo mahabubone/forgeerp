@@ -198,5 +198,13 @@ describe('finance persistence (integration)', () => {
     }, ctx.actor);
     const valuation = await reports.inventoryValuation(ctx.org.id, '2026-11-30');
     expect(valuation.total).toBe('100.000000');
+
+    await stockService.postOpeningBalance(ctx.org.id, {
+      productId: ctx.product.id, warehouseId: ctx.warehouse.id, quantity: '5', unitCost: '40', movementDate: '2026-12-01',
+    }, ctx.actor);
+    const historical = await reports.inventoryValuation(ctx.org.id, '2026-11-30');
+    expect(historical.total).toBe('100.000000');
+    const later = await reports.inventoryValuation(ctx.org.id, '2026-12-01');
+    expect(later.total).toBe('300.000000');
   });
 });

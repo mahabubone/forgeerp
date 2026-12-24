@@ -3,12 +3,19 @@ import {
   addQuantities,
   availableQuantity,
   canReserve,
+  divideDecimal,
   isNonNegativeDecimal,
   subtractQuantities,
   weightedAverageCost,
 } from './inventory-math';
 
 describe('decimal-safe stock math', () => {
+  it('divides decimals without floating point drift', () => {
+    expect(divideDecimal('1', '3')).toBe('0.333333');
+    expect(divideDecimal('450', '5')).toBe('90.000000');
+    expect(() => divideDecimal('1', '0')).toThrow('Division by zero');
+  });
+
   it('adds quantities without floating point drift', () => {
     expect(addQuantities('10', '3.25')).toBe('13.250000');
     expect(addQuantities('0.000001', '0.000002')).toBe('0.000003');

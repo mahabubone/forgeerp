@@ -121,7 +121,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
       {
         value: PERMISSION.partnerCreditView,
         label: 'View customer credit limits',
-        description: 'Display and warning only; no enforcement in this release.',
+        description: 'Display only; stored for reference and not enforced at order confirmation.',
       },
       {
         value: PERMISSION.bankView,

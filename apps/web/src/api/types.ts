@@ -626,6 +626,7 @@ export interface InventoryValuationLine {
 
 export interface InventoryValuation {
   asOf: string;
+  basis?: 'current' | 'historical';
   lines: InventoryValuationLine[];
   total: string;
 }

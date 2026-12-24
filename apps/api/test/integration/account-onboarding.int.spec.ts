@@ -64,6 +64,46 @@ describe('account onboarding (integration)', () => {
     expect(revoked.every((row) => row.revokedAt !== null)).toBe(true);
   });
 
+  it('deactivating in one organization preserves membership and sessions in another', async () => {
+    const { organization, roleId, admin } = await seed();
+    const invited = await service.inviteNew(
+      organization.id,
+      { email: 'multi.org@test.local', fullName: 'Multi Org', roleIds: [roleId] },
+      actorFor(admin.id, organization.id, ['user.manage']),
+    );
+    const schema = await import('../../src/db/schema');
+    const [otherOrg] = await db
+      .insert(schema.organizations)
+      .values({ name: 'Other Org', businessIdentifier: 'ONB-OTHER', baseCurrency: 'BDT', timezone: 'Asia/Dhaka' })
+      .returning();
+    await db.insert(memberships).values({ organizationId: otherOrg.id, userId: invited.userId, status: 'active' });
+    await db.insert(sessions).values([
+      {
+        userId: invited.userId,
+        tokenHash: hashToken(generateSessionToken()),
+        activeOrganizationId: organization.id,
+        expiresAt: new Date(Date.now() + 60000),
+      },
+      {
+        userId: invited.userId,
+        tokenHash: hashToken(generateSessionToken()),
+        activeOrganizationId: otherOrg.id,
+        expiresAt: new Date(Date.now() + 60000),
+      },
+    ]);
+
+    await service.deactivateUser(organization.id, invited.userId, actorFor(admin.id, organization.id, ['user.manage']));
+
+    const [user] = await db.select().from(users).where(eq(users.id, invited.userId));
+    expect(user.status).toBe('active');
+    const membershipsForUser = await db.select().from(memberships).where(eq(memberships.userId, invited.userId));
+    expect(membershipsForUser.find((row) => row.organizationId === organization.id)?.status).toBe('inactive');
+    expect(membershipsForUser.find((row) => row.organizationId === otherOrg.id)?.status).toBe('active');
+    const sessionRows = await db.select().from(sessions).where(eq(sessions.userId, invited.userId));
+    expect(sessionRows.find((row) => row.activeOrganizationId === organization.id)?.revokedAt).not.toBeNull();
+    expect(sessionRows.find((row) => row.activeOrganizationId === otherOrg.id)?.revokedAt).toBeNull();
+  });
+
   it('updates a user profile without changing identity authority', async () => {
     const { admin } = await seed();
     const result = await service.updateProfile(admin.id, { fullName: 'Renamed Admin', email: admin.email });

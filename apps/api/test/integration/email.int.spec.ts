@@ -40,6 +40,48 @@ describe('email delivery (integration)', () => {
     expect(rows[0].status).toBe('SENT');
   });
 
+  it('uses global SMTP config without per-org settings and never sends to demo.invalid recipients', async () => {
+    const { org } = await seed();
+    const previous = { provider: process.env.EMAIL_PROVIDER, host: process.env.SMTP_HOST, user: process.env.SMTP_USER };
+    process.env.EMAIL_PROVIDER = 'smtp';
+    process.env.SMTP_HOST = 'smtp-relay.brevo.com';
+    process.env.SMTP_USER = 'ca8cbf001@smtp-brevo.com';
+    try {
+      const demoDelivery = await email.send(org.id, {
+        to: 'demo-abc@demo.invalid',
+        template: 'password_reset',
+        values: { token: 'abc' },
+      });
+      expect(demoDelivery.status).toBe('SENT');
+      expect(demoDelivery.attempts).toBe(0);
+
+      const sent: unknown[] = [];
+      const transport = {
+        sendMail: async (message: unknown) => {
+          sent.push(message);
+          return { accepted: [] };
+        },
+      } as never;
+      const realDelivery = await email.send(org.id, {
+        to: 'portfolio@example.test',
+        template: 'email_verification',
+        values: { link: 'https://forgerp-demo.netlify.app/verify-email?token=abc' },
+      }, transport);
+      expect(realDelivery.status).toBe('SENT');
+      expect(sent).toHaveLength(1);
+      expect((sent[0] as { from: string }).from).toBe('ca8cbf001@smtp-brevo.com');
+    } finally {
+      for (const [key, value] of [
+        ['EMAIL_PROVIDER', previous.provider],
+        ['SMTP_HOST', previous.host],
+        ['SMTP_USER', previous.user],
+      ] as const) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+    }
+  });
+
   it('records a failed send without leaking the error', async () => {
     const { org } = await seed();
     await email.saveSettings(org.id, { host: 'localhost', port: 1025, fromAddress: 'no-reply@forgerp.local', secure: false });

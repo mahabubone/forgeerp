@@ -64,3 +64,17 @@ export function subtractDecimals(a: string, b: string): string {
   const scale = Math.max(scaleOf(a), scaleOf(b));
   return fromScaledBigInt(toScaledBigInt(a, scale) - toScaledBigInt(b, scale), scale);
 }
+
+/** Exact addition of decimal strings using BigInt, never floating point. */
+export function addDecimals(a: string, b: string): string {
+  const scale = Math.max(scaleOf(a), scaleOf(b));
+  return fromScaledBigInt(toScaledBigInt(a, scale) + toScaledBigInt(b, scale), scale);
+}
+
+/** Sum decimal strings exactly; returns '0' for an empty list. */
+export function sumDecimals(values: Array<string | null | undefined>): string {
+  return values.reduce<string>((sum, value) => {
+    const raw = normalizeDecimal(value);
+    return raw ? addDecimals(sum, raw) : sum;
+  }, '0');
+}

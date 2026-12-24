@@ -198,6 +198,7 @@ describe('manufacturing persistence (integration)', () => {
 
     const finished = await stockService.listBalances(ctx.org.id, { productId: ctx.desk.id });
     expect(finished[0].onHand).toBe('5.000000');
+    expect(finished[0].averageCost).toBe('20.000000');
 
     const cost = await outputs.cost(ctx.org.id, workOrder.id);
     expect(cost.materialCost).toBe('100.000000');
