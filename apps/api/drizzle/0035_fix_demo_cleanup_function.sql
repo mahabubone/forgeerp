@@ -1,0 +1,74 @@
+-- Fix fresh-database demo teardown: remove nonexistent invitation_tokens reference
+-- and explicitly delete sms_deliveries before organizations cascade.
+-- Delete all tenant-owned rows for a disposable demo organization in FK-safe order.
+-- audit_logs are preserved (append-only) and their organization_id is nulled by FK cascade.
+CREATE OR REPLACE FUNCTION cleanup_demo_organization(p_organization_id uuid) RETURNS void AS $$
+BEGIN
+  DELETE FROM "receipt_allocations" WHERE "invoice_id" IN (SELECT "id" FROM "sales_invoices" WHERE "organization_id" = p_organization_id);
+  DELETE FROM "supplier_payment_allocations" WHERE "bill_id" IN (SELECT "id" FROM "supplier_bills" WHERE "organization_id" = p_organization_id);
+  DELETE FROM "journal_lines" WHERE "journal_id" IN (SELECT "id" FROM "journals" WHERE "organization_id" = p_organization_id);
+  DELETE FROM "credit_notes" WHERE organization_id = p_organization_id;
+  DELETE FROM "customer_returns" WHERE organization_id = p_organization_id;
+  DELETE FROM "supplier_returns" WHERE organization_id = p_organization_id;
+  DELETE FROM "sales_invoices" WHERE organization_id = p_organization_id;
+  DELETE FROM "supplier_bills" WHERE organization_id = p_organization_id;
+  DELETE FROM "goods_receipts" WHERE organization_id = p_organization_id;
+  DELETE FROM "deliveries" WHERE organization_id = p_organization_id;
+  DELETE FROM "work_orders" WHERE organization_id = p_organization_id;
+  DELETE FROM "sales_orders" WHERE organization_id = p_organization_id;
+  DELETE FROM "purchase_orders" WHERE organization_id = p_organization_id;
+  DELETE FROM "transfers" WHERE organization_id = p_organization_id;
+  DELETE FROM "supplier_payments" WHERE organization_id = p_organization_id;
+  DELETE FROM "stock_counts" WHERE organization_id = p_organization_id;
+  DELETE FROM "stock_adjustments" WHERE organization_id = p_organization_id;
+  DELETE FROM "quotations" WHERE organization_id = p_organization_id;
+  DELETE FROM "purchase_requisitions" WHERE organization_id = p_organization_id;
+  DELETE FROM "production_outputs" WHERE organization_id = p_organization_id;
+  DELETE FROM "material_issues" WHERE organization_id = p_organization_id;
+  DELETE FROM "goods_issues" WHERE organization_id = p_organization_id;
+  DELETE FROM "customer_receipts" WHERE organization_id = p_organization_id;
+  DELETE FROM "boms" WHERE organization_id = p_organization_id;
+  DELETE FROM "warehouses" WHERE organization_id = p_organization_id;
+  DELETE FROM "products" WHERE organization_id = p_organization_id;
+  DELETE FROM "memberships" WHERE organization_id = p_organization_id;
+  DELETE FROM "journals" WHERE organization_id = p_organization_id;
+  DELETE FROM "finance_settings" WHERE organization_id = p_organization_id;
+  DELETE FROM "bank_reconciliations" WHERE organization_id = p_organization_id;
+  DELETE FROM "units" WHERE organization_id = p_organization_id;
+  DELETE FROM "unit_conversions" WHERE organization_id = p_organization_id;
+  DELETE FROM "tax_rates" WHERE organization_id = p_organization_id;
+  DELETE FROM "suppliers" WHERE organization_id = p_organization_id;
+  DELETE FROM "stock_movements" WHERE organization_id = p_organization_id;
+  DELETE FROM "stock_balances" WHERE organization_id = p_organization_id;
+  DELETE FROM "statutory_filings" WHERE organization_id = p_organization_id;
+  DELETE FROM "roles" WHERE organization_id = p_organization_id;
+  DELETE FROM "reservations" WHERE organization_id = p_organization_id;
+  DELETE FROM "report_subscriptions" WHERE organization_id = p_organization_id;
+  DELETE FROM "payment_terms" WHERE organization_id = p_organization_id;
+  DELETE FROM "sms_deliveries" WHERE organization_id = p_organization_id;
+  DELETE FROM "payment_requests" WHERE organization_id = p_organization_id;
+  DELETE FROM "notifications" WHERE organization_id = p_organization_id;
+  DELETE FROM "locations" WHERE organization_id = p_organization_id;
+  DELETE FROM "integration_events" WHERE organization_id = p_organization_id;
+  DELETE FROM "fixed_assets" WHERE organization_id = p_organization_id;
+  DELETE FROM "exchange_rates" WHERE organization_id = p_organization_id;
+  DELETE FROM "employees" WHERE organization_id = p_organization_id;
+  DELETE FROM "email_settings" WHERE organization_id = p_organization_id;
+  DELETE FROM "email_deliveries" WHERE organization_id = p_organization_id;
+  DELETE FROM "document_sequences" WHERE organization_id = p_organization_id;
+  DELETE FROM "demo_workspaces" WHERE organization_id = p_organization_id;
+  DELETE FROM "customers" WHERE organization_id = p_organization_id;
+  DELETE FROM "customer_contacts" WHERE organization_id = p_organization_id;
+  DELETE FROM "customer_activities" WHERE organization_id = p_organization_id;
+  DELETE FROM "consolidation_groups" WHERE organization_id = p_organization_id;
+  DELETE FROM "consolidation_group_members" WHERE organization_id = p_organization_id;
+  DELETE FROM "categories" WHERE organization_id = p_organization_id;
+  DELETE FROM "cash_bank_accounts" WHERE organization_id = p_organization_id;
+  DELETE FROM "branches" WHERE organization_id = p_organization_id;
+  DELETE FROM "audit_retention_policies" WHERE organization_id = p_organization_id;
+  DELETE FROM "attachments" WHERE organization_id = p_organization_id;
+  DELETE FROM "accounts" WHERE organization_id = p_organization_id;
+  DELETE FROM "accounting_periods" WHERE organization_id = p_organization_id;
+  DELETE FROM "organizations" WHERE id = p_organization_id;
+END;
+$$ LANGUAGE plpgsql;
