@@ -1,4 +1,26 @@
+import { notifyApiUnavailable } from './availability';
+
 export const API_BASE = '/api/v1';
+
+const WAKE_FAILURE_STATUSES = new Set([502, 503, 504]);
+
+async function fetchWithWakeSignal(
+  url: string,
+  init: RequestInit,
+  callerSignal?: AbortSignal,
+): Promise<Response> {
+  let response: Response;
+  try {
+    response = await fetch(url, init);
+  } catch (error) {
+    if (!callerSignal?.aborted) notifyApiUnavailable('network');
+    throw error;
+  }
+  if (WAKE_FAILURE_STATUSES.has(response.status)) {
+    notifyApiUnavailable('gateway');
+  }
+  return response;
+}
 
 const DEFAULT_ERROR_MESSAGE = 'Something went wrong. Please try again.';
 
@@ -106,13 +128,17 @@ async function performRequest<T>(
     if (token && !headers.has(CSRF_HEADER)) headers.set(CSRF_HEADER, token);
   }
 
-  const response = await fetch(`${API_BASE}${path}`, {
-    method,
-    headers,
-    credentials: 'include',
-    body: body === undefined ? undefined : JSON.stringify(body),
-    signal: options.signal,
-  });
+  const response = await fetchWithWakeSignal(
+    `${API_BASE}${path}`,
+    {
+      method,
+      headers,
+      credentials: 'include',
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: options.signal,
+    },
+    options.signal,
+  );
 
   const payload = await parseBody(response);
 
@@ -156,11 +182,15 @@ export const api = {
   text: async (path: string, options?: ApiRequestOptions) => {
     const headers = new Headers(options?.headers);
     headers.set('Accept', 'text/csv');
-    const response = await fetch(`${API_BASE}${path}`, {
-      headers,
-      credentials: 'include',
-      signal: options?.signal,
-    });
+    const response = await fetchWithWakeSignal(
+      `${API_BASE}${path}`,
+      {
+        headers,
+        credentials: 'include',
+        signal: options?.signal,
+      },
+      options?.signal,
+    );
     if (!response.ok) throw new ApiError(`Request failed with status ${response.status}`, response.status);
     return response.text();
   },

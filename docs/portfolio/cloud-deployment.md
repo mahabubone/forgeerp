@@ -92,7 +92,8 @@ Verified live on 2026-12-26 (commit `e52ffc2`, deployed via CLI/API; no secrets 
 - [x] Embedded worker connected to Upstash TLS Redis (`WORKER_ENABLED=true`, `WORKER_EMBEDDED=true`, `IN_PROCESS_MAINTENANCE=false`); readiness reports `queue: ok`.
 - [x] Expired demo workspace cleanup verified live: `demo/end` teardown passed (migration `0035` fixed the fresh-database function), and the embedded worker processed a `demo-cleanup` job from Upstash, removing 2 expired test workspaces (Neon now 0 organizations).
 - [x] Production logs redact secrets; `/api/docs` disabled; automated rate-limit/MFA/lockout suites pass.
-- [x] Local automated suite passes (`pnpm test:all`: 417 tests; web unit 85; browser E2E 104; contract; coverage; perf gate) and `pnpm audit --prod` reports no known vulnerabilities.
+- [x] Local automated suite passes (`pnpm test:all`: 417 tests; web unit 102; browser E2E 107 including 3 API wake-gate tests; contract; coverage; perf gate) and `pnpm audit --prod` reports no known vulnerabilities.
+- [x] Web API wake gate (`ApiWakeGate`, issue #8): probes `/api/v1/health/live` before mounting the app, shows a blocking non-dismissible modal with CSS-only ember/progress animations during cold starts, retries with timeout/backoff and a **Retry now** action, closes automatically on recovery; mid-session network/502/503/504 failures reopen the same dialog and refresh active queries after recovery.
 
 ### Live deployment references
 
@@ -106,7 +107,7 @@ Verified live on 2026-12-26 (commit `e52ffc2`, deployed via CLI/API; no secrets 
 
 ## 5. Free-tier limitations and decisions
 
-- **Render free sleeps after inactivity**; first request and ESS IPN retry may hit a 30–60s cold start. ESS retries IPNs up to 3 times (30s/60s backoff); keep retry behavior and monitor first payment smoke. Neon also suspends when idle.
+- **Render free sleeps after inactivity**; first request and ESS IPN retry may hit a 30–60s cold start. The web app handles this with `ApiWakeGate`: it probes `/api/v1/health/live` before mounting and shows a blocking wake dialog that retries until the API responds, then closes automatically. The dialog also reopens if an API call later fails with a network error or 502/503/504, and active queries refresh after recovery. ESS retries IPNs up to 3 times (30s/60s backoff); keep retry behavior and monitor first payment smoke. Neon also suspends when idle.
 - **Worker on Render free:** embedded in the single web service (`WORKER_EMBEDDED=true`) with external Redis; when Render sleeps, scheduled cleanup pauses until the next wake/request. Demo-start cleanup still runs opportunistically. Backups are disabled (`BACKUP_ENABLED=false`) because Render's local filesystem is ephemeral and pg_dump is not available; rely on Neon backups/branching (verify Neon restore procedure separately).
 - **SMTP scope:** Brevo is real outgoing mail; resolved policy allows explicit SMTP even with `DEMO_MODE=true` while simulated recipients (`@demo.invalid`/`invalid.local`) are skipped and payment/SMS stay simulator-only. No shared local admin accounts are seeded in cloud.
 - **Netlify proxy/cookie behavior** must be verified after deploy. If Set-Cookie is stripped, use a custom domain (same-site subdomains) or configure cross-origin API cookies (`SameSite=None; Secure`) only after testing; do not deploy a configuration that prevents login.
@@ -114,3 +115,16 @@ Verified live on 2026-12-26 (commit `e52ffc2`, deployed via CLI/API; no secrets 
 - **Uploads:** Render filesystem is ephemeral; do not rely on attachment uploads for public demo persistence.
 - **ESS simulator availability/state** is external; no real money/SMS is ever sent; provider credentials are fake.
 - **Render free plan** build/services/resources are limited; build only the API on Render and the web on Netlify to fit free quotas.
+
+## 6. Web API wake gate and mid-session recovery (issue #8)
+
+The web app handles Render free-tier sleeps in `apps/web/src/components/ApiWakeGate.tsx`:
+
+- **Startup:** wraps `AuthProvider` + router in `apps/web/src/main.tsx`. No `/auth/me` or page queries mount until `/api/v1/health/live` returns HTTP 200 with `{ "status": "ok" }`.
+- **Grace/flicker:** a quick probe (~under 250 ms) renders the app with no modal. A pending or failed probe shows the wake dialog after the grace window.
+- **Retries:** 8 s per-attempt timeout; retry delays 1.5 s → 2 s → 3 s → 4 s → 5 s cap; continues automatically until healthy. Status copy explains cold starts, shows elapsed time/attempt count, includes **Retry now**, and handles offline/online and tab visibility changes.
+- **Non-dismissible modal:** shared `Dialog` gained `dismissible?: boolean`; default stays `true` for existing dialogs. The wake dialog has no close button and ignores Escape/backdrop while the API is unavailable.
+- **Lightweight animation:** CSS-only ember/glow dots and indeterminate progress rail in `apps/web/src/styles.css` with a `prefers-reduced-motion` fallback; no new library or video asset.
+- **Mid-session failures:** `apps/web/src/api/client.ts` emits an availability signal for network errors and HTTP 502/503/504 (not 4xx or caller aborts). `ApiWakeGate` reopens the wake dialog while keeping the app mounted; on recovery it invalidates active queries via TanStack Query and closes automatically. Mutations remain user-retried.
+- **Health endpoint:** `/api/v1/health/live` is intentionally the cheap liveness check (no DB/Redis calls), matching Render's health check path; `/api/v1/health/ready` remains the operational readiness check.
+- **Tests:** `src/api/health.test.ts`, `src/api/client.test.ts`, `src/components/ApiWakeGate.test.tsx`, shared `Dialog` tests, and `e2e/api-wake.spec.ts` (cold start, warm start, mid-session recovery, non-dismissible Escape, axe scan).

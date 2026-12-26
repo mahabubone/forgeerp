@@ -3,6 +3,7 @@ import { RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AuthProvider } from './auth/AuthProvider';
+import { ApiWakeGate } from './components/ApiWakeGate';
 import { router } from './router';
 import './styles.css';
 
@@ -25,9 +26,11 @@ if (!rootElement) throw new Error('Root element #root was not found');
 createRoot(rootElement).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <RouterProvider router={router} />
-      </AuthProvider>
+      <ApiWakeGate>
+        <AuthProvider>
+          <RouterProvider router={router} />
+        </AuthProvider>
+      </ApiWakeGate>
     </QueryClientProvider>
   </StrictMode>,
 );

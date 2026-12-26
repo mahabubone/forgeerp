@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api, ApiError, getErrorMessage } from './client';
+import { subscribeApiUnavailable } from './availability';
 
 const CSRF_TOKEN = 'abcdefghijklmnop';
 
@@ -128,5 +129,68 @@ describe('api client', () => {
   it('provides a safe fallback for unknown errors', () => {
     expect(getErrorMessage(undefined)).toBe('Something went wrong. Please try again.');
     expect(getErrorMessage(new ApiError('Not allowed', 403))).toBe('Not allowed');
+  });
+});
+
+describe('api availability signal', () => {
+  it('signals network failures and gateway wake errors', async () => {
+    const events: string[] = [];
+    const unsubscribe = subscribeApiUnavailable((reason) => events.push(reason));
+    try {
+      vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+      await expect(api.get('/roles')).rejects.toThrow('Failed to fetch');
+      expect(events).toEqual(['network']);
+
+      mockResponse(503, { statusCode: 503, message: 'Service unavailable' });
+      await expect(api.get('/roles')).rejects.toMatchObject({ status: 503 });
+      expect(events).toEqual(['network', 'gateway']);
+
+      mockResponse(504, { statusCode: 504, message: 'Gateway timeout' });
+      await expect(api.get('/roles')).rejects.toMatchObject({ status: 504 });
+      expect(events).toEqual(['network', 'gateway', 'gateway']);
+
+      mockResponse(502, '<html>Bad gateway</html>', false);
+      await expect(api.text('/reports/export')).rejects.toMatchObject({ status: 502 });
+      expect(events).toEqual(['network', 'gateway', 'gateway', 'gateway']);
+    } finally {
+      unsubscribe();
+    }
+  });
+
+  it('does not signal wake for normal API errors or caller aborts', async () => {
+    const listener = vi.fn();
+    const unsubscribe = subscribeApiUnavailable(listener);
+    try {
+      for (const status of [400, 401, 403, 404, 409, 422, 500]) {
+        mockResponse(status, { statusCode: status, message: 'API response' });
+        await expect(api.get('/roles')).rejects.toBeInstanceOf(ApiError);
+      }
+
+      vi.stubGlobal(
+        'fetch',
+        vi.fn((_input: string | URL | Request, init?: RequestInit) => {
+          return new Promise<Response>((_resolve, reject) => {
+            const signal = init?.signal;
+            if (signal?.aborted) {
+              reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+              return;
+            }
+            signal?.addEventListener(
+              'abort',
+              () => reject(Object.assign(new Error('Aborted'), { name: 'AbortError' })),
+              { once: true },
+            );
+          });
+        }),
+      );
+      const controller = new AbortController();
+      const pending = api.get('/roles', { signal: controller.signal });
+      await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
+      controller.abort();
+      await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+      expect(listener).not.toHaveBeenCalled();
+    } finally {
+      unsubscribe();
+    }
   });
 });

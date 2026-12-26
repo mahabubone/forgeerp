@@ -9,6 +9,8 @@ export interface DialogProps {
   children?: ReactNode;
   footer?: ReactNode;
   className?: string;
+  /** When false, hides the close button and ignores Escape/backdrop dismissal. */
+  dismissible?: boolean;
 }
 
 /**
@@ -23,6 +25,7 @@ export function Dialog({
   children,
   footer,
   className,
+  dismissible = true,
 }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -42,13 +45,13 @@ export function Dialog({
       aria-describedby={description ? descriptionId : undefined}
       onCancel={(event) => {
         event.preventDefault();
-        onOpenChange(false);
+        if (dismissible) onOpenChange(false);
       }}
       onClose={() => {
-        if (dialogRef.current?.open) onOpenChange(false);
+        if (dismissible && dialogRef.current?.open) onOpenChange(false);
       }}
       onClick={(event) => {
-        if (event.target === dialogRef.current) onOpenChange(false);
+        if (dismissible && event.target === dialogRef.current) onOpenChange(false);
       }}
       className={cn(
         'm-auto w-full max-w-lg rounded-lg border bg-card p-0 text-card-foreground shadow-xl backdrop:bg-slate-950/50',
@@ -67,16 +70,18 @@ export function Dialog({
               </p>
             ) : null}
           </div>
-          <button
-            type="button"
-            aria-label="Close dialog"
-            onClick={() => onOpenChange(false)}
-            className="-mr-1 -mt-1 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
-              <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
-            </svg>
-          </button>
+          {dismissible ? (
+            <button
+              type="button"
+              aria-label="Close dialog"
+              onClick={() => onOpenChange(false)}
+              className="-mr-1 -mt-1 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
+                <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 0 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+              </svg>
+            </button>
+          ) : null}
         </div>
         {children ? <div>{children}</div> : null}
         {footer ? (

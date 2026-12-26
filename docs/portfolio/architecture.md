@@ -36,6 +36,10 @@ Reverse proxy (owner-managed; TLS, headers, /api routing)   [NOT configured by a
 
 `POST /api/v1/integrations/payment-requests` → `IntegrationsController.create` → `IntegrationsService.createRequest` (validates organization, invoice status, outstanding amount, currency, idempotency) → `integrationEvents` / `paymentRequests` → signed callback in `processCallback` (or, in the cloud profile, PayStation hosted checkout then public webhook `handlePaystationWebhook` with callback-token check + status-v2 verification) → `JournalsService.createInTx/postInTx` + `customer_receipts` + `receipt_allocations` in one transaction → `audit_logs`. After settlement in the cloud profile, a fictional receipt SMS is recorded in `sms_deliveries` via the ESS GotiSMS mock simulator; SMS failure never reverses settlement.
 
+## Frontend API wake gate
+
+`apps/web/src/main.tsx` wraps `AuthProvider` and the router in `ApiWakeGate`. On load it probes `/api/v1/health/live` via `apps/web/src/api/health.ts`; until healthy it mounts only a blocking wake dialog (shared `Dialog` with `dismissible={false}`) with CSS-only animation, automatic retry/backoff, elapsed/attempt status, offline/online handling and **Retry now**. The app mounts at the original URL once healthy. `apps/web/src/api/client.ts` emits availability signals for network failures and 502/503/504; a mid-session signal reopens the dialog while keeping the app mounted, and recovery calls `queryClient.invalidateQueries()` so active queries refetch.
+
 ## Tenant and permission scoping
 
 - `AuthGuard` reads the `forgerp_session` cookie, hashes it (SHA-256), resolves a non-revoked `sessions` row and active membership, and computes permissions from `membership_roles`.

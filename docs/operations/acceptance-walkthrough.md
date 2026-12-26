@@ -1,7 +1,7 @@
 # ForgeERP — Product Acceptance Walkthrough
 
 > **Updated:** 2026-12-02  
-> **Automated evidence (2026-12-24):** `pnpm test:all` — 417 tests passing (141 API unit, 137 integration, 120 API, 19 API-workflow E2E), plus 85 web unit tests. `pnpm --filter @forgerp/web test:e2e` — 104 Playwright tests passing (including 48 accessibility checks, isolated demo → simulated payment, and Integration Lab failure/pending/read-only role scenarios). `pnpm lint`, `pnpm typecheck`, `pnpm build` pass. See `docs/portfolio/release-checklist.md`.
+> **Automated evidence (updated 2026-12-26):** `pnpm test:all` — 417 tests passing (141 API unit, 137 integration, 120 API, 19 API-workflow E2E), plus 102 web unit tests. `pnpm --filter @forgerp/web test:e2e` — 107 Playwright tests passing (including 48 accessibility checks, isolated demo → simulated payment, and Integration Lab failure/pending/read-only role scenarios). `pnpm lint`, `pnpm typecheck`, `pnpm build` pass. See `docs/portfolio/release-checklist.md`.
 
 ---
 
@@ -39,7 +39,7 @@ Each item below is backed by automated tests. **Human UAT sign-off is still pend
 | E2E-10 | Accounting integrity | S7 API/E2E suites | Pass |
 | E2E-11 | Auditability | S8 API/E2E suites + ActivityPanel | Pass |
 | E2E-12 | Reporting | S7/S8 API/E2E suites + incoming/low-stock | Pass |
-| Browser | Failures, smoke/page-load, full cycle, accessibility, form/list failures, visual, isolated demo, Integration Lab roles/failure/pending | 104 Playwright tests | Pass |
+| Browser | Failures, smoke/page-load, full cycle, accessibility, form/list failures, visual, isolated demo, Integration Lab roles/failure/pending, API wake gate cold/warm/mid-session recovery | 107 Playwright tests | Pass |
 
 ## 3. How to reproduce
 

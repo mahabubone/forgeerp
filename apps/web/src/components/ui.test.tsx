@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import {
   Alert,
@@ -8,6 +8,7 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  Dialog,
   Input,
   Label,
   Select,
@@ -108,5 +109,29 @@ describe('shared UI components', () => {
     render(<Button onClick={onClick}>Click</Button>);
     screen.getByRole('button', { name: 'Click' }).click();
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('allows dismissing a dialog by default and can disable dismissal', () => {
+    const onOpenChange = vi.fn();
+    const { rerender } = render(
+      <Dialog open onOpenChange={onOpenChange} title="Editable dialog">
+        Content
+      </Dialog>,
+    );
+    expect(screen.getByRole('button', { name: 'Close dialog' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Close dialog' }));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+
+    onOpenChange.mockClear();
+    rerender(
+      <Dialog open onOpenChange={onOpenChange} title="Wake dialog" dismissible={false}>
+        Waking up
+      </Dialog>,
+    );
+    expect(screen.queryByRole('button', { name: 'Close dialog' })).not.toBeInTheDocument();
+    const dialog = screen.getByRole('dialog', { name: 'Wake dialog' });
+    fireEvent(dialog, new Event('cancel', { cancelable: true }));
+    fireEvent.click(dialog);
+    expect(onOpenChange).not.toHaveBeenCalled();
   });
 });

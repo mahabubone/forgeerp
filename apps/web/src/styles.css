@@ -28,6 +28,80 @@
   }
 }
 
+@keyframes forge-ember-rise {
+  0% {
+    transform: translateY(5px) scale(0.7);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-14px) scale(1.05);
+    opacity: 0;
+  }
+}
+
+@keyframes forge-glow-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.82;
+  }
+  50% {
+    transform: scale(1.45);
+    opacity: 1;
+  }
+}
+
+@keyframes forge-progress-sweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.forge-wake-glow {
+  animation: forge-glow-pulse 1.8s ease-in-out infinite;
+}
+
+.forge-wake-ember {
+  animation: forge-ember-rise 1.6s ease-out infinite;
+}
+
+.forge-wake-ember-1 {
+  animation-delay: 0.35s;
+}
+
+.forge-wake-ember-2 {
+  animation-delay: 0.7s;
+}
+
+.forge-wake-progress-bar {
+  width: 38%;
+  animation: forge-progress-sweep 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forge-wake-glow,
+  .forge-wake-ember,
+  .forge-wake-progress-bar {
+    animation: none;
+  }
+
+  .forge-wake-ember {
+    opacity: 0.7;
+  }
+
+  .forge-wake-progress-bar {
+    width: 100%;
+    transform: none;
+    opacity: 0.6;
+  }
+}
+
 @media print {
   aside,
   header,
