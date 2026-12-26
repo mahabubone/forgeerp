@@ -29,6 +29,6 @@
 - [x] Unique production secrets live outside Git (Render env / local owner-only credential files); `.creds.txt` and `.netlify` ignored.
 - [ ] Backup/restore procedure verified for Neon (local restore drill passed; Neon provider backup drill pending owner).
 - [ ] External dependency/secret scan beyond `pnpm audit --prod` and TLS/header check.
-- [x] Post-deploy smoke completed and deployed commit `e52ffc2` recorded in [`cloud-deployment.md`](./cloud-deployment.md).
+- [x] Post-deploy smoke completed and deployed commit `91843bc` recorded in [`cloud-deployment.md`](./cloud-deployment.md).
 
 See [`deployment.md`](./deployment.md) for the historical VPS owner inputs and [`cloud-deployment.md`](./cloud-deployment.md) for the free-tier cloud deployment steps.

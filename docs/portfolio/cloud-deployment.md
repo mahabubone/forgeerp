@@ -77,9 +77,9 @@ Set these in the provider dashboards (never commit):
 
 ## 4. Post-deploy verification
 
-Verified live on 2026-12-26 (commit `e52ffc2`, deployed via CLI/API; no secrets in Git):
+Verified live on 2026-12-26 (commit `91843bc`, deployed via CLI/API; no secrets in Git; includes the API wake gate from issue #8):
 
-- [x] `GET https://forgerp-api.onrender.com/api/v1/health/live` → `{"status":"ok","commit":"e52ffc27d5ba","demoMode":true}`; `/api/v1/health/ready` → `{"status":"ready","database":"ok","queue":"ok"}`.
+- [x] `GET https://forgerp-api.onrender.com/api/v1/health/live` → `{"status":"ok","commit":"91843bc1802f","demoMode":true}`; `/api/v1/health/ready` → `{"status":"ready","database":"ok","queue":"ok"}`.
 - [x] `/api/docs` returns 404 (`SWAGGER_ENABLED=false`).
 - [x] Landing page returns 200 over HTTPS at `https://forgerp-demo.netlify.app` with CSP/HSTS/X-Frame-Options/Referrer-Policy/Permissions-Policy from `_headers`; SPA assets load.
 - [x] Demo session start through the Netlify `/api` proxy creates a session cookie; CSRF-protected requests succeed with that session.
@@ -93,7 +93,7 @@ Verified live on 2026-12-26 (commit `e52ffc2`, deployed via CLI/API; no secrets 
 - [x] Expired demo workspace cleanup verified live: `demo/end` teardown passed (migration `0035` fixed the fresh-database function), and the embedded worker processed a `demo-cleanup` job from Upstash, removing 2 expired test workspaces (Neon now 0 organizations).
 - [x] Production logs redact secrets; `/api/docs` disabled; automated rate-limit/MFA/lockout suites pass.
 - [x] Local automated suite passes (`pnpm test:all`: 417 tests; web unit 102; browser E2E 107 including 3 API wake-gate tests; contract; coverage; perf gate) and `pnpm audit --prod` reports no known vulnerabilities.
-- [x] Web API wake gate (`ApiWakeGate`, issue #8): probes `/api/v1/health/live` before mounting the app, shows a blocking non-dismissible modal with CSS-only ember/progress animations during cold starts, retries with timeout/backoff and a **Retry now** action, closes automatically on recovery; mid-session network/502/503/504 failures reopen the same dialog and refresh active queries after recovery.
+- [x] Web API wake gate (`ApiWakeGate`, issue #8): probes `/api/v1/health/live` before mounting the app, shows a blocking non-dismissible modal with CSS-only ember/progress animations during cold starts, retries with timeout/backoff and a **Retry now** action, closes automatically on recovery; mid-session network/502/503/504 failures reopen the same dialog and refresh active queries after recovery. Deployed web asset includes `Waking up the ForgeERP API`; cold/warm/mid-session behavior covered by 3 Playwright tests.
 
 ### Live deployment references
 
@@ -103,7 +103,7 @@ Verified live on 2026-12-26 (commit `e52ffc2`, deployed via CLI/API; no secrets 
 | API (Render, Singapore, free web service) | `https://forgerp-api.onrender.com` |
 | PostgreSQL (Neon, Singapore) | project `forgerp-demo` / database `forgerp` (migrations only; 0 seeded orgs) |
 | Redis (Upstash, TLS) | `rediss://` connection URL stored only in Render env |
-| Code | branch `dev`, commit `e52ffc2` (includes fixes `80b5639` for integer PayStation amounts and `1beeea2` for fresh-DB demo teardown) atop `ccebdab` |
+| Code | branch `dev`, commit `91843bc` (includes API wake gate issue #8 plus fixes `80b5639` for integer PayStation amounts and `1beeea2` for fresh-DB demo teardown) atop `ccebdab` |
 
 ## 5. Free-tier limitations and decisions
 
