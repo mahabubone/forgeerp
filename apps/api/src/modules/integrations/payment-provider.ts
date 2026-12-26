@@ -52,11 +52,29 @@ export interface InitiatePaystationInput {
   callbackUrl: string;
 }
 
+/**
+ * PayStation expects `payment_amount` as a positive integer (whole taka).
+ * ForgeERP stores exact numeric(18,6) strings, so convert only whole amounts
+ * without silently rounding fractional money.
+ */
+export function toPaystationIntegerAmount(amount: string): string {
+  const trimmed = amount.trim();
+  if (!/^\d+(?:\.0+)?$/.test(trimmed)) {
+    throw new PaymentProviderError('PayStation simulator requires a whole-number payment amount');
+  }
+  const normalized = trimmed.split('.')[0].replace(/^0+(?=\d)/, '');
+  if (normalized === '0') {
+    throw new PaymentProviderError('PayStation simulator requires a positive payment amount');
+  }
+  return normalized;
+}
+
 export async function initiatePaystationPayment(
   config: PaystationConfig,
   input: InitiatePaystationInput,
   fetchImpl: typeof fetch = fetch,
 ): Promise<{ paymentUrl: string; rawStatusCode: string }> {
+  const paymentAmount = toPaystationIntegerAmount(input.amount);
   let response: Response;
   try {
     response = await fetchImpl(`${config.baseUrl}/initiate-payment`, {
@@ -66,7 +84,7 @@ export async function initiatePaystationPayment(
         merchantId: config.merchantId,
         password: config.password,
         invoice_number: input.invoiceNumber,
-        payment_amount: input.amount,
+        payment_amount: paymentAmount,
         currency: input.currency,
         cust_name: input.customerName,
         cust_phone: input.customerPhone,

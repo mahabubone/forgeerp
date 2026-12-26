@@ -9,6 +9,7 @@ import {
   resolvePaystationConfig,
   resolvePaymentProviderId,
   sanitizePaystationPayload,
+  toPaystationIntegerAmount,
 } from './payment-provider';
 import {
   maskPhone,
@@ -65,7 +66,7 @@ describe('ESS payment provider adapter', () => {
     });
     const result = await initiatePaystationPayment(resolvePaystationConfig(env), {
       invoiceNumber: 'PS-1',
-      amount: '450',
+      amount: '450.000000',
       currency: 'BDT',
       customerName: 'Demo Customer',
       customerPhone: '01700000123',
@@ -74,6 +75,9 @@ describe('ESS payment provider adapter', () => {
     }, fetchImpl as unknown as typeof fetch);
     expect(result.paymentUrl).toBe('https://sim/checkout/1');
     expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(toPaystationIntegerAmount('450.000000')).toBe('450');
+    expect(() => toPaystationIntegerAmount('450.500000')).toThrow('whole-number');
+    expect(() => toPaystationIntegerAmount('0.000000')).toThrow('positive');
 
     const timeoutFetch = vi.fn(async () => response(504, {}));
     await expect(

@@ -85,6 +85,9 @@ beforeAll(async () => {
     if (url.startsWith('https://ess.mrmeaow.workers.dev/paystation/initiate-payment')) {
       const body = JSON.parse(String(init?.body)) as Record<string, string>;
       lastCallbackUrl = body.callback_url;
+      if (!/^\d+$/.test(body.payment_amount ?? '')) {
+        return jsonResponse(200, { status_code: '400', message: 'Invalid payment_amount. Expected a positive integer.' });
+      }
       if (paystationMode === 'initiate-timeout') return jsonResponse(504, {});
       if (paystationMode === 'initiate-reject') {
         return jsonResponse(200, { status_code: '1008', message: 'rejected' });
@@ -185,7 +188,7 @@ describe('cloud ESS integration simulator API', () => {
   it('rejects invalid callback tokens and verifies via status v2 before settling exactly once', async () => {
     const created = await request('POST', '/integrations/payment-requests', {
       invoiceId: fixture.invoiceId,
-      amount: '300',
+      amount: '300.000000',
       currency: 'BDT',
       scenario: 'hosted',
       idempotencyKey: 'cloud-request-2',
