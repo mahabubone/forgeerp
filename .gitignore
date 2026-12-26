@@ -10,3 +10,10 @@ playwright-report/
 *.backup
 backups/
 storage/
+
+# Local Netlify folder
+.netlify
+
+.creds.txt
+
+
