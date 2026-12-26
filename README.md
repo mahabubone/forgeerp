@@ -1,150 +1,142 @@
-# ForgeERP
+<h1 align="center">ForgeERP</h1>
 
-**Manufacturing & Business Operations Platform** — a full-stack ERP portfolio project connecting procurement, inventory, production, sales and finance in one practical modular monolith.
+<p align="center">
+  <strong>Manufacturing &amp; Business Operations Platform</strong><br/>
+  A full-stack ERP portfolio project that connects procurement, inventory, production, sales and finance into one traceable story.
+</p>
 
-The interactive demo uses **Northstar Furniture Works**, a fictional Bangladeshi furniture manufacturer (BDT · Asia/Dhaka). Every visitor gets an isolated, time-limited demo workspace with fictional data and simulated external integrations.
+<p align="center">
+  <a href="https://forgerp-demo.netlify.app"><strong>Live Demo</strong></a> ·
+  <a href="https://forgerp-demo.netlify.app/demo">Start a Demo Workspace</a> ·
+  <a href="https://forgerp-demo.netlify.app/features">Product Features</a> ·
+  <a href="https://forgerp-demo.netlify.app/architecture">Architecture</a>
+</p>
 
-**Live demo:** https://forgerp-demo.netlify.app · **API health:** https://forgerp-api.onrender.com/api/v1/health/live
+![ForgeERP public landing page](docs/demo/screenshots/27-public-landing.png)
 
-> **Portfolio/demo release:** This is a portfolio engineering showcase, **not** a commercial ERP product and **not** certified, legally compliant or production-ready for paying customers. No real money or real SMS messages are sent; payment and SMS are always simulated. In the cloud deployment, Brevo SMTP may send real transactional email for non-demo recipients while `@demo.invalid`/`invalid.local` addresses remain simulated locally. No real payment credentials or customer data are used.
+## What is ForgeERP?
 
-> **Render free-tier wake-up:** The API sleeps after inactivity. The web app probes `/api/v1/health/live` before mounting and shows an animated, non-dismissible wake dialog that retries automatically and closes itself when the API responds. If the API sleeps mid-session, network/502/503/504 failures reopen the same dialog and active queries refresh after recovery — no manual refresh required.
+ForgeERP is a started-from-scratch ERP portfolio project built around **Northstar Furniture Works**, a fictional furniture manufacturer in Bangladesh (BDT · Asia/Dhaka).
 
-![ForgeERP public landing page](./docs/demo/screenshots/27-public-landing.png)
+Most portfolio apps demonstrate isolated CRUD screens. ForgeERP is built to demonstrate the harder parts of real business software: **one connected chain of cause and effect** where a purchasing decision changes inventory, production consumes the right materials, sales reserves and fulfils stock, invoices become balanced accounting entries, and every step leaves a trace in the audit history.
 
-## What you can do in the demo
+```text
+Procure raw materials → Receive stock → Plan production → Issue materials
+→ Record finished goods → Sell & deliver → Invoice → Simulate payment
+→ Inspect financial reports → Trace every change in audit history
+```
 
-1. Visit `/` for the public product overview, or `/features`, `/architecture` and `/demo`.
-2. Start an isolated demo session at `/demo` (no account, no shared password).
-3. Follow the connected business narrative:
-   **Purchase raw materials → receive stock → plan production → consume materials → receive finished goods → sell and deliver → invoice → simulated payment → inspect reports and audit history**.
-4. Open the **Integration Lab** (`/integrations`) to trigger/inspect simulated payment requests and the sanitized callback inbox: local/CI uses in-process mock scenarios (success, pending, failure, timeout, duplicate callback, invalid signature); the cloud deployment uses the ESS PayStation hosted checkout simulator, status-v2 verification, callback tokens and idempotent settlement, plus a fictional GotiSMS receipt-SMS delivery log.
-5. Switch between least-privilege role presets: Executive / Viewer, Warehouse, Production, Sales and Demo Administrator.
+> **Portfolio showcase:** This is a fictional-data demonstration project, not a commercial ERP product and not certified or legally compliant for real business use. No real money or SMS moves. See [Honest scope & limitations](#honest-scope--limitations).
 
-![Business overview](./docs/demo/screenshots/02-overview.png)
+## Try the live demo
+
+**→ [https://forgerp-demo.netlify.app](https://forgerp-demo.netlify.app)**
+
+1. Open the landing page to see the product story, real application screenshots and architecture.
+2. Go to **Demo** and start an interactive demo workspace — no account or shared password required.
+3. Pick a role preset (Executive Viewer, Warehouse, Production, Sales or Demo Administrator).
+4. Follow the workflow: purchase order → goods receipt → stock → work order → delivery → invoice → simulated payment → financial reports → audit history.
+5. Visit **Integration Lab** to inspect simulated payment requests, verified provider callbacks, duplicate-callback protection and the fictional receipt-SMS log.
+
+**Free-tier note:** The API is hosted on Render's free tier and sleeps after inactivity. The web app checks API health before loading and shows a lightweight animated wake-up dialog while Render starts; it retries automatically and closes itself once the API responds. If the API sleeps later in an open tab, the same dialog reopens and active data refreshes after recovery. No manual refresh is needed.
+
+Live API health endpoint: [https://forgerp-api.onrender.com/api/v1/health/live](https://forgerp-api.onrender.com/api/v1/health/live)
+
+## A look inside
+
+| Operations overview | Procurement |
+| --- | --- |
+| ![Business overview dashboard](docs/demo/screenshots/02-overview.png) | ![Purchase orders](docs/demo/screenshots/08-purchase-orders.png) |
+| **Manufacturing** | **Invoices & payments** |
+| ![Work orders](docs/demo/screenshots/12-work-orders.png) | ![Invoices and payments](docs/demo/screenshots/15-invoices-payments.png) |
+| **Finance reporting** | **Audit history** |
+| ![Financial reports](docs/demo/screenshots/17-finance-reports.png) | ![Audit history](docs/demo/screenshots/25-audit-history.png) |
+
+More real captures of the running application are in [`docs/portfolio/screenshot-metadata.md`](docs/portfolio/screenshot-metadata.md) and [`docs/demo/screenshots`](docs/demo/screenshots).
+
+## What is inside
+
+| Area | Highlights |
+| --- | --- |
+| **Organization & access** | Multi-tenant organizations, memberships, 47 granular permissions, starter roles, MFA, session management, CSRF and login hardening. |
+| **Catalog & partners** | Exact-decimal product prices, unit conversions, product tracking rules, customers and suppliers. |
+| **Inventory** | On-hand, reserved and available stock; traceable movement ledger; transfers, adjustments, stock counts and reservations. |
+| **Procurement** | Purchase requisitions, purchase orders, goods receipts, goods issues, supplier bills, returns and payables. |
+| **Manufacturing** | Versioned active bills of materials, work orders, material issues, production output and material cost capitalization. |
+| **Sales** | Quotations, sales orders with stock reservation, deliveries, customer returns and credit notes. |
+| **Finance** | Chart of accounts, immutable double-entry journals, invoices, receipts, supplier payments, FX rates, cash flow, reconciliations and financial reports. |
+| **Platform & reporting** | Operations dashboard, CSV/PDF exports, notifications, scheduled report emails, append-only audit history, backup/restore tooling and email delivery logs. |
+| **Integration Lab** | Simulated payment provider workflows, signed callbacks, potential duplicate/replay handling and simulated receipt SMS delivery log. |
+
+## The connected workflow
+
+1. **Procure & receive.** Approve a purchase order and post a goods receipt into the raw-material warehouse. Inventory balances update through traceable stock movements.
+2. **Produce.** Release a work order from an active BOM, issue materials and record finished goods. Material cost is capitalized into finished-goods weighted-average cost.
+3. **Sell & deliver.** Confirm a sales order to reserve stock, post the delivery and issue the invoice. Reservation and fulfillment use locked, transactional stock changes.
+4. **Collect.** Settle the invoice through the simulated payment flow. A verified confirmation creates one receipt, one allocation and one balanced cash/AR journal — duplicates are ignored.
+5. **Inspect.** Drill from dashboard KPIs into stock movements, posted journals, trial balance, profit & loss, balance sheet, cash flow and append-only audit history.
+
+## Engineering highlights
+
+**Money and inventory that stay trustworthy.**
+Money and quantities use PostgreSQL `numeric(18, 6)` and scaled BigInt arithmetic — never JavaScript floating-point math. Stock changes are recorded as a movement ledger with source-document references; reservations and deductions lock balance rows `FOR UPDATE`. Posted journals are balanced and immutable; corrections use documented reversals. Explicit document state machines, idempotency keys and unique constraints prevent duplicate stock or financial effects.
+
+**Multi-tenant and secure by construction.**
+The active organization and permissions are derived only from the authenticated session — never trusted from the client. The API enforces role-based permissions on every protected resource, with negative cross-tenant tests covering reads, mutations, exports and admin actions. Authentication uses scrypt password hashing, httpOnly session cookies, enforced MFA at login, account lockout, CSRF protection, security headers and rate limiting.
+
+**A demo that is safe to share.**
+Every visitor gets a fresh, isolated, time-limited demo organization seeded with fictional Northstar data and a least-privilege role preset. Active workspace caps, per-IP throttling, immediate end-of-session teardown and automatic cleanup keep visitor workspaces separated. Payment, callback and SMS provider logic is simulated; real provider names are rejected in demo mode.
+
+**Integrations with real failure semantics.**
+Local development uses an in-process mock payment provider with HMAC-signed callbacks. The live cloud profile integrates external mock simulators: **ESS PayStation** hosted checkout with per-request callback tokens, server-side status-v2 verification and exactly-once settlement, plus **ESS GotiSMS** for a narrow fictional receipt-SMS delivery log. Duplicate callbacks, mismatches and timeouts are handled explicitly. Brevo SMTP can send real transactional email for non-demo recipients while demo/invalid addresses stay simulated.
+
+**Free-tier deployment and reliability.**
+The public demo runs on free tiers: Netlify (React SPA + `/api` proxy + security headers), Render (NestJS API + embedded BullMQ worker), Neon PostgreSQL, Upstash Redis over TLS, ESS mock simulators and Brevo SMTP. The web app's wake gate handles Render cold starts and mid-session sleeps with an accessible wake dialog, automatic retry/backoff, manual **Retry now**, and automatic query refresh on recovery.
+
+**Verified at multiple levels.**
+626 automated tests pass across API unit (141), web unit (102), database integration (137), API (120), API-workflow E2E (19) and Playwright browser E2E (107, including accessibility and visual regression checks). The live smoke verified demo start through the Netlify proxy → ESS hosted checkout → payment → status-v2 IPN settlement → receipt + journal → balanced trial balance → masked SMS log → duplicate IPN replay ignored → workspace teardown, plus worker cleanup from Upstash Redis. `pnpm audit --prod` reports no known vulnerabilities.
 
 ## Architecture
 
-```text
-Browser ──HTTPS──> Netlify (React + Vite SPA + /api/* proxy + CSP/security headers)
-                        └──/api/v1──> Render Web Service (NestJS API + embedded BullMQ worker)
-                                        ├─ Controller → Feature service → Drizzle ORM
-                                        ├─ AuthGuard · RBAC · CSRF · Rate limits · Request IDs
-                                        ├─ PostgreSQL (Neon; one database, tenant scoped)
-                                        ├─ Redis (Upstash TLS) + BullMQ worker
-                                        ├─ ESS PayStation + GotiSMS simulators
-                                        └─ Brevo SMTP (real transactional email, non-demo recipients)
+```mermaid
+flowchart LR
+    visitor[Visitor] --> netlify["Netlify<br/>React + Vite SPA<br/>/api proxy + security headers"]
+    netlify --> render["Render Web Service<br/>NestJS API + embedded BullMQ worker"]
+    render --> neon[(Neon PostgreSQL)]
+    render --> redis[(Upstash Redis · TLS)]
+    render --> ess["ESS mock simulators<br/>PayStation hosted checkout + GotiSMS"]
+    render --> smtp["Brevo SMTP<br/>non-demo email only"]
 ```
 
-Local development uses `Vite → NestJS API on :3000 → Docker Compose PostgreSQL/Redis/Mailpit`.
+ForgeERP is a practical **modular monolith** designed to stay understandable for a small team:
 
-- **One modular NestJS backend, one React SPA, one PostgreSQL database, one shared shadcn-style UI package** (`packages/ui`).
-- **ERP integrity:** `numeric(18, 6)` money/quantities with scaled BigInt math, explicit currency, transactional `FOR UPDATE` stock locking, traceable `stock_movements`, immutable balanced double-entry journals with documented reversals, explicit document states, idempotency keys/unique constraints and append-only `audit_logs` enforced by database triggers.
-- **Security:** session cookies (httpOnly, SameSite, secure in production), scrypt password hashing, double-submit CSRF, MFA enforcement at login, login throttle + account lockout, security headers, tenant scoping derived from the session and server-enforced RBAC.
-- **Free-tier resilience:** `ApiWakeGate` probes `/api/v1/health/live` with a short grace window before mounting the app; a blocking, non-dismissible shared `Dialog` shows lightweight CSS-only wake animations, retries with backoff, supports **Retry now**, handles offline/online and tab visibility, and closes automatically. API failures (`network`, `502`, `503`, `504`) emit an availability signal that reopens the gate mid-session and invalidates active queries after recovery.
-- **Demo safety:** no public self-registration, active-session cap, per-IP throttling, 60-minute default expiry (45-minute configured cloud TTL), orphan-free tenant cleanup, and fail-closed production config requiring `DEMO_MODE=true`, an explicit https `WEB_ORIGIN` and a strong `WEBHOOK_SIGNING_SECRET`.
+- `apps/api` — one NestJS REST API (`/api/v1`), feature modules communicating through direct dependency injection, Drizzle ORM and PostgreSQL.
+- `apps/web` — one React + Vite single-page application with TanStack Router, Query, Table and Form, plus the shared UI system.
+- `packages/ui` — shared shadcn-style design tokens and accessible primitives.
+- Background work — one BullMQ worker for cleanup, scheduled reports and optional backup/restore jobs (embedded in the Render service in the live free-tier deployment).
 
-Detailed diagrams and data-flow notes: [`docs/portfolio/architecture.md`](./docs/portfolio/architecture.md), [`docs/portfolio/core-workflows.md`](./docs/portfolio/core-workflows.md).
+**Stack:** NestJS 11 · React 19 · TypeScript · Vite 7 · PostgreSQL 16 local / Neon PostgreSQL 17 cloud · Drizzle ORM · TanStack Router / Query / Table / Form · Tailwind CSS 3 · BullMQ · Upstash Redis · Vitest · Playwright · pnpm · Turborepo.
 
-## Free-tier cloud deployment (live)
+## Honest scope & limitations
 
-Live since 2026-12-26 at **https://forgerp-demo.netlify.app**, entirely on free tiers:
+- **Portfolio project, not a commercial ERP.** All business data is fictional. The public demo is a showcase, not a certified accounting, payroll, tax or statutory filing system.
+- **Payments & SMS are simulated.** No real payment provider or SMS gateway is used. The cloud profile contacts external mock simulators (ESS PayStation and GotiSMS) and may use Brevo SMTP for real transactional email; `@demo.invalid` and `invalid.local` recipients never leave the app.
+- **Statutory filings are drafts.** Generated filings are working papers with a reviewer field and an explicit no-compliance-claim banner; nothing is submitted to any authority.
+- **Some modules are intentionally out of scope.** Payroll, bank feeds and production tax filing submission are not included; consolidation is basic and schedules send summary emails rather than attached exports.
+- **Free-tier constraints.** Render sleeps after inactivity, which also pauses the embedded worker; the web wake dialog handles the cold-start experience. Render disk is ephemeral, cloud backups rely on Neon's provider backups rather than local `pg_dump`, and rate limiting assumes a single API instance. External ESS simulator availability is outside this repository.
 
-- **Web:** Netlify static build + `/api/*` proxy to Render + security headers (`netlify.toml`, `apps/web/public/_headers`)
-- **API + embedded BullMQ worker:** Render free Web Service in Singapore (`render.yaml`), migrations run at start; `/health/live` and `/health/ready` expose liveness/readiness with secrets redacted
-- **Database:** Neon free PostgreSQL (`forgerp-demo`, `sslmode=require`), migrate only — no shared seed accounts in public cloud
-- **Queue:** Upstash free Redis over TLS (`rediss://`) with embedded worker (`WORKER_EMBEDDED=true`, readiness `queue: ok`); backups disabled in cloud (`BACKUP_ENABLED=false`) because Render disk is ephemeral
-- **Integration simulators:** ESS PayStation hosted checkout + GotiSMS receipt SMS (`https://ess.mrmeaow.workers.dev`) with status-v2 verification, per-request callback tokens, idempotency and SMS delivery log
-- **SMTP:** Brevo relay `smtp-relay.brevo.com:587` with login `ca8cbf001@smtp-brevo.com` and password supplied only via deployment secret env; demo/invalid recipients stay simulated
+## Project deep dives
 
-Full owner setup, secret checklist, wake-gate notes and live smoke evidence: [`docs/portfolio/cloud-deployment.md`](./docs/portfolio/cloud-deployment.md).
+- [Portfolio case study](docs/portfolio/case-study.md) — the problem, decisions and trade-offs behind ForgeERP
+- [Architecture & data flow](docs/portfolio/architecture.md) — modules, request flow, multi-tenancy and data integrity
+- [Core workflows & evidence](docs/portfolio/core-workflows.md) — how procure-to-report workflows map to API and persistence
+- [Integration simulator contract](docs/portfolio/integration-simulator-spec.md) — payment state machine, callbacks and test matrix
+- [Free-tier cloud deployment runbook](docs/portfolio/cloud-deployment.md) — providers, secrets checklist, wake gate and live verification
+- [Security & demo safety](docs/portfolio/security-and-demo-safety.md) — controls, demo isolation and public-exposure notes
+- [Known limitations](docs/portfolio/known-limitations.md) — an explicit, current list of what is not modelled
 
-## Technology stack (verified in source)
+## About
 
-| Area | Stack |
-|---|---|
-| Backend | NestJS 11 · TypeScript · REST `/api/v1` · Swagger |
-| Frontend | React 19 · Vite 7 · TanStack Router / Query / Table / Form |
-| UI | Tailwind CSS 3 · Customized shadcn-style tokens and primitives in `packages/ui` |
-| Database | PostgreSQL 16 local / Neon 17 cloud · Drizzle ORM · 36 reviewed SQL migrations |
-| Jobs & Mail | Redis/Upstash TLS + BullMQ worker (standalone or embedded) · Nodemailer (Mailpit local, simulated demo, Brevo SMTP cloud) |
-| Tooling & Tests | pnpm 12 · Turborepo · TypeScript · Vitest · Playwright |
+ForgeERP was designed and built by **[Mahabub](https://github.com/mahabubone)** as an end-to-end product and software engineering portfolio project — covering product definition, UI/UX, backend architecture, data integrity, security, integrations, automated testing and free-tier cloud deployment.
 
-## Local development
-
-Prerequisites: Node.js 24+, pnpm 12+, Docker (for local PostgreSQL, Redis and Mailpit only).
-
-```bash
-cp .env.example .env
-docker compose up -d postgres redis mailpit
-pnpm install --frozen-lockfile
-pnpm db:migrate
-pnpm db:seed
-pnpm dev
-```
-
-- Web: `http://localhost:5173` (proxies `/api` to the API; `/` shows the public landing page, signed-in users see the ERP overview; also runs the `/api/v1/health/live` wake gate before mounting — start the API or the wake dialog stays visible)
-- API: `http://localhost:3000/api/v1` (Swagger in development: `http://localhost:3000/api/docs`; disabled by default in production)
-- Worker: `pnpm worker` (BullMQ background jobs; requires Redis)
-- **Local-only seed logins** (password from `.env`, default `change-me` — never use these on a public deployment): `admin@forgerp.local`, `warehouse@forgerp.local`, `viewer@forgerp.local`
-- Refresh the 27 demo screenshots from the running app with `pnpm demo:screens`.
-
-`pnpm db:generate` creates a migration after a schema change; review the generated SQL before applying it. Tests use a dedicated `forgerp_test` database prepared automatically by `pnpm test:db:prepare` — never point tests at the development or demo database.
-
-## Tests and verification
-
-```bash
-pnpm lint             # ESLint across the workspace
-pnpm typecheck        # TypeScript across all packages
-pnpm test:unit        # API unit + web unit (no database)
-pnpm test:integration # Drizzle/PostgreSQL constraints, transactions, tenant isolation
-pnpm test:api         # In-process REST API validation, authorization, response shapes
-pnpm test:e2e         # API workflow E2E (procure → manufacture → sell → simulated payment → reports)
-pnpm test:all         # All API-level suites in order
-pnpm test:coverage    # Unit coverage with thresholds
-pnpm test:contract    # API (Drizzle) ↔ web type drift check
-pnpm --filter @forgerp/web test:e2e  # Playwright browser E2E (requires API on :3000)
-pnpm build            # Production build
-```
-
-**Verified results (2026-12-26, live cloud deployment; branch `dev` includes the API wake gate from issue #8):**
-
-| Command | Result |
-|---|---|
-| `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm test:contract` | Pass |
-| `pnpm test:unit` | 141 API unit + 102 web unit = **243** |
-| `pnpm test:integration` | **137** |
-| `pnpm test:api` | **120** |
-| `pnpm test:e2e` (API workflows) | **19** |
-| `pnpm test:all` | **417** (519 including web unit tests) |
-| `pnpm test:coverage` | Pass: API 18.62% lines / 63.02% branches; Web 87% lines / 80.17% branches / 92.78% functions |
-| `pnpm --filter @forgerp/web test:e2e` | **107** browser tests (including 48 accessibility checks, 3 API wake-gate tests covering cold start modal, warm path and mid-session recovery, isolated demo → simulated payment, Integration Lab roles/scenarios and visual baselines) |
-| `pnpm test:perf:ci` | Pass: p95 list 9.1 ms, create 11.6 ms, dashboard 36.9 ms |
-| `pnpm audit --prod` | No known vulnerabilities |
-
-**Live deployment smoke (2026-12-26):** `https://forgerp-demo.netlify.app` returns 200 with CSP/HSTS security headers; `/api/v1/health/live` returns ok and `/api/v1/health/ready` reports `database: ok, queue: ok`; `/api/docs` is disabled (404); demo start through the Netlify `/api` proxy creates a working session; ESS hosted checkout → test payment → status-v2 IPN verification settles exactly once (receipt + journal, balanced trial balance); a duplicate ESS IPN replay leaves the same receipt/journal and no extra SMS/event; masked receipt SMS is recorded `SENT`; `demo/end` tears down the workspace; the embedded worker processed a live `demo-cleanup` job from Upstash Redis. Details: [`docs/portfolio/cloud-deployment.md`](./docs/portfolio/cloud-deployment.md).
-
-Exact commands, feature matrix, workflow traces and security findings are recorded in [`docs/portfolio/audit-report.md`](./docs/portfolio/audit-report.md).
-
-## Documentation map
-
-- [`docs/portfolio/MAKEOVER-AND-SHIP-PLAN.md`](./docs/portfolio/MAKEOVER-AND-SHIP-PLAN.md) — portfolio program plan and gates
-- [`docs/portfolio/audit-report.md`](./docs/portfolio/audit-report.md) — Phase 0 source and runtime audit
-- [`docs/portfolio/task-status.md`](./docs/portfolio/task-status.md) — task board and evidence
-- [`docs/portfolio/integration-simulator-spec.md`](./docs/portfolio/integration-simulator-spec.md) — mock payment contract, state machine and tests
-- [`docs/portfolio/cloud-deployment.md`](./docs/portfolio/cloud-deployment.md) — free-tier Render/Neon/Netlify/Upstash/ESS/Brevo deployment runbook, API wake gate, cold-start notes and live smoke evidence
-- [`docs/architecture/adr/0005-free-tier-cloud-topology.md`](./docs/architecture/adr/0005-free-tier-cloud-topology.md) — cloud free-tier topology decision
-- [`docs/portfolio/architecture.md`](./docs/portfolio/architecture.md) · [`core-workflows.md`](./docs/portfolio/core-workflows.md) · [`integrations.md`](./docs/portfolio/integrations.md) · [`security-and-demo-safety.md`](./docs/portfolio/security-and-demo-safety.md) · [`deployment.md`](./docs/portfolio/deployment.md) · [`release-checklist.md`](./docs/portfolio/release-checklist.md) · [`known-limitations.md`](./docs/portfolio/known-limitations.md)
-- Source-of-truth product and SDD docs: [`AGENTS.md`](./AGENTS.md), [`docs/product-specs.md`](./docs/product-specs.md), [`docs/product-blueprint.md`](./docs/product-blueprint.md), [`docs/technical-arch-v1.1.md`](./docs/technical-arch-v1.1.md), [`docs/sdd/README.md`](./docs/sdd/README.md), [`docs/sdd/spec-index.md`](./docs/sdd/spec-index.md), [`docs/sdd/sprint-plan.md`](./docs/sdd/sprint-plan.md)
-- Demo and operations: [`docs/demo/README.md`](./docs/demo/README.md), [`docs/demo/screens.md`](./docs/demo/screens.md), [`docs/operations/backup-restore.md`](./docs/operations/backup-restore.md)
-
-## Scope boundaries and known limitations
-
-- Payment and SMS are always simulated providers (`mock_payment`/`paystation_sim`, `none`/`mock`/`gotisms_sim`); real provider names are rejected in demo mode. Brevo SMTP is real outbound email and is explicit in cloud mode; `@demo.invalid`/`invalid.local` recipients never leave the app.
-- Statutory filings produce draft working papers only with no compliance claim; bank feeds/consolidation/treasury (TRE-001) and payroll are deferred.
-- In-memory API rate limiting is suited to a single-instance demo; a multi-replica deployment needs shared rate-limit storage.
-- Cloud free-tier limits: Render free services sleep after inactivity (the web app shows the wake dialog during cold starts; the embedded worker also pauses while the service sleeps), Render disk is ephemeral, `BACKUP_ENABLED=false` in cloud (rely on Neon backups/branching), and Neon/Redis free tiers have usage limits; see [`docs/portfolio/cloud-deployment.md`](./docs/portfolio/cloud-deployment.md).
-
-## License
-
-Repository source is provided for portfolio review; no third-party customer data or credentials are included.
+Repository source is shared for portfolio review. No third-party customer data or credentials are included.
