@@ -30,7 +30,7 @@ Reverse proxy (owner-managed; TLS, headers, /api routing)   [NOT configured by a
 | Controller | Route prefix under `/api/v1`, DTO validation via `ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true })`, `@UseGuards(AuthGuard, PermissionGuard)`, `@RequirePermission(...)`, HTTP status |
 | Service | Business rules, state transitions, decimal-safe calculations, transaction boundaries |
 | Drizzle | `db.transaction(...)` with `FOR UPDATE` row locks on stock balances/reservations/payment requests; `tx` passed through every participating query |
-| Database | 99 tables, 35 reviewed migrations; `numeric(18, 6)` money and quantities; unique constraints for document numbers, reservations, source-document journals and idempotency keys; append-only `audit_logs` triggers |
+| Database | 96 tables, 36 reviewed migrations; `numeric(18, 6)` money and quantities; unique constraints for document numbers, reservations, source-document journals and idempotency keys; append-only `audit_logs` triggers |
 
 ### Request path example (simulated invoice payment)
 

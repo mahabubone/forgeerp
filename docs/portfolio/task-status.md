@@ -3,7 +3,7 @@
 > **Program:** Portfolio Makeover, Completion & Public Showcase (`docs/portfolio/MAKEOVER-AND-SHIP-PLAN.md`)  
 > **Updated:** 2026-12-24 · **Lead:** lead engineering agent · **Baseline commit:** `6f7ac4e686a07acbd79e049339edfe227b56438f` (`dev`)  
 > **Status meanings:** Not started · In progress · Blocked · Implemented · Verified (ship plan §14).  
-> **Owner approval boundary:** Phases 0–6 and local release-candidate preparation are complete. Phase 7 live VPS deployment and Phase 8 public activation are **Blocked on owner inputs** (plan §16) and explicit release approval.
+> **Owner approval boundary:** Phases 0–6 and the local release candidate are complete. The owner subsequently approved and provisioned the free-tier cloud deployment through CLIs; **live at `https://forgerp-demo.netlify.app` / `https://forgerp-api.onrender.com`** (2026-12-26, branch `dev`, commit `1beeea2`). Phase 7 historical VPS deployment and Phase 8 public-announcement tasks remain owner-gated (plan §16); see the cloud row below.
 
 ## Phase 0 — Audit, baseline and scope lock (Gate G0)
 
@@ -78,17 +78,18 @@
 
 | Task | Status | Owner | Evidence / dependency |
 |---|---|---|---|
-| P7-01 Environment and process topology | **Blocked** | Owner + Platform | Owner inputs §16 |
-| P7-02 Production environment validation | **Blocked** | Owner + Platform | Production secrets/hostname |
-| P7-03 CI and release automation | **Verified (CI) / Blocked (deploy workflow)** | Lead | `.github/workflows/ci.yml` includes lint, typecheck, unit, contract, coverage, build, integration, API, E2E, perf gate (`pnpm test:perf:ci`) and browser E2E; deploy workflow awaits owner credentials/topology |
-| P7-04 Reverse proxy and public hostname | **Blocked** | Owner | Exact hostname, proxy config ownership |
-| P7-05 Backup, restore and VPS operations | **Implemented (local restore drill verified) / Blocked (VPS)** | Owner + Platform | Local `pnpm backup:run` produced a 504 KB dump; `pnpm backup:verify backups/forgerp-2026-12-23T20-36-44-236Z.dump` restored into `forgerp_verify` and verified 7 organizations. VPS schedule, retention, log rotation and emergency controls remain owner-gated. |
+| Cloud free-tier deployment | **Verified live (2026-12-26)** | Lead + Owner | Live at **https://forgerp-demo.netlify.app** + **https://forgerp-api.onrender.com** using Neon, Upstash TLS Redis, ESS simulators and Brevo SMTP; `/health/ready` reports `database: ok, queue: ok`; live payment/IPN/duplicate/SMS/teardown smoke passed; details in `docs/portfolio/cloud-deployment.md` |
+| P7-01 Environment and process topology | **Superseded (free-tier cloud profile)** | Owner + Lead | Historical VPS path replaced by Render + Netlify + Neon + Upstash topology (ADR 0005) |
+| P7-02 Production environment validation | **Verified (Render production)** | Lead + Owner | Production env validation passed live (`DEMO_MODE=true`, HTTPS `WEB_ORIGIN`, secrets redacted, fail-fast provider config, `SWAGGER_ENABLED=false`) |
+| P7-03 CI and release automation | **Verified (CI + live Render deploy)** | Lead | `.github/workflows/ci.yml` includes lint, typecheck, unit, contract, coverage, build, integration, API, E2E, perf gate (`pnpm test:perf:ci`) and browser E2E; live Render service `forgerp-api` deployed from `dev` via API (auto-deploy off) |
+| P7-04 Reverse proxy and public hostname | **Verified (free-tier Netlify proxy)** | Lead + Owner | `https://forgerp-demo.netlify.app` proxies `/api/*` to `https://forgerp-api.onrender.com`; custom VPS reverse-proxy path remains historical/owner-gated |
+| P7-05 Backup, restore and VPS operations | **Implemented (local restore drill verified; cloud relies on Neon)** | Owner + Lead | Local `pnpm backup:run` produced a 504 KB dump; `pnpm backup:verify` restored into `forgerp_verify` and verified 7 organizations. Cloud `BACKUP_ENABLED=false` (ephemeral Render disk); Neon backups remain provider-managed. VPS schedule/rotation remain owner-gated. |
 
 ## Phase 8 — Release candidate, launch and post-launch verification (Gate G7)
 
 | Task | Status | Owner | Evidence / dependency |
 |---|---|---|---|
 | P8-01 Full release-candidate verification (local) | **Verified** | Lead | `docs/portfolio/release-checklist.md`: lint, typecheck, build, contract, coverage, 417 API tests + 85 web unit (502 total) and 104 browser tests pass; perf gate and dependency audit clean |
-| Cloud free-tier deployment readiness (2026-12-24, owner-directed plan change) | **Implemented (deploy-ready artefacts) / Owner deployment pending** | Lead | `render.yaml`, `netlify.toml`, `apps/web/public/_headers`, migration 0034, `INTEG-002`, ADR 0005, `docs/portfolio/cloud-deployment.md`; PayStation + GotiSMS adapters, Brevo SMTP demo support, fail-fast provider config validation, embedded worker + rediss config, optional in-process maintenance; local verification: 141 API unit, 137 integration, 120 API (incl. 4 cloud-flow), 19 API E2E, 85 web unit, 104 browser tests, contract, coverage, perf gate, build, audit; owner must create Render/Neon/Netlify/free-Redis services, set secrets, update Render URL if needed and run live smoke (no cloud deployment performed by agents) |
+| Cloud free-tier deployment readiness (2026-12-24, owner-directed plan change) | **Verified live (2026-12-26)** | Lead + Owner | `render.yaml`, `netlify.toml`, `apps/web/public/_headers`, migrations 0034–0035, `INTEG-002`, ADR 0005, `docs/portfolio/cloud-deployment.md`; live at **https://forgerp-demo.netlify.app** + **https://forgerp-api.onrender.com** (`1beeea2`), Neon `forgerp-demo`, Upstash TLS Redis, ESS simulators, Brevo SMTP verified; `/health/ready` `queue: ok`; live demo→hosted checkout→payment→status-v2 settlement→SMS→duplicate-IPN replay→`demo/end` passed; fixes `80b5639` (whole-taka PayStation amounts) and `1beeea2` (fresh-DB teardown). Automated: 417 API tests + 85 web unit, 104 browser E2E, contract, coverage, perf gate, audit clean |
 | P8-02 External visitor acceptance | **Blocked** | Owner + Lead | Requires public ingress |
 | P8-03 Public release and post-launch watch | **Blocked** | Owner | Explicit public release approval |

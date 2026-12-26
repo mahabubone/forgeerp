@@ -171,7 +171,7 @@
 | ID       | Feature                                     | Status   | Specification |
 | -------- | ------------------------------------------- | -------- | ------------- |
 | INTEG-001 | Mock payment simulator and Integration Lab  | Verified | [`INTEG-001-mock-payment-simulator.md`](./specs/integ/INTEG-001-mock-payment-simulator.md) |
-| INTEG-002 | ESS cloud simulators (PayStation + GotiSMS) | Implemented — tests pass; live smoke pending deploy | [`INTEG-002-ess-cloud-simulators.md`](./specs/integ/INTEG-002-ess-cloud-simulators.md) |
+| INTEG-002 | ESS cloud simulators (PayStation + GotiSMS) | Verified (live smoke 2026-12-26) | [`INTEG-002-ess-cloud-simulators.md`](./specs/integ/INTEG-002-ess-cloud-simulators.md) |
 | DEMO-001 | Isolated demo sessions and role presets      | Verified | [`DEMO-001-isolated-demo-sessions.md`](./specs/demo/DEMO-001-isolated-demo-sessions.md) |
 
 ## Notes

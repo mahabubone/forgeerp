@@ -11,7 +11,7 @@
 - [x] `pnpm test:api` — 120 passed
 - [x] `pnpm test:e2e` (API workflows) — 19 passed
 - [x] `pnpm test:all` — 417 passed (502 including web unit tests)
-- [x] `pnpm test:coverage` — pass (API 18.55% lines / 62.77% branches; Web 85.11% lines / 79.53% branches / 91.2% functions)
+- [x] `pnpm test:coverage` — pass (API 18.62% lines / 63.02% branches; Web 85.11% lines / 79.53% branches / 91.2% functions)
 - [x] `pnpm test:api` includes cloud ESS adapters (hosted checkout, status-v2 verification, duplicate IPN, mismatch, timeout, SMS log) with stubbed ESS fetch (no external calls in tests)
 - [x] `pnpm --filter @forgerp/web test:e2e` — 104 browser tests passed (including Integration Lab failure/pending/read-only role and demo teardown)
 - [x] `pnpm db:migrate` + `pnpm db:seed` + `pnpm demo:screens` — pass
@@ -22,12 +22,13 @@
 - [x] Cross-tenant negative tests (including cross-org user admin, privacy export/anonymize, multi-org deactivation), MFA enforcement, duplicate/concurrent callback tests, per-IP/global demo caps, immediate demo teardown, demo isolation and cleanup tests — pass
 - [x] New batch verified: decimal-safe print/PDF with resolved names, historical inventory valuation, currency-aware statutory drafts, real scheduled report summaries, seed-template idempotency, SDD specs INTEG-001/DEMO-001 and ADRs 0002–0004
 
-## Free-tier cloud deployment (owner-deployed; see cloud-deployment.md)
+## Free-tier cloud deployment (deployed live 2026-12-26)
 
-- [x] `render.yaml`, `netlify.toml`, `_headers`, migration `0034`, embedded worker/Redis config, in-process maintenance, PayStation/GotiSMS adapters, Brevo SMTP policy documented and locally tested
-- [ ] Owner creates/connects Render, Neon, Netlify and free Redis services; sets secrets (`SMTP_PASSWORD`, ESS fake credentials, `DATABASE_URL`, `REDIS_URL`, `WEB_ORIGIN`, `PUBLIC_API_URL`, `BOOTSTRAP_ADMIN_PASSWORD`)
-- [ ] Live cloud smoke: Netlify cookie/CSRF proxy, hosted checkout IPN, duplicate callback, timeout, SMS delivery log, trust-proxy hops, health/readiness, Swagger disabled, no secrets in logs
-- [ ] Live migration result and deployed commit SHA recorded
+- [x] `render.yaml`, `netlify.toml`, `_headers`, migrations `0034`–`0035`, embedded worker/TLS Redis config, in-process maintenance fallback, PayStation/GotiSMS adapters, Brevo SMTP policy implemented and locally tested
+- [x] Owner provisioned Neon `forgerp-demo`, Render `forgerp-api` (Singapore free web service), Upstash TLS Redis, Netlify `forgerp-demo` (public), Brevo IP blocking deactivated, ESS fake credentials, and deployment secrets (files/secrets outside Git)
+- [x] Live smoke: `https://forgerp-demo.netlify.app` 200 with CSP/HSTS headers + SPA assets; API `/health/live` ok commit `1beeea2`; `/health/ready` `database: ok, queue: ok`; `/api/docs` 404; demo start with cookie/CSRF through Netlify proxy; ESS hosted checkout → payment → status-v2 IPN settlement (`SUCCEEDED`, receipt + journal, trial balance balanced); duplicate IPN replay ignored with same receipt/journal; masked receipt SMS `SENT`; `demo/end` 200 cleanup
+- [x] Live migration applied to Neon (0 seeded organizations); live bug fixes committed: `80b5639` (whole-taka PayStation amount) and `1beeea2` (fresh-DB demo teardown function)
+- [x] Live deployment recorded: Web `https://forgerp-demo.netlify.app` · API `https://forgerp-api.onrender.com` · branch `dev` · commit `1beeea2` (evidence in `docs/portfolio/cloud-deployment.md`)
 
 ## Owner-gated VPS baseline (historical; not executed by agents)
 

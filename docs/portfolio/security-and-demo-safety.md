@@ -23,11 +23,11 @@
 
 ## Public exposure checklist (see cloud-deployment.md for the free-tier runbook)
 
-- [ ] Exact public hostname/origins configured (`WEB_ORIGIN`, `PUBLIC_API_URL`); only static SPA assets and `/api` routed publicly.
-- [ ] PostgreSQL, Redis and worker bound to private interfaces; no management ports exposed. In the cloud profile use Neon SSL, TLS Redis (`rediss://`) and Render environment secrets.
-- [ ] Unique production secrets outside Git; local `.env.example` defaults never deployed.
-- [ ] Backup/restore procedure verified for the chosen database; log review confirms no credentials or callback tokens.
-- [ ] External dependency/secret scan and TLS check from outside the service.
-- [ ] Post-deploy smoke checklist in [`cloud-deployment.md`](./cloud-deployment.md) completed and deployed SHA recorded.
+- [x] Exact public origins configured: Web `https://forgerp-demo.netlify.app`; API `https://forgerp-api.onrender.com`; public `/api` routed through Netlify proxy.
+- [x] PostgreSQL and Redis use managed private/TLS connections (Neon `sslmode=require`, Upstash `rediss://`); management interfaces remain provider-managed.
+- [x] Unique production secrets live outside Git (Render env / local owner-only credential files); `.creds.txt` and `.netlify` ignored.
+- [ ] Backup/restore procedure verified for Neon (local restore drill passed; Neon provider backup drill pending owner).
+- [ ] External dependency/secret scan beyond `pnpm audit --prod` and TLS/header check.
+- [x] Post-deploy smoke completed and deployed commit `1beeea2` recorded in [`cloud-deployment.md`](./cloud-deployment.md).
 
 See [`deployment.md`](./deployment.md) for the historical VPS owner inputs and [`cloud-deployment.md`](./cloud-deployment.md) for the free-tier cloud deployment steps.

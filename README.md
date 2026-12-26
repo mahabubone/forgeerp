@@ -57,8 +57,8 @@ Full owner setup, secret checklist and post-deploy smoke steps: [`docs/portfolio
 | Backend | NestJS 11 · TypeScript · REST `/api/v1` · Swagger |
 | Frontend | React 19 · Vite 7 · TanStack Router / Query / Table / Form |
 | UI | Tailwind CSS 3 · Customized shadcn-style tokens and primitives in `packages/ui` |
-| Database | PostgreSQL 16 · Drizzle ORM · 34 reviewed SQL migrations |
-| Jobs & Mail | Redis + BullMQ worker · Nodemailer (simulated in demo mode) |
+| Database | PostgreSQL 16 local / Neon 17 cloud · Drizzle ORM · 36 reviewed SQL migrations |
+| Jobs & Mail | Redis/Upstash TLS + BullMQ worker (standalone or embedded) · Nodemailer (Mailpit local, simulated demo, Brevo SMTP cloud) |
 | Tooling & Tests | pnpm 12 · Turborepo · TypeScript · Vitest · Playwright |
 
 ## Local development
@@ -108,7 +108,7 @@ pnpm build            # Production build
 | `pnpm test:api` | **120** |
 | `pnpm test:e2e` (API workflows) | **19** |
 | `pnpm test:all` | **417** (502 including web unit tests) |
-| `pnpm test:coverage` | Pass: API 18.55% lines / 62.77% branches; Web 85.11% lines / 79.53% branches / 91.2% functions |
+| `pnpm test:coverage` | Pass: API 18.62% lines / 63.02% branches; Web 85.11% lines / 79.53% branches / 91.2% functions |
 | `pnpm --filter @forgerp/web test:e2e` | **104** browser tests (including 48 accessibility checks, isolated demo → simulated payment, and Integration Lab failure/pending/read-only role scenarios) |
 | `pnpm test:perf:ci` | Pass: p95 list 10.7 ms, create 13.7 ms, dashboard 21.8 ms |
 | `pnpm audit --prod` | No known vulnerabilities |

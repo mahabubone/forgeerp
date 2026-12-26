@@ -1,6 +1,6 @@
 # Deployment Preparation (Owner-Gated)
 
-> **Cloud free-tier deployment path added 2026-12-24:** the owner directed an all-free-tier cloud deployment using **Render (API), Neon (PostgreSQL), Netlify (web), ESS simulators and Brevo SMTP**. See [`cloud-deployment.md`](./cloud-deployment.md) for the executable runbook, environment matrix, secret checklist and post-deploy verification. Secrets and cloud account credentials remain owner-supplied in provider dashboards only; no live deployment or VPS access was performed by agents.
+> **Cloud free-tier deployment path:** the owner directed and then approved (via CLI/API) an all-free-tier cloud deployment using **Render (API), Neon (PostgreSQL), Netlify (web), Upstash (TLS Redis), ESS simulators and Brevo SMTP**. Live since 2026-12-26 at `https://forgerp-demo.netlify.app` and `https://forgerp-api.onrender.com`. See [`cloud-deployment.md`](./cloud-deployment.md) for the runbook, environment matrix, secret checklist and live post-deploy verification. Secrets and cloud account credentials live only in provider environments/local credential files; no owner VPS access was performed by agents.
 >
 > **Historical owner-VPS baseline:** the notes below remain as the VPS-era preparation baseline; no agent has accessed or mutated the owner's VPS.
 

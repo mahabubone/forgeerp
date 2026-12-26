@@ -32,4 +32,4 @@ ForgeERP is a manufacturing-first ERP portfolio project built around a fictional
 
 - In-memory rate limiting is suited to a single API instance; a multi-instance deployment would need shared limit state.
 - Historical inventory valuation (`asOf`), richer PDF exports and scheduled report attachments remain incremental improvements; current limitations are listed in `known-limitations.md`.
-- Public free-tier cloud deployment is prepared (Render/Neon/Netlify/ESS/Brevo runbook in [`cloud-deployment.md`](./cloud-deployment.md)) but not executed by agents; the historical VPS baseline remains owner-gated. See ADR 0005.
+- Public free-tier cloud deployment is **live** at **https://forgerp-demo.netlify.app** and **https://forgerp-api.onrender.com** (Netlify + Render + Neon + Upstash TLS Redis + ESS simulators + Brevo SMTP; runbook and live smoke in [`cloud-deployment.md`](./cloud-deployment.md)); the historical VPS baseline remains owner-gated. See ADR 0005.
