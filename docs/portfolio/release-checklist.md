@@ -26,9 +26,9 @@
 
 - [x] `render.yaml`, `netlify.toml`, `_headers`, migrations `0034`–`0035`, embedded worker/TLS Redis config, in-process maintenance fallback, PayStation/GotiSMS adapters, Brevo SMTP policy implemented and locally tested
 - [x] Owner provisioned Neon `forgerp-demo`, Render `forgerp-api` (Singapore free web service), Upstash TLS Redis, Netlify `forgerp-demo` (public), Brevo IP blocking deactivated, ESS fake credentials, and deployment secrets (files/secrets outside Git)
-- [x] Live smoke: `https://forgerp-demo.netlify.app` 200 with CSP/HSTS headers + SPA assets; API `/health/live` ok commit `1beeea2`; `/health/ready` `database: ok, queue: ok`; `/api/docs` 404; demo start with cookie/CSRF through Netlify proxy; ESS hosted checkout → payment → status-v2 IPN settlement (`SUCCEEDED`, receipt + journal, trial balance balanced); duplicate IPN replay ignored with same receipt/journal; masked receipt SMS `SENT`; `demo/end` 200 cleanup
+- [x] Live smoke: `https://forgerp-demo.netlify.app` 200 with CSP/HSTS headers + SPA assets; API `/health/live` ok commit `e52ffc2`; `/health/ready` `database: ok, queue: ok`; `/api/docs` 404; demo start with cookie/CSRF through Netlify proxy; ESS hosted checkout → payment → status-v2 IPN settlement (`SUCCEEDED`, receipt + journal, trial balance balanced); duplicate IPN replay ignored with same receipt/journal; masked receipt SMS `SENT`; `demo/end` 200 cleanup
 - [x] Live migration applied to Neon (0 seeded organizations); live bug fixes committed: `80b5639` (whole-taka PayStation amount) and `1beeea2` (fresh-DB demo teardown function)
-- [x] Live deployment recorded: Web `https://forgerp-demo.netlify.app` · API `https://forgerp-api.onrender.com` · branch `dev` · commit `1beeea2` (evidence in `docs/portfolio/cloud-deployment.md`)
+- [x] Live deployment recorded: Web `https://forgerp-demo.netlify.app` · API `https://forgerp-api.onrender.com` · branch `dev` · commit `e52ffc2` (evidence in `docs/portfolio/cloud-deployment.md`)
 
 ## Owner-gated VPS baseline (historical; not executed by agents)
 

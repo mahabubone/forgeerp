@@ -77,9 +77,9 @@ Set these in the provider dashboards (never commit):
 
 ## 4. Post-deploy verification
 
-Verified live on 2026-12-26 (commit `1beeea2`, deployed via CLI/API; no secrets in Git):
+Verified live on 2026-12-26 (commit `e52ffc2`, deployed via CLI/API; no secrets in Git):
 
-- [x] `GET https://forgerp-api.onrender.com/api/v1/health/live` → `{"status":"ok","commit":"1beeea25465b","demoMode":true}`; `/api/v1/health/ready` → `{"status":"ready","database":"ok","queue":"ok"}`.
+- [x] `GET https://forgerp-api.onrender.com/api/v1/health/live` → `{"status":"ok","commit":"e52ffc27d5ba","demoMode":true}`; `/api/v1/health/ready` → `{"status":"ready","database":"ok","queue":"ok"}`.
 - [x] `/api/docs` returns 404 (`SWAGGER_ENABLED=false`).
 - [x] Landing page returns 200 over HTTPS at `https://forgerp-demo.netlify.app` with CSP/HSTS/X-Frame-Options/Referrer-Policy/Permissions-Policy from `_headers`; SPA assets load.
 - [x] Demo session start through the Netlify `/api` proxy creates a session cookie; CSRF-protected requests succeed with that session.
@@ -90,7 +90,7 @@ Verified live on 2026-12-26 (commit `1beeea2`, deployed via CLI/API; no secrets 
 - [ ] Failure/timeout path against the live ESS simulator (`888` rejection): covered by automated API tests (`integrations-cloud.api.spec.ts`) rather than the 300 BDT demo invoice.
 - [ ] Per-IP throttling/demo cap through the Netlify proxy: `TRUST_PROXY_HOPS=2` configured; re-check if the Netlify proxy chain changes.
 - [x] Embedded worker connected to Upstash TLS Redis (`WORKER_ENABLED=true`, `WORKER_EMBEDDED=true`, `IN_PROCESS_MAINTENANCE=false`); readiness reports `queue: ok`.
-- [x] Expired demo workspace cleanup verified locally/API tests and via `demo/end` teardown on the live deployment (migration `0035` fixed fresh-database function).
+- [x] Expired demo workspace cleanup verified live: `demo/end` teardown passed (migration `0035` fixed the fresh-database function), and the embedded worker processed a `demo-cleanup` job from Upstash, removing 2 expired test workspaces (Neon now 0 organizations).
 - [x] Production logs redact secrets; `/api/docs` disabled; automated rate-limit/MFA/lockout suites pass.
 - [x] Local automated suite passes (`pnpm test:all`: 417 tests; web unit 85; browser E2E 104; contract; coverage; perf gate) and `pnpm audit --prod` reports no known vulnerabilities.
 
@@ -102,7 +102,7 @@ Verified live on 2026-12-26 (commit `1beeea2`, deployed via CLI/API; no secrets 
 | API (Render, Singapore, free web service) | `https://forgerp-api.onrender.com` |
 | PostgreSQL (Neon, Singapore) | project `forgerp-demo` / database `forgerp` (migrations only; 0 seeded orgs) |
 | Redis (Upstash, TLS) | `rediss://` connection URL stored only in Render env |
-| Code | branch `dev`, commits `80b5639` (integer PayStation amounts) and `1beeea2` (fresh-DB demo teardown fix) atop `ccebdab` |
+| Code | branch `dev`, commit `e52ffc2` (includes fixes `80b5639` for integer PayStation amounts and `1beeea2` for fresh-DB demo teardown) atop `ccebdab` |
 
 ## 5. Free-tier limitations and decisions
 
